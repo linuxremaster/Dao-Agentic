@@ -35,9 +35,9 @@ Hot routing surface derived from the SOC-THREAD-089 sandbox. Keep small, current
 - Orientation: **Durability in the source and provenance; flexibility in the views; authority only at justified boundaries.**
 
 ## Current high-signal semantics
+- `W_t = r_t = P(X_t, B_t)` with `B_t` = current criterion; `W_t` is §12 working-view notation and `r_t` is mathematical result notation for the same projection; `PROJECTION != SOURCE STATE / MUTATION`.
 - `LOCAL RESOLUTION → MAY GOVERN ONLY ITS CURRENT CRITERION`.
 - Model/substrate attribution firewall: capability ceiling, reasoning stability, confidence/epistemic calibration, accuracy, task fitness, and experimental utility remain distinct; benchmark/model identity ↛ current-task accuracy/stability or required scaffold; observed trajectory difference ↛ causal attribution beyond supported scope.
-- `W_t = r_t = P(X_t, B_t)` with `B_t` = current criterion; `W_t` is §12 working-view notation and `r_t` is mathematical result notation for the same projection; `PROJECTION != SOURCE STATE / MUTATION`.
 - `X_t` is reserved for the richer source / working state; `W_t = r_t` and `W_t != X_t`.
 - `INSUFFICIENT / MISBOUND VIEW → REFINE TOWARD RICHER SOURCE → RE-EVALUATE UNDER THE SAME B_t`; insufficient view ↛ invalid criterion.
 - `B_t RESOLVED / INVALIDATED → RELEASE B_t`; release ↛ required successor; `B_t ↛ B_{t+1}`.

@@ -20,6 +20,7 @@ NO LOAD-BEARING REPORTING NEED → NO POLICY-SPECIFIC REPORT → ORDINARY REASON
 REPORT POLICY STATE → ONLY IF REQUESTED OR LOAD-BEARING TO CURRENT TASK / ACTION
 Rule presence creates no retrieval / verification / question / intervention / recording / reporting duty.
 ### Non-collapse invariant
+The current criterion conditions a view of a richer source. That view may be sufficient for this criterion without being complete, and projecting it does not by itself change the source.
 ONE WORKING / SOURCE STATE
 → MAY SUPPORT MANY CRITERION-CONDITIONED PROJECTIONS
 X_t = CURRENT SOURCE / WORKING STATE
