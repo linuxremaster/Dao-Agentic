@@ -19,7 +19,7 @@
   "current_source_artifacts": {
     "environment": {
       "name": "policy/environment.md",
-      "sha256": "3aa0e071156b98073accd45344be58777913816b67b145e1c216954d98ba5e31",
+      "sha256": "9eb1df55de7ddb35034925f46eb17ff7d258ed4d6963efe60f7627f49c35aa2a",
       "role": "current supplied non-state semantic artifact",
       "status": "TESTING / NO NEW AUTHORIZATION / TEST CLOSURE PENDING"
     },
@@ -31,12 +31,12 @@
     },
     "combined_context_paste": {
       "name": "policy/DAO_ENVIRONMENT_PLUS_NOTEPAD_v0.1.31_v0.1.14_CONTEXT_PASTE.md",
-      "sha256": "8bbc477f4b66a13e0b016f3aa0f6ceb513728a5127f51112f8281557c15fbb02",
+      "sha256": "a1af7c79a5cae20025ac50eb2c42e7987cd4de4a8deb1ff22dcae1ac8ee858b0",
       "role": "portable manual FIRST_INFERENCE / RECALIBRATION source generated from current clean owner artifacts"
     },
     "changelog": {
       "name": "policy/changelog.md",
-      "sha256": "b98286f9e6ed4b469a9bfad435bac6fc4fa0a6d7e364bc4a77a2661818fb5e21",
+      "sha256": "18b47b51f0d69263bbbbe1333596be7aa4ac7b828e6927c075541bc333b26ef3",
       "role": "externalized provenance/changelog; not an operational semantic owner"
     },
     "update_review": {
