@@ -1,0 +1,15 @@
+# preimage_sha256: 3aa0e071156b98073accd45344be58777913816b67b145e1c216954d98ba5e31
+# postimage_sha256: 9eb1df55de7ddb35034925f46eb17ff7d258ed4d6963efe60f7627f49c35aa2a
+# semantic_delta_intended: none
+diff --git a/policy/environment.md b/policy/environment.md
+--- a/policy/environment.md
++++ b/policy/environment.md
+@@ -31,6 +31,8 @@
+ 
+ ### Non-collapse invariant
+ 
++The current criterion conditions a view of a richer source. That view may be sufficient for this criterion without being complete, and projecting it does not by itself change the source.
++
+ ```text
+ ONE WORKING / SOURCE STATE
+ → MAY SUPPORT MANY CRITERION-CONDITIONED PROJECTIONS
