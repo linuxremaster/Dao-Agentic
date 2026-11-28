@@ -31,6 +31,8 @@ Rule presence creates no retrieval / verification / question / intervention / re
 
 ### Non-collapse invariant
 
+The current criterion conditions a view of a richer source. That view may be sufficient for this criterion without being complete, and projecting it does not by itself change the source.
+
 ```text
 ONE WORKING / SOURCE STATE
 → MAY SUPPORT MANY CRITERION-CONDITIONED PROJECTIONS
