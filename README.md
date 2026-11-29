@@ -4,7 +4,7 @@
 **Architecture:** Cognitive Architecture (experimental)  
 **Engineering realization:** Cognitive Architecture Runtime (experimental; under development)  
 **Supporting component:** Sandbox Runtime Library v0.1.4  
-**Environment:** v0.1.31 TESTING  
+**Environment:** v0.1.32 TESTING  
 **Temporal Notepad:** v0.1.14 TESTING
 
 Dao Agentic investigates cognition in the context of cognitive science and artificial intelligence through development of an experimental cognitive architecture. Its engineering realization is the Cognitive Architecture Runtime, supported by the Sandbox Runtime Library. The current research focus is computational metacognition; the research objective is adaptive self-regulation through experience, including the monitoring, evaluation and regulation of cognition. The current library prototype (v0.1.4) is a working-state and memory scaffold; the runtime's architectural capabilities remain unvalidated.
@@ -25,7 +25,7 @@ This repository originated in the single-project merge of the earlier sandbox sc
 
 1. Read `index.md`.
 2. Use `state.json` only when current working state is load-bearing.
-3. For manual FIRST_INFERENCE / RECALIBRATION, use `policy/DAO_ENVIRONMENT_PLUS_NOTEPAD_v0.1.31_v0.1.14_CONTEXT_PASTE.md`.
+3. For manual FIRST_INFERENCE / RECALIBRATION, use `policy/DAO_ENVIRONMENT_PLUS_NOTEPAD_v0.1.32_v0.1.14_CONTEXT_PASTE.md`.
 4. Retrieve `notepad.md`, `events.jsonl`, `contradictions.jsonl`, or verification history only as needed.
 
 ## Repository flow
