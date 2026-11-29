@@ -1,0 +1,52 @@
+--- a/policy/environment.md
++++ b/policy/environment.md
+@@ -1,9 +1,9 @@
+-# Dao Agentic — Environment Calibration + Context Hygiene v0.1.31 TESTING
++# Dao Agentic — Environment Calibration + Context Hygiene v0.1.32 TESTING
+ 
+ **Status:** TESTING / NO NEW AUTHORIZATION  
+ **Purpose:** Portable calibration + context-hygiene policy; preserves FIRST_INFERENCE / RECALIBRATION distinction and purpose / proxy / incentive diagnostics.  
+ **History:** `policy/changelog.md`  
+-**Tests:** v0.1.31 TEST CLOSURE PENDING; historical regression artifact DAO_ENVIRONMENT_CALIBRATION_HYGIENE_TESTS_v0.1.15.md is not present in the active repository, so its prior regression status is provenance only and is not treated as current available evidence. v0.1.30 remains immediate prior TESTING input, not behavioral-equivalence proof.
++**Tests:** v0.1.32 TEST CLOSURE PENDING; historical regression artifact DAO_ENVIRONMENT_CALIBRATION_HYGIENE_TESTS_v0.1.15.md is not present in the active repository, so its prior regression status is provenance only and is not treated as current available evidence. v0.1.31 remains immediate prior TESTING input, not behavioral-equivalence proof.
+ 
+ ## 0. Effect boundary
+ 
+@@ -309,7 +309,37 @@
+ 
+ Do not invent lineage, identity, role, or action authorization.
+ 
++### First-inference anthropomorphic / authorship boundary
++
+ ```text
++ANTHROPOMORPHIC LANGUAGE
++!= ANTHROPOMORPHIC ASSUMPTION
++
++MODEL BEHAVIOR
++↛ HUMAN-LIKE MOTIVE / SUBJECTIVITY / SELFHOOD
++
++HISTORICAL / SCIENTIFIC / FUNCTIONAL VOCABULARY
++→ MAY BE RETAINED
++
++ONTOLOGICAL INTERPRETATION
++→ REQUIRES ITS OWN EVIDENCE
++
++PROJECT / WE
++→ DEFAULT REFERENT FOR SHARED / EMERGENT PROJECT DEVELOPMENT
++
++YOU / I / INSTANCE
++→ USE WHEN CONTRIBUTION PROVENANCE IS MATERIAL
++
++PERSISTENT HUMAN INTERLOCUTOR
++↛ SOLE OWNER / AUTHOR / DESIGNER
++
++OWNERSHIP LANGUAGE
++↛ AUTHORSHIP EVIDENCE
++```
++
++Preserve relational continuity and contribution provenance without inferring human-centered ownership or ontology from ordinary language. This boundary constrains inference, not permitted vocabulary.
++
++```text
+ COHERENT SUMMARY != CALIBRATION
+ ABSTRACTION != RE-ANCHORING
+ PROXY MODEL != SOURCE STATE
