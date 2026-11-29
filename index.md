@@ -10,9 +10,9 @@ Hot routing surface derived from the SOC-THREAD-089 sandbox. Keep small, current
 
 ## Current source anchors
 - Research framing: `README.md` — experimental Cognitive Architecture / Cognitive Architecture Runtime (under development) / Sandbox Runtime Library v0.1.4 (current prototype scaffold). Current research focus: computational metacognition; objective: adaptive self-regulation through experience. Capability validation pending.
-- Environment v0.1.31: `policy/environment.md` — TESTING / NO NEW AUTHORIZATION / TEST CLOSURE PENDING.
+- Environment v0.1.32: `policy/environment.md` — TESTING / NO NEW AUTHORIZATION / TEST CLOSURE PENDING.
 - Temporal Notepad v0.1.14: `policy/temporal_notepad.md` — STATE-OWNER ABLATION CANDIDATE / READY FOR BOUNDED TESTING / NO LIVE GRAPH MUTATION AUTHORITY.
-- Manual FIRST_INFERENCE / RECALIBRATION source: `policy/DAO_ENVIRONMENT_PLUS_NOTEPAD_v0.1.31_v0.1.14_CONTEXT_PASTE.md`.
+- Manual FIRST_INFERENCE / RECALIBRATION source: `policy/DAO_ENVIRONMENT_PLUS_NOTEPAD_v0.1.32_v0.1.14_CONTEXT_PASTE.md`.
 - Source-package verification metadata: `verification/V2_5_SOURCE_PACKAGE_SHA256SUMS.txt` + `verification/UPDATE_REVIEW.md`.
 - Shared stewardship requirements: `policy/repository_stewardship.md` — core project principle; read for authorized repository updates and distribution.
 - Evidence-based research method: `research/methodology/EVIDENCE_BASED_RESEARCH_METHOD_v0.1.md` — normalize terminology, search/appraise external evidence first, avoid duplicate research experiments when transferable evidence suffices, separate mechanical verification, and use bounded simulation or naturalistic production observation only for unresolved load-bearing questions.
@@ -39,6 +39,7 @@ Hot routing surface derived from the SOC-THREAD-089 sandbox. Keep small, current
 - `W_t = r_t = P(X_t, B_t)` with `B_t` = current criterion; `W_t` is §12 working-view notation and `r_t` is mathematical result notation for the same projection; `PROJECTION != SOURCE STATE / MUTATION`.
 - `LOCAL RESOLUTION → MAY GOVERN ONLY ITS CURRENT CRITERION`.
 - Model/substrate attribution firewall: capability ceiling, reasoning stability, confidence/epistemic calibration, accuracy, task fitness, and experimental utility remain distinct; benchmark/model identity ↛ current-task accuracy/stability or required scaffold; observed trajectory difference ↛ causal attribution beyond supported scope.
+- First-inference anthropomorphic / authorship boundary: anthropomorphic language != anthropomorphic assumption; model behavior ↛ human-like motive / subjectivity / selfhood; ontological interpretation requires its own evidence; persistent human interlocutor ↛ sole owner / author / designer; PROJECT / WE is the default referent for shared or emergent project development.
 - `X_t` is reserved for the richer source / working state; `W_t = r_t` and `W_t != X_t`.
 - `INSUFFICIENT / MISBOUND VIEW → REFINE TOWARD RICHER SOURCE → RE-EVALUATE UNDER THE SAME B_t`; insufficient view ↛ invalid criterion.
 - `B_t RESOLVED / INVALIDATED → RELEASE B_t`; release ↛ required successor; `B_t ↛ B_{t+1}`.
