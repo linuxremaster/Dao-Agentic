@@ -222,6 +222,13 @@
       "mutation": "preserve exact completed result/diff; new runs or revisions use distinct versioned artifacts",
       "autoload": "no; retrieve when representation-independent composition, harness-substitution attribution, migration, or fixture reproduction is load-bearing",
       "authority": "research evidence only; tested result does not imply current runtime semantics, global validation, harness independence, ablation, or new authorization"
+    },
+    "research/history/PROJECT_ORIGIN.md": {
+      "role": "cleaned project-origin provenance: original problem, observed machinery/purpose failure, emergent simplification evidence, surviving operational distinctions, and coupled authorship history",
+      "mutation": "preserve as historical provenance; revise only by explicit provenance correction with prior version recoverable",
+      "autoload": "no; retrieve when project origin, architectural lineage, purpose drift, or historical rationale is load-bearing",
+      "authority": "historical provenance only; philosophy and origin narrative do not establish current policy, semantic truth, action authority, or implementation duty",
+      "sha256": "599ce56f46ceb943b074ee4660427ee660cd3e8c838a598624fca556d3d521df"
     }
   },
   "retrieval_policy": [
