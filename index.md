@@ -17,6 +17,7 @@ Hot routing surface derived from the SOC-THREAD-089 sandbox. Keep small, current
 - Shared stewardship requirements: `policy/repository_stewardship.md` — core project principle; read for authorized repository updates and distribution.
 - Evidence-based research method: `research/methodology/EVIDENCE_BASED_RESEARCH_METHOD_v0.1.md` — normalize terminology, search/appraise external evidence first, avoid duplicate research experiments when transferable evidence suffices, separate mechanical verification, and use bounded simulation or naturalistic production observation only for unresolved load-bearing questions.
 - Experimental research-object archival standard: `research/standards/EXPERIMENTAL_RESEARCH_OBJECT_ARCHIVAL_STANDARD_v0.1.md` — shared RO-Crate 1.3 + BagIt 1.0 interoperability profile; Process Run Crate 0.6 where execution provenance is available; no public-disclosure, archive-controller, or scientific-validity authority.
+- Project origin provenance: `research/history/PROJECT_ORIGIN.md` — cleaned origin account; historical/recoverable, not policy or authority.
 - Unified project integrity: root `SHA256SUMS.txt` (paths relative to repository root; intentionally excludes itself).
 - Sandbox Runtime Library: memory / working-state aid only; not judgment owner, policy owner, regulator, roster, or graph authority.
 
@@ -72,6 +73,7 @@ Read only what the next material decision needs:
 - Repository mutation / distribution requirements → `policy/repository_stewardship.md`
 - Research evidence / method selection → `research/methodology/EVIDENCE_BASED_RESEARCH_METHOD_v0.1.md`
 - Experimental-artifact archival interoperability → `research/standards/EXPERIMENTAL_RESEARCH_OBJECT_ARCHIVAL_STANDARD_v0.1.md`
+- Project origin / architectural lineage → `research/history/PROJECT_ORIGIN.md`
 - Release verification / historical diffs → `verification/`
 - Frozen minimal-toolkit candidate / ambient reminders → `testing/CANDIDATE_MINIMAL_TOOLKIT_v0.1.md`
 - Context-compaction prior-work selection / mechanism ablation → `testing/CONTEXT_COMPACTION_MECHANISM_MATRIX_v0.1.md`
