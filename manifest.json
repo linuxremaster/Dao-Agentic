@@ -228,7 +228,7 @@
       "mutation": "preserve as historical provenance; revise only by explicit provenance correction with prior version recoverable",
       "autoload": "no; retrieve when project origin, architectural lineage, purpose drift, or historical rationale is load-bearing",
       "authority": "historical provenance only; philosophy and origin narrative do not establish current policy, semantic truth, action authority, or implementation duty",
-      "sha256": "599ce56f46ceb943b074ee4660427ee660cd3e8c838a598624fca556d3d521df"
+      "sha256": "65388cffc5dcfbbabdc2239627bd89ef79ff502542f9cce2c01b6491e87d16f6"
     }
   },
   "retrieval_policy": [
