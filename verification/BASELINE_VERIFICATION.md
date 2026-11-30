@@ -1,5 +1,7 @@
 # BASELINE VERIFICATION
 
+**Historical status:** v2.5 baseline verification provenance — **not current HEAD verification**. The body below describes the v2.4 → v2.5 packaging baseline and is preserved as historical verification evidence.
+
 - Immediate source package: `DAO_VERIFICATION_SEQUENCE_UPDATE_v2_4_REBASED_2026-11-23.zip`.
 - Immediate source SHA-256: `e12ae0f3a4402b823fafef2b834b49ae2342ae1a7420377c8b255fba5aa8da27`.
 - Immediate Environment source: `DAO_ENVIRONMENT_CALIBRATION_HYGIENE_v0.1.24_TESTING.md` / SHA-256 `af767e06e7f5e681bd311478791ed641abf74c822055ebeb08c2e75fb00d3146`.

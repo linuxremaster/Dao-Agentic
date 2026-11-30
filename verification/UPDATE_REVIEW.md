@@ -1,5 +1,7 @@
 # UPDATE REVIEW
 
+**Historical status:** v2.5 baseline verification provenance — **not current HEAD verification**. The body below is preserved in its historical v2.5 frame; phrases such as “current owner file” refer to that package context.
+
 ## Scope
 
 This is a packaging/context-hygiene successor to v2.4. No Environment or Temporal Notepad semantic version is advanced.

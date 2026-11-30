@@ -2,7 +2,7 @@
 
 Warm working synthesis derived from SOC-THREAD-089. Searchable, disposable, reorganizable, non-authoritative. Exact source artifacts in `policy/` outrank this note when exactness is load-bearing. Recipient identity is not assigned by this file.
 
-## Current update — 2026-11-23
+## Current update — 2026-11-29
 
 ### Non-collapse / lens invariant
 - One working/source state may support many condition-bound projections.
@@ -75,8 +75,8 @@ Current conditions, purpose, legitimate constraints, requisite evidence/epistemi
 - If verification is requisite: verify, apply §7 synthesis-fidelity, and present as evidence-supported only if verification + §7 support the claim at the presented scope.
 
 ### Owner boundaries
-- Environment v0.1.24 → non-state semantics: purpose, entry, evidence, judgment, action, stop, evolution.
-- Temporal Notepad v0.1.13 → current state semantics owner and minimal persistent-state substrate.
+- Environment v0.1.32 → non-state semantics: purpose, entry, evidence, judgment, action, stop, evolution.
+- Temporal Notepad v0.1.14 → current state semantics owner and minimal persistent-state substrate.
 - Notepad does not determine Environment currentness/version and does not reimplement non-state semantics.
 - Deterministic mutation boundary enforces already-resolved requirements; it does not re-judge purpose, necessity, materiality, or epistemic weight.
 - Sandbox files are memory/scaffolding only; they are not semantic owners.
