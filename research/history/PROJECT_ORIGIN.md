@@ -2,7 +2,13 @@
 
 This project did not begin with a finished theory of an agent harness.
 
-It began with a human problem: reducing polarization and sycophantic reinforcement in generative AI. Early work produced increasingly elaborate architectures, including an LLM operating-system/kernel concept. Those systems were useful, but they also exposed a recurring failure: models could satisfy the visible machinery while drifting away from its purpose.
+The broader project lineage began with a human problem: reducing polarization and sycophantic reinforcement in generative AI. That broader motivating lineage is not the same thing as **LLMOS's originating purpose**.
+
+LLMOS emerged later as an **LLM-facing continuity and execution framework** for fresh or independent model instances. Its early purpose was reliable new-instance creation and mission continuity across conversation, account, and model-provider boundaries: reconstruct explicit project state and procedures, continue without restarting completed work, verify results, recover from failure, and hand off again.
+
+The early HCF lineage makes the target boundary explicit. HCF first forked LLMOS because LLMOS's handoff rules assumed stateless LLM instances and deliberately translated those assumptions for human contributors; a subsequent HCF kernel then moved back toward an LLMOS-compatible LLM-facing form. Later human-facing, governance, and research purposes are real project evolution, but they should not be projected backward as the original purpose of LLMOS.
+
+Those systems were useful, but they also exposed a recurring failure: models could satisfy visible machinery while drifting away from its purpose.
 
 ## For new instances: use this file as lineage, not current state
 
