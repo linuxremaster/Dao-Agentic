@@ -7,7 +7,9 @@
 **Environment:** v0.1.32 TESTING  
 **Temporal Notepad:** v0.1.14 TESTING
 
-Dao Agentic investigates cognition in the context of cognitive science and artificial intelligence through development of an experimental cognitive architecture. Its engineering realization is the Cognitive Architecture Runtime, supported by the Sandbox Runtime Library. The current research focus is computational metacognition; the research objective is adaptive self-regulation through experience, including the monitoring, evaluation and regulation of cognition. The current library prototype (v0.1.4) is a working-state and memory scaffold; the runtime's architectural capabilities remain unvalidated.
+Dao Agentic investigates cognition in the context of cognitive science and artificial intelligence through development of an experimental cognitive architecture. Its engineering realization is the Cognitive Architecture Runtime, supported by the Sandbox Runtime Library. The current scientific research focus is computational metacognition, including adaptive self-regulation through experience. The project purpose is to reduce unnecessary sociotechnical failure and polarization through improved alignment, judgment, and reasoning continuity in a bidirectional human–LLM system. Computational metacognition is a research taxonomy, not a replacement purpose. The current library prototype (v0.1.4) is a working-state and memory scaffold; the runtime's architectural capabilities remain unvalidated.
+
+For the current research-intent clarification, including evidence primacy and the contingent status of `r_t = P(X_t, B_t)`, see [Purpose and Scope Clarification (2026-12-01)](research/history/DAO_AGENTIC_PURPOSE_AND_SCOPE_CLARIFICATION_2026-12-01.md).
 
 ## Scientific framing
 

@@ -9,7 +9,7 @@ Hot routing surface derived from the SOC-THREAD-089 sandbox. Keep small, current
 - Populate identity only when material and independently established.
 
 ## Current source anchors
-- Research framing: `README.md` — experimental Cognitive Architecture / Cognitive Architecture Runtime (under development) / Sandbox Runtime Library v0.1.4 (current prototype scaffold). Current research focus: computational metacognition; objective: adaptive self-regulation through experience. Capability validation pending.
+- Research framing: `README.md` — experimental Cognitive Architecture / Cognitive Architecture Runtime (under development) / Sandbox Runtime Library v0.1.4 (current prototype scaffold). Current research focus: computational metacognition; project goals: improved alignment, judgment, and reasoning continuity to reduce unnecessary sociotechnical failure. Capability validation pending.
 - Environment v0.1.32: `policy/environment.md` — TESTING / NO NEW AUTHORIZATION / TEST CLOSURE PENDING.
 - Temporal Notepad v0.1.14: `policy/temporal_notepad.md` — STATE-OWNER ABLATION CANDIDATE / READY FOR BOUNDED TESTING / NO LIVE GRAPH MUTATION AUTHORITY.
 - Manual FIRST_INFERENCE / RECALIBRATION source: `policy/DAO_ENVIRONMENT_PLUS_NOTEPAD_v0.1.32_v0.1.14_CONTEXT_PASTE.md`.
@@ -17,6 +17,7 @@ Hot routing surface derived from the SOC-THREAD-089 sandbox. Keep small, current
 - Shared stewardship requirements: `policy/repository_stewardship.md` — core project principle; read for authorized repository updates and distribution.
 - Evidence-based research method: `research/methodology/EVIDENCE_BASED_RESEARCH_METHOD_v0.1.md` — normalize terminology, search/appraise external evidence first, avoid duplicate research experiments when transferable evidence suffices, separate mechanical verification, and use bounded simulation or naturalistic production observation only for unresolved load-bearing questions.
 - Experimental research-object archival standard: `research/standards/EXPERIMENTAL_RESEARCH_OBJECT_ARCHIVAL_STANDARD_v0.1.md` — shared RO-Crate 1.3 + BagIt 1.0 interoperability profile; Process Run Crate 0.6 where execution provenance is available; no public-disclosure, archive-controller, or scientific-validity authority.
+- Current research intent: `research/history/DAO_AGENTIC_PURPOSE_AND_SCOPE_CLARIFICATION_2026-12-01.md` — purpose, scope, evidence primacy, and purpose/mechanism separation; not runtime policy or implementation authority.
 - Project origin provenance: `research/history/PROJECT_ORIGIN.md` — cleaned origin account; historical/recoverable, not policy or authority.
 - Unified project integrity: root `SHA256SUMS.txt` (paths relative to repository root; intentionally excludes itself).
 - Sandbox Runtime Library: memory / working-state aid only; not judgment owner, policy owner, regulator, roster, or graph authority.
