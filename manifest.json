@@ -228,7 +228,14 @@
       "mutation": "preserve as historical provenance; revise only by explicit provenance correction with prior version recoverable",
       "autoload": "no; retrieve when project origin, architectural lineage, purpose drift, or historical rationale is load-bearing",
       "authority": "historical provenance only; philosophy and origin narrative do not establish current policy, semantic truth, action authority, or implementation duty",
-      "sha256": "65388cffc5dcfbbabdc2239627bd89ef79ff502542f9cce2c01b6491e87d16f6"
+      "sha256": "2e716cb9beff57bdead04604f27c4d853557c14c13ca62d4449ed44e41782d2d"
+    },
+    "research/history/DAO_AGENTIC_PURPOSE_AND_SCOPE_CLARIFICATION_2026-12-01.md": {
+      "role": "dated research-intent clarification: purpose, bidirectional human–LLM scope, historical recoverability, security direction, evidence primacy and contingent mechanism",
+      "mutation": "preserve dated statement; append or explicitly supersede when research intent is clarified or corrected",
+      "autoload": "no; root README and index point here for purpose/scope questions",
+      "authority": "research intent only; not empirical validation, runtime semantic owner, or implementation authorization",
+      "sha256": "352d23a4221428b05a5f7d278b992a292a09d19dcbf87efc3505e17de155c002"
     }
   },
   "retrieval_policy": [

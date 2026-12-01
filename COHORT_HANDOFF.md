@@ -13,7 +13,7 @@ This handoff orients recipients to Dao Agentic's experimental Cognitive Architec
 `SOC-THREAD-089` is package provenance/origin only. This package does not establish the recipient's thread handle, UUID, role, authority, or successor relation.
 
 ## Current anchors
-- Architecture: experimental Cognitive Architecture; engineering realization: Cognitive Architecture Runtime (under development); supporting component: Sandbox Runtime Library v0.1.4 (current prototype scaffold). Research focus: computational metacognition; objective: adaptive self-regulation through experience. See `README.md` for scientific framing and historical designations. Capability validation pending.
+- Architecture: experimental Cognitive Architecture; engineering realization: Cognitive Architecture Runtime (under development); supporting component: Sandbox Runtime Library v0.1.4 (current prototype scaffold). Research focus: computational metacognition; project goals: improved alignment, judgment, and reasoning continuity to reduce unnecessary sociotechnical failure. See `README.md` for scientific framing and `research/history/DAO_AGENTIC_PURPOSE_AND_SCOPE_CLARIFICATION_2026-12-01.md` for current research intent. Capability validation pending.
 - Environment v0.1.32 — TESTING / NO NEW AUTHORIZATION / TEST CLOSURE PENDING.
 - Temporal Notepad v0.1.14 — TESTING state-owner ablation candidate / no live graph mutation authority.
 - Verified v2.5 package remains baseline provenance for the unified rebase; current repo-local owners are Environment v0.1.32 and Temporal Notepad v0.1.14. Exact hashes are recorded in `manifest.json`.

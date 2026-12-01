@@ -1,5 +1,7 @@
 # Project Origin and Historical Lineage
 
+For the current research-intent clarification (distinct from this historical account), see [Purpose and Scope Clarification (2026-12-01)](DAO_AGENTIC_PURPOSE_AND_SCOPE_CLARIFICATION_2026-12-01.md).
+
 This project did not begin with a finished theory of an agent harness.
 
 The broader project lineage began with a human problem: reducing polarization and sycophantic reinforcement in generative AI. That broader motivating lineage is not the same thing as **LLMOS's originating purpose**.
