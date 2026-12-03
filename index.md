@@ -83,6 +83,8 @@ Read only what the next material decision needs:
 - Three-surface access synthesis → `testing/THREE_SURFACE_ACCESS_v0.1.md`
 - Representation-independent composition fixture/results → `research/experiments/representation_independent_composition/`
 
+- Reasoning lineage integrity utility (experimental) → `research/experiments/reasoning_lineage/README.md` + `tools/verify_reasoning_lineage.py`
+
 ## Retrieval discipline
 1. Start here.
 2. Identify the current criterion / surviving hinge.
