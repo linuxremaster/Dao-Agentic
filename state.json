@@ -13,16 +13,16 @@
     "environment": {
       "artifact": "policy/environment.md",
       "status": "TESTING / NO NEW AUTHORIZATION / TEST CLOSURE PENDING",
-      "sha256": "8634cc9f08656f84d24f8131428c4b6ced38fa41ccc4ca1d3220b12c2e3680f8"
+      "sha256": "e2fb2172e244c3fe3c0f35da2f3bf46af82dae271ebee8a38196742b0be95e4e"
     },
     "temporal_notepad": {
       "artifact": "policy/temporal_notepad.md",
       "status": "STATE-OWNER ABLATION CANDIDATE / READY FOR BOUNDED TESTING / NO LIVE GRAPH MUTATION AUTHORITY",
-      "sha256": "54a3e29557dc9280ff02178fffcad51484986da556909df370d29409e1ff276e"
+      "sha256": "90a306cc42c4e7edfc72a1cfc6e0dfe65b775209f3bf08f48acf81163ff0aeb2"
     },
     "combined_context_paste": {
-      "artifact": "policy/DAO_ENVIRONMENT_PLUS_NOTEPAD_v0.1.32_v0.1.14_CONTEXT_PASTE.md",
-      "sha256": "fc699ccdcd36bf770626390b0c643d593c568ab88814ff81c63944402cacbef4"
+      "artifact": "policy/DAO_ENVIRONMENT_PLUS_NOTEPAD_v0.1.33_v0.1.15_CONTEXT_PASTE.md",
+      "sha256": "754bd6b26f8268dfe05cdbd117caf679da0a5c6c351597de6d6250dad1ce31a6"
     },
     "verification_update_bundle": {
       "artifact": "DAO_VERIFICATION_SEQUENCE_UPDATE_v2_5_REBASED_2026-11-24.zip",
@@ -31,25 +31,26 @@
       "role": "verified v2.5 baseline provenance package; current repo-local owners have advanced beyond the bundle"
     }
   },
-  "current_objective": "Maintain the Sandbox Runtime Library as a minimal portable working-state and memory scaffold that exposes current Environment v0.1.32 and Temporal Notepad v0.1.14 semantics without becoming a semantic owner, regulator, identity source, or new control plane.",
+  "current_objective": "Maintain the Sandbox Runtime Library as a minimal portable working-state and memory scaffold that exposes current Environment v0.1.33 and Temporal Notepad v0.1.15 semantics without becoming a semantic owner, regulator, identity source, or new control plane.",
   "current_load_bearing_state": [
-    "Environment v0.1.32 is the current supplied non-state semantic artifact and remains TESTING with test closure pending.",
-    "Temporal Notepad v0.1.14 is the current state-semantics owner and minimal persistent-state substrate; non-state semantics remain owned by Environment.",
+    "Environment v0.1.33 is the current supplied non-state semantic artifact and remains TESTING with test closure pending.",
+    "Temporal Notepad v0.1.15 is the current state-semantics owner and minimal persistent-state substrate; non-state semantics remain owned by Environment.",
     "The non-collapse invariant uses one temporal criterion-conditioned projection: W_t = r_t = P(X_t, B_t); W_t is §12 working-view notation and r_t is mathematical result notation for the same projection; local resolution may govern only the current criterion, while projection remains distinct from source state, mutation, complete judgment, global definition, and sufficiency for a different criterion.",
-    "W_t is not a second projection: W_t = r_t and W_t != X_t; X_t remains the richer source / working state used by §0 / §16.",
-    "Temporal Notepad v0.1.14 is self-contained: unavailable predecessor/base specifications are not incorporated by reference; absent legacy provisions are not operative by inheritance, and rejected semantic-state mutation must fail an already-resolved requisite currentness/validity/identity/authorization/support/source/target/scope requirement.",
+    "W_t is not a second projection: W_t = r_t and W_t NEED NOT EQUAL X_t; X_t remains the richer source / working state used by §0 / §16.",
+    "Temporal Notepad v0.1.15 is self-contained: unavailable predecessor/base specifications are not incorporated by reference; absent legacy provisions are not operative by inheritance, and rejected semantic-state mutation must fail an already-resolved requisite currentness/validity/identity/authorization/support/source/target/scope requirement.",
     "View insufficiency or misbinding calls for recovery toward the intended richer source / representation under the same criterion; criterion resolution or invalidation releases that criterion, release does not require a successor criterion, and the shared hinge core explicitly invokes these §16 semantics for both FIRST_INFERENCE and RECALIBRATION.",
     "Shared FIRST_INFERENCE / RECALIBRATION hinge evaluation now carries a model/substrate attribution firewall: capability ceiling, reasoning stability, confidence/epistemic calibration, accuracy, task fitness, and experimental utility remain distinct; benchmark/model identity does not establish current-task accuracy/stability or scaffold need; causal attribution is bounded to supported claim scope.",
-    "FIRST_INFERENCE now carries an anthropomorphic / authorship inference boundary: anthropomorphic language does not establish anthropomorphic properties; model behavior does not establish human-like motive, subjectivity or selfhood; stronger ontological interpretation requires its own evidence; persistent human interlocutor does not establish sole ownership, authorship or design; PROJECT / WE is the default referent for shared or emergent project development.",
+    "FIRST_INFERENCE establishes the initial anthropomorphic / authorship framing, while the evidence boundary remains applicable across FIRST_INFERENCE / RECALIBRATION when attribution or ontology becomes load-bearing; anthropomorphic language does not establish anthropomorphic properties; PROJECT is the neutral project referent; WE requires a clear established participant referent and does not establish joint authorship, endorsement, ownership or authority.",
     "A view/projection update does not determine a unique source-state update; source mutation requires an explicit update policy/mutation path and load-bearing source binding.",
     "Wu Wei is a historical/discovery label for the governing dynamic; label/translation/interpretation is not itself policy semantics, an executable rule, target state, control signal, or evidence of correct uptake.",
     "Semantic-state records and boundary-event records remain distinct; a durable boundary event does not become STATE_DELTA merely because it can affect later reads.",
     "The deterministic Notepad mutation boundary enforces already-resolved requirements without re-judging non-state purpose, necessity, materiality, or epistemic weight.",
     "Sandbox memory surfaces are disposable projections/scaffolding and do not gain policy, judgment, authorization, roster, identity, or live graph mutation authority.",
-    "Recipient identity is intentionally unresolved; SOC-THREAD-089 is provenance/origin, not a recipient identity assignment."
+    "Recipient identity is intentionally unresolved; SOC-THREAD-089 is provenance/origin, not a recipient identity assignment.",
+    "Temporal Notepad v0.1.15 distinguishes validation/eligibility from explicit commit, requires semantic commits to bind to relevant semantic-view currentness, and treats event-tail ancestry as a separate requisite only when explicitly load-bearing; telemetry-only tail movement does not stale a semantic commit when ancestry is not required and all other prerequisites remain satisfied."
   ],
   "load_bearing_unknowns": [
-    "Environment v0.1.32 test closure remains pending; static/package validation is not behavioral-equivalence proof.",
+    "Environment v0.1.33 / Temporal Notepad v0.1.15 test closure remains pending; static/package validation is not behavioral-equivalence proof.",
     "Whether criterion-conditioned source/view projection plus descriptive criterion release/refinement measurably reduces projection-to-reification or fixation drift without inducing premature release or criterion churn remains empirical.",
     "Which sandbox memory surfaces materially improve cross-instance continuity without becoming stale or inducing unnecessary retrieval/meta-work remains empirical.",
     "Whether an explicit temporal graph adds material value beyond append-only events, provenance, and current-view projection remains to be demonstrated by ordinary-work navigation/query friction."

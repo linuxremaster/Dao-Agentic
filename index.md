@@ -10,9 +10,9 @@ Hot routing surface derived from the SOC-THREAD-089 sandbox. Keep small, current
 
 ## Current source anchors
 - Research framing: `README.md` — experimental Cognitive Architecture / Cognitive Architecture Runtime (under development) / Sandbox Runtime Library v0.1.4 (current prototype scaffold). Current research focus: computational metacognition; project goals: improved alignment, judgment, and reasoning continuity to reduce unnecessary sociotechnical failure. Capability validation pending.
-- Environment v0.1.32: `policy/environment.md` — TESTING / NO NEW AUTHORIZATION / TEST CLOSURE PENDING.
-- Temporal Notepad v0.1.14: `policy/temporal_notepad.md` — STATE-OWNER ABLATION CANDIDATE / READY FOR BOUNDED TESTING / NO LIVE GRAPH MUTATION AUTHORITY.
-- Manual FIRST_INFERENCE / RECALIBRATION source: `policy/DAO_ENVIRONMENT_PLUS_NOTEPAD_v0.1.32_v0.1.14_CONTEXT_PASTE.md`.
+- Environment v0.1.33: `policy/environment.md` — TESTING / NO NEW AUTHORIZATION / TEST CLOSURE PENDING.
+- Temporal Notepad v0.1.15: `policy/temporal_notepad.md` — STATE-OWNER ABLATION CANDIDATE / READY FOR BOUNDED TESTING / NO LIVE GRAPH MUTATION AUTHORITY.
+- Manual FIRST_INFERENCE / RECALIBRATION source: `policy/DAO_ENVIRONMENT_PLUS_NOTEPAD_v0.1.33_v0.1.15_CONTEXT_PASTE.md`.
 - Source-package verification metadata: `verification/V2_5_SOURCE_PACKAGE_SHA256SUMS.txt` + `verification/UPDATE_REVIEW.md`.
 - Shared stewardship requirements: `policy/repository_stewardship.md` — core project principle; read for authorized repository updates and distribution.
 - Evidence-based research method: `research/methodology/EVIDENCE_BASED_RESEARCH_METHOD_v0.1.md` — normalize terminology, search/appraise external evidence first, avoid duplicate research experiments when transferable evidence suffices, separate mechanical verification, and use bounded simulation or naturalistic production observation only for unresolved load-bearing questions.
@@ -40,8 +40,8 @@ Hot routing surface derived from the SOC-THREAD-089 sandbox. Keep small, current
 - `W_t = r_t = P(X_t, B_t)` with `B_t` = current criterion; `W_t` is §12 working-view notation and `r_t` is mathematical result notation for the same projection; `PROJECTION != SOURCE STATE / MUTATION`.
 - `LOCAL RESOLUTION → MAY GOVERN ONLY ITS CURRENT CRITERION`.
 - Model/substrate attribution firewall: capability ceiling, reasoning stability, confidence/epistemic calibration, accuracy, task fitness, and experimental utility remain distinct; benchmark/model identity ↛ current-task accuracy/stability or required scaffold; observed trajectory difference ↛ causal attribution beyond supported scope.
-- First-inference anthropomorphic / authorship boundary: anthropomorphic language != anthropomorphic assumption; model behavior ↛ human-like motive / subjectivity / selfhood; ontological interpretation requires its own evidence; persistent human interlocutor ↛ sole owner / author / designer; PROJECT / WE is the default referent for shared or emergent project development.
-- `X_t` is reserved for the richer source / working state; `W_t = r_t` and `W_t != X_t`.
+- Attribution / ontology boundary: FIRST_INFERENCE establishes the initial framing; the evidence standard remains available across FIRST_INFERENCE / RECALIBRATION when attribution or ontology is load-bearing. Anthropomorphic language != anthropomorphic assumption; PROJECT is the neutral project referent; WE requires a clear established participant referent and does not establish joint authorship / endorsement / ownership / authority.
+- `X_t` is reserved for the richer source / working state; `W_t = r_t` and `W_t NEED NOT EQUAL X_t`; projection alone remains non-mutating.
 - `INSUFFICIENT / MISBOUND VIEW → REFINE TOWARD RICHER SOURCE → RE-EVALUATE UNDER THE SAME B_t`; insufficient view ↛ invalid criterion.
 - `B_t RESOLVED / INVALIDATED → RELEASE B_t`; release ↛ required successor; `B_t ↛ B_{t+1}`.
 - `VIEW / PROJECTION UPDATE ↛ UNIQUE SOURCE-STATE UPDATE`.
@@ -50,7 +50,7 @@ Hot routing surface derived from the SOC-THREAD-089 sandbox. Keep small, current
 - `NO TRIGGER ↛ NOTHING CHANGED`; `NO HINGE ↛ COMPLETE UNDERSTANDING`.
 - `NO STATE_DELTA → NO SEMANTIC STATE MUTATION`; this does not imply no boundary-event record.
 - Semantic-state record != boundary-event record.
-- Temporal Notepad v0.1.14 is self-contained: absent legacy/base-spec provisions are not operative by inheritance; mutation rejection requires failure of an already-resolved requisite requirement.
+- Temporal Notepad v0.1.15 is self-contained: absent legacy/base-spec provisions are not operative by inheritance; semantic commits bind to semantic-view currentness; resolved requirements are supplied as verifiable satisfied inputs or explicit governing-source NOT_APPLICABLE dispositions; validation/eligibility is not commit.
 - Evidence-supported presentation requires verification only when the Environment resolves verification as requisite.
 - Semantic canonization is not project state; describe what is current and why.
 
