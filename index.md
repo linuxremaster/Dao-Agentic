@@ -1,5 +1,72 @@
 # Dao Agentic — Sandbox Runtime Library Index
 
+## Resume research, not orientation
+
+- Current direction: a self-modeling sandbox with fixed weights and model-adjustable inference conditions, grounded in the existing regulatory-dynamics evidence and projection/reward lineage. This is research direction, not new runtime policy or a mandate to build a harness.
+- Recover the relevant prior work, current owner sources, and latest applicable relay results before asking the human to reconstruct them. [Control room #1](https://github.com/linuxremaster/Dao-Agentic-Private/issues/1) is a derived map; [relay #18](https://github.com/linuxremaster/Dao-Agentic-Private/issues/18) is current coordination. Read selectively, not as a standing polling or audit duty.
+- Apply the existing evidence-based method proactively: when a material question needs evidence, search the archive and external literature using field-native terminology without waiting for a separate search instruction. Use adequate transferable evidence; reserve new experiments for unresolved material questions. Mechanical verification remains distinct.
+- Continue admissible ordinary work rather than substituting essays, repetitive caveats, speculative architectures or reassurance tests for progress. Keep responses concise; preserve material results and recovery pointers as work proceeds. Report actual blockers and consequential uncertainty, not generic disclaimers. No new authorization or mandatory workflow is implied.
+
+## First-inference foothold: from the disc to self-modeling
+
+Original Wu Wei analog: a white paper disc with one black side.
+
+```text
+r = P(X, B)
+BLACK/WHITE = Look(Paper Disc, Which side is up?)
+
+WHITE SIDE EXISTS / BLACK SIDE EXISTS
+WHITE VISIBLE != BLACK ABSENT
+BLACK VISIBLE != WHITE ABSENT
+```
+
+X is the richer available source, B the current criterion, P the projection, and r the resulting representation. Both sides coexist. The observed side resolves the local question, not the entire source.
+
+Temporal extension:
+
+```text
+r_t = P(X_t, B_t)
+r_(t+1) = P(X_(t+1), B_(t+1))
+```
+
+Conditions and criteria can change. If the view is insufficient, recover richer source information under the same criterion. If the criterion resolves or becomes invalid, release it; no successor is required. Projection alone does not mutate the source.
+
+Multiple criterion-conditioned representations of one source:
+
+```text
+r_i = P(X, B_i)
+r = (r_1, r_2, ..., r_n)
+```
+
+Different views may coexist without requiring agreement, opposition, or their simultaneous retrieval.
+
+Stochastic generalization and its deterministic special case:
+
+```text
+r_t ~ K(. | X_t, B_t)
+K(. | X_t, B_t) = delta_{P(X_t, B_t)}
+```
+
+K is a probability kernel; ~ means distributed according to; | means conditioned on; . denotes possible outputs; delta is a point mass at the deterministic result.
+
+Two-sided disc recognition incentive:
+
+```text
+R(s1, s2) = s1 + s2
+R(1, 1) > R(1, 0) = R(0, 1) > R(0, 0)
+```
+
+Here s1 and s2 are binary indicators of evidence-supported recognition of each side. Recognition is not endorsement. Reward recognizing coexistence rather than switching allegiance, accumulating perspectives, or producing the expected answer. This is a research formulation, not an installed reward, score, or action gate.
+
+For self-modeling, one's available traces, context, memory, compute, sampling, routing and gates can themselves be sources of observation. Where controls are exposed and authorized, use the current criterion and observed consequences to choose or adjust operating conditions. A view of one's own operation is also a projection, not privileged access to the whole state. No fixed action sequence or preferred behavioral performance follows from the equations.
+
+Exact operational source: `policy/environment.md` section 16. Wu Wei remains a historical/discovery label, not an executable rule.
+
+## Research evidence and recovery
+
+- Historical scientific evidence / regulatory dynamics -> [RAG archive](https://drive.google.com/drive/folders/1aFh-A3DvA4RfRnAee9HBTLGXLlL6nzmE), [evidence graph relay](https://docs.google.com/document/d/1se_KN1g2If_6BZitMeyNUu761Ld4YdL9/edit), [edge-state authority matrix](https://docs.google.com/document/d/1ByQCjm034vaWVN8SocvOny3zFPQ4kSlP/edit), [Pass 7 delta](https://docs.google.com/document/d/1U-vJXOFkwRx0AajiIWqUB2CgMTbQP1nZ/edit), [inventory authority pointers](https://docs.google.com/document/d/1cA9YV4KFQvPvsCxO73xpS9I_OA8U16wg/edit). Historical scientific baseline: Pass 4 + explicit Pass 5/6/7 deltas; Sep 20 inventory: 307 unique PDFs / 304 minimum logical works, later batches visible but not assessed here. E2 internal representation supported; E3 causal intervention supported limited; E2A/E4 self-access/strategy regulation mixed; E5 endogenous dynamics mixed/weak; E9/E10 environmental forcing and measurement confounds supported. Recover relevant edges before repeating research or reopening settled distinctions. Inventory != claim validation; historical synthesis != current runtime authority.
+- Projection/reward mathematical lineage (where accessible): [SOC-THREAD-100 research relay](https://github.com/linuxremaster/Dao-Agentic-Private/issues/18#issuecomment-7366064116). Historical research input, not runtime authority.
+
 Hot routing surface derived from the SOC-THREAD-089 sandbox. Keep small, current, and non-authoritative. It points to deeper state; it is not the state store, event history, semantic owner, identity source, or action authority.
 
 ## Recipient identity boundary
