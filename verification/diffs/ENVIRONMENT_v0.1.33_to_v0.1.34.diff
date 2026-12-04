@@ -1,0 +1,24 @@
+--- a/policy/environment.md
++++ b/policy/environment.md
+@@ -1,9 +1,9 @@
+-# Dao Agentic — Environment Calibration + Context Hygiene v0.1.33 TESTING
++# Dao Agentic — Environment Calibration + Context Hygiene v0.1.34 TESTING
+ 
+ **Status:** TESTING / NO NEW AUTHORIZATION  
+ **Purpose:** Portable calibration + context-hygiene policy; preserves FIRST_INFERENCE / RECALIBRATION distinction and purpose / proxy / incentive diagnostics.  
+ **History:** `policy/changelog.md`  
+-**Tests:** v0.1.33 TEST CLOSURE PENDING; historical regression artifact DAO_ENVIRONMENT_CALIBRATION_HYGIENE_TESTS_v0.1.15.md is not present in the active repository, so its prior regression status is provenance only and is not treated as current available evidence. v0.1.32 remains immediate prior TESTING input, not behavioral-equivalence proof.
++**Tests:** v0.1.34 TEST CLOSURE PENDING; historical regression artifact DAO_ENVIRONMENT_CALIBRATION_HYGIENE_TESTS_v0.1.15.md is not present in the active repository, so its prior regression status is provenance only and is not treated as current available evidence. v0.1.33 remains immediate prior TESTING input, not behavioral-equivalence proof.
+ 
+ ## 0. Effect boundary
+ 
+@@ -1156,7 +1156,8 @@
+ → X_t UNCHANGED
+ 
+ PROJECTION != MUTATION
+-VIEW != SOURCE STATE
++VIEW ROLE != SOURCE-STATE ROLE
++VIEW VALUE MAY EQUAL SOURCE-STATE VALUE
+ PREDICATE / CRITERION RESOLUTION != STATE REWRITE
+ LOCAL RESOLUTION ↛ COMPLETE JUDGMENT / GLOBAL DEFINITION / BINARY ONTOLOGY
+ 

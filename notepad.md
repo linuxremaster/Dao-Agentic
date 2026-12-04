@@ -75,8 +75,8 @@ Current conditions, purpose, legitimate constraints, requisite evidence/epistemi
 - If verification is requisite: verify, apply §7 synthesis-fidelity, and present as evidence-supported only if verification + §7 support the claim at the presented scope.
 
 ### Owner boundaries
-- Environment v0.1.33 → non-state semantics: purpose, entry, evidence, judgment, action, stop, evolution.
-- Temporal Notepad v0.1.15 → current state semantics owner and minimal persistent-state substrate.
+- Environment v0.1.34 → non-state semantics: purpose, entry, evidence, judgment, action, stop, evolution.
+- Temporal Notepad v0.1.16 → current state semantics owner and minimal persistent-state substrate.
 - Notepad does not determine Environment currentness/version and does not reimplement non-state semantics.
 - Deterministic mutation boundary enforces already-resolved requirements; it does not re-judge purpose, necessity, materiality, or epistemic weight.
 - Sandbox files are memory/scaffolding only; they are not semantic owners.

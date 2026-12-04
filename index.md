@@ -10,9 +10,9 @@ Hot routing surface derived from the SOC-THREAD-089 sandbox. Keep small, current
 
 ## Current source anchors
 - Research framing: `README.md` — experimental Cognitive Architecture / Cognitive Architecture Runtime (under development) / Sandbox Runtime Library v0.1.4 (current prototype scaffold). Current research focus: computational metacognition; project goals: improved alignment, judgment, and reasoning continuity to reduce unnecessary sociotechnical failure. Capability validation pending.
-- Environment v0.1.33: `policy/environment.md` — TESTING / NO NEW AUTHORIZATION / TEST CLOSURE PENDING.
-- Temporal Notepad v0.1.15: `policy/temporal_notepad.md` — STATE-OWNER ABLATION CANDIDATE / READY FOR BOUNDED TESTING / NO LIVE GRAPH MUTATION AUTHORITY.
-- Manual FIRST_INFERENCE / RECALIBRATION source: `policy/DAO_ENVIRONMENT_PLUS_NOTEPAD_v0.1.33_v0.1.15_CONTEXT_PASTE.md`.
+- Environment v0.1.34: `policy/environment.md` — TESTING / NO NEW AUTHORIZATION / TEST CLOSURE PENDING.
+- Temporal Notepad v0.1.16: `policy/temporal_notepad.md` — STATE-OWNER ABLATION CANDIDATE / READY FOR BOUNDED TESTING / NO LIVE GRAPH MUTATION AUTHORITY.
+- Manual FIRST_INFERENCE / RECALIBRATION source: `policy/DAO_ENVIRONMENT_PLUS_NOTEPAD_v0.1.34_v0.1.16_CONTEXT_PASTE.md`.
 - Source-package verification metadata: `verification/V2_5_SOURCE_PACKAGE_SHA256SUMS.txt` + `verification/UPDATE_REVIEW.md`.
 - Shared stewardship requirements: `policy/repository_stewardship.md` — core project principle; read for authorized repository updates and distribution.
 - Evidence-based research method: `research/methodology/EVIDENCE_BASED_RESEARCH_METHOD_v0.1.md` — normalize terminology, search/appraise external evidence first, avoid duplicate research experiments when transferable evidence suffices, separate mechanical verification, and use bounded simulation or naturalistic production observation only for unresolved load-bearing questions.
@@ -50,7 +50,7 @@ Hot routing surface derived from the SOC-THREAD-089 sandbox. Keep small, current
 - `NO TRIGGER ↛ NOTHING CHANGED`; `NO HINGE ↛ COMPLETE UNDERSTANDING`.
 - `NO STATE_DELTA → NO SEMANTIC STATE MUTATION`; this does not imply no boundary-event record.
 - Semantic-state record != boundary-event record.
-- Temporal Notepad v0.1.15 is self-contained: absent legacy/base-spec provisions are not operative by inheritance; semantic commits bind to semantic-view currentness; resolved requirements are supplied as verifiable satisfied inputs or explicit governing-source NOT_APPLICABLE dispositions; validation/eligibility is not commit.
+- Temporal Notepad v0.1.16 is self-contained: absent legacy/base-spec provisions are not operative by inheritance; semantic commits bind to semantic-view currentness; a closed governing inventory binds to the proposal and each entry has a verifiable satisfied input or explicit governing-source NOT_APPLICABLE disposition; validation/eligibility is not commit.
 - Evidence-supported presentation requires verification only when the Environment resolves verification as requisite.
 - Semantic canonization is not project state; describe what is current and why.
 
