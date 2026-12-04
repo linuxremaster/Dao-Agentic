@@ -14,29 +14,29 @@
   "current_source_package": {
     "name": "DAO_VERIFICATION_SEQUENCE_UPDATE_v2_5_REBASED_2026-11-24.zip",
     "sha256": "d9b5539859fc5dd18f31dcf440a571acb8015ca791f417d83936e0063e5f5e55",
-    "status": "verified baseline package used for the unified rebase; current repo-local owners are Environment v0.1.33 and Temporal Notepad v0.1.15"
+    "status": "verified baseline package used for the unified rebase; current repo-local owners are Environment v0.1.34 and Temporal Notepad v0.1.16"
   },
   "current_source_artifacts": {
     "environment": {
       "name": "policy/environment.md",
-      "sha256": "e2fb2172e244c3fe3c0f35da2f3bf46af82dae271ebee8a38196742b0be95e4e",
+      "sha256": "53696271cd1e3519bab1be4e4936690936a89c9521446a7e85290e9ec29ce34d",
       "role": "current supplied non-state semantic artifact",
       "status": "TESTING / NO NEW AUTHORIZATION / TEST CLOSURE PENDING"
     },
     "temporal_notepad": {
       "name": "policy/temporal_notepad.md",
-      "sha256": "90a306cc42c4e7edfc72a1cfc6e0dfe65b775209f3bf08f48acf81163ff0aeb2",
+      "sha256": "c2a2463e11bbf2161cbafd03183180279c646d3cf017e141ae02670930a7020f",
       "role": "current self-contained state-semantics owner",
       "status": "STATE-OWNER ABLATION CANDIDATE / READY FOR BOUNDED TESTING / NO LIVE GRAPH MUTATION AUTHORITY"
     },
     "combined_context_paste": {
-      "name": "policy/DAO_ENVIRONMENT_PLUS_NOTEPAD_v0.1.33_v0.1.15_CONTEXT_PASTE.md",
-      "sha256": "754bd6b26f8268dfe05cdbd117caf679da0a5c6c351597de6d6250dad1ce31a6",
+      "name": "policy/DAO_ENVIRONMENT_PLUS_NOTEPAD_v0.1.34_v0.1.16_CONTEXT_PASTE.md",
+      "sha256": "b0cf08e3c114baaf0d45c1365b6d82ab33abc872a65cac8b39b496343598d9d4",
       "role": "portable manual FIRST_INFERENCE / RECALIBRATION source generated from current clean owner artifacts"
     },
     "changelog": {
       "name": "policy/changelog.md",
-      "sha256": "9d69ddb23b3c4a84fe6e5a9c707652ddc412632fa7fa9e67394e3d80ae25f407",
+      "sha256": "27ac0112fff8f1970bd9cdc0aba911581a945d9da38333e8f75b1f46bc6d94a9",
       "role": "externalized provenance/changelog; not an operational semantic owner"
     },
     "update_review": {
@@ -98,7 +98,7 @@
       "admission_test": "12/12 local standard-library tests passed; exact recorded result supports local substitution + reencoding only; result_sha256 130b46274db6544bc9ac9e687be6cfa1e3d0106514d62f91ed02dc7bb7e58d27"
     }
   },
-  "source_selection_note": "v2.5 remains the verified baseline package for the unified repository. Current repo-local owners are Environment v0.1.33 and Temporal Notepad v0.1.15; the current combined context is regenerated from those self-contained/current owner artifacts, while historical diffs remain under verification/.",
+  "source_selection_note": "v2.5 remains the verified baseline package for the unified repository. Current repo-local owners are Environment v0.1.34 and Temporal Notepad v0.1.16; the current combined context is regenerated from those self-contained/current owner artifacts, while historical diffs remain under verification/.",
   "files": {
     "index.md": {
       "role": "hot routing dashboard",
