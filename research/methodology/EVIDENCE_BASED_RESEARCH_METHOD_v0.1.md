@@ -58,7 +58,7 @@ QUESTION
 → APPLY ONLY AT SUPPORTED SCOPE
 ~~~
 
-This complements Environment v0.1.31 evidence-search semantics and does not replace them.
+This complements the current Environment owner's evidence-search semantics and does not replace them.
 
 ~~~text
 ONLINE
@@ -241,7 +241,7 @@ ARCHIVAL STANDARD
 
 None of these surfaces silently executes another.
 
-This methodology does not change Environment v0.1.31, Temporal Notepad v0.1.14, the telemetry v0.2 observation contract, or repository action authorization.
+This methodology does not change the current Environment or Temporal Notepad owners, the telemetry v0.2 observation contract, or repository action authorization.
 
 ## 10. Compact decision rule
 
