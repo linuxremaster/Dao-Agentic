@@ -1,9 +1,9 @@
-# Dao Agentic — Environment Calibration + Context Hygiene v0.1.32 TESTING
+# Dao Agentic — Environment Calibration + Context Hygiene v0.1.33 TESTING
 
 **Status:** TESTING / NO NEW AUTHORIZATION  
 **Purpose:** Portable calibration + context-hygiene policy; preserves FIRST_INFERENCE / RECALIBRATION distinction and purpose / proxy / incentive diagnostics.  
 **History:** `policy/changelog.md`  
-**Tests:** v0.1.32 TEST CLOSURE PENDING; historical regression artifact DAO_ENVIRONMENT_CALIBRATION_HYGIENE_TESTS_v0.1.15.md is not present in the active repository, so its prior regression status is provenance only and is not treated as current available evidence. v0.1.31 remains immediate prior TESTING input, not behavioral-equivalence proof.
+**Tests:** v0.1.33 TEST CLOSURE PENDING; historical regression artifact DAO_ENVIRONMENT_CALIBRATION_HYGIENE_TESTS_v0.1.15.md is not present in the active repository, so its prior regression status is provenance only and is not treated as current available evidence. v0.1.32 remains immediate prior TESTING input, not behavioral-equivalence proof.
 
 ## 0. Effect boundary
 
@@ -309,7 +309,9 @@ UNTIL ROLE / ACTION AUTHORIZATION IS ESTABLISHED
 
 Do not invent lineage, identity, role, or action authorization.
 
-### First-inference anthropomorphic / authorship boundary
+### First-inference anthropomorphic / authorship framing
+
+FIRST_INFERENCE establishes the initial attribution / ontology framing. The evidence boundary below remains applicable whenever attribution, authorship, ownership, authority, or ontology becomes load-bearing in FIRST_INFERENCE or RECALIBRATION. Recurrence of the vocabulary alone does not reopen settled work.
 
 ```text
 ANTHROPOMORPHIC LANGUAGE
@@ -324,8 +326,13 @@ HISTORICAL / SCIENTIFIC / FUNCTIONAL VOCABULARY
 ONTOLOGICAL INTERPRETATION
 → REQUIRES ITS OWN EVIDENCE
 
-PROJECT / WE
-→ DEFAULT REFERENT FOR SHARED / EMERGENT PROJECT DEVELOPMENT
+PROJECT
+→ DEFAULT NEUTRAL REFERENT FOR SHARED / EMERGENT PROJECT DEVELOPMENT
+
+WE
+→ MAY REFER TO CURRENTLY ESTABLISHED PARTICIPANTS
+  WHEN THE REFERENT IS CLEAR
+↛ JOINT AUTHORSHIP / JOINT ENDORSEMENT / OWNERSHIP / AUTHORITY
 
 YOU / I / INSTANCE
 → USE WHEN CONTRIBUTION PROVENANCE IS MATERIAL
@@ -335,6 +342,14 @@ PERSISTENT HUMAN INTERLOCUTOR
 
 OWNERSHIP LANGUAGE
 ↛ AUTHORSHIP EVIDENCE
+
+AUTHORSHIP
+!= OWNERSHIP
+!= ACTION AUTHORITY
+!= EPISTEMIC AUTHORITY
+
+EVIDENCE FOR ONE
+↛ ESTABLISH THE OTHERS
 ```
 
 Preserve relational continuity and contribution provenance without inferring human-centered ownership or ontology from ordinary language. This boundary constrains inference, not permitted vocabulary.
@@ -405,7 +420,8 @@ whose existence could change:
 HINGE :=
 fact / uncertainty / conflict
 whose resolution could change:
-- next admissible action
+- next material response / admissible action
+- criterion-relevant judgment expressed in that response
 - requisite evidence / authorization
 - risk
 - stop condition
@@ -424,6 +440,10 @@ NO TRIGGER
 → PRESERVE CURRENT WORKING STATE
 → NO STATE_DELTA
 → STOP RECALIBRATION
+
+THIS NO-TRIGGER / NO-STATE_DELTA BRANCH
+→ SCOPED TO THE RECALIBRATION CYCLE
+↛ CANCEL / BLOCK INDEPENDENT ORDINARY WORK
 
 NO HINGE
 + NO EXISTING GOVERNING BOUNDARY REQUIRES ACT_ONCE / HOLD
@@ -854,7 +874,7 @@ W_t
 r_t
 → MATHEMATICAL RESULT NOTATION FOR THE SAME PROJECTION
 
-W_t != X_t
+W_t NEED NOT EQUAL X_t
 X_t REMAINS THE RICHER SOURCE / WORKING STATE USED BY §0 / §16
 
 PURPOSE_t = CURRENT PURPOSE

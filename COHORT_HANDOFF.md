@@ -5,7 +5,7 @@ This handoff orients recipients to Dao Agentic's experimental Cognitive Architec
 ## Start
 1. Read `index.md`.
 2. Use `state.json` only if current working state is load-bearing.
-3. For manual FIRST_INFERENCE / RECALIBRATION, read `policy/DAO_ENVIRONMENT_PLUS_NOTEPAD_v0.1.32_v0.1.14_CONTEXT_PASTE.md`.
+3. For manual FIRST_INFERENCE / RECALIBRATION, read `policy/DAO_ENVIRONMENT_PLUS_NOTEPAD_v0.1.33_v0.1.15_CONTEXT_PASTE.md`.
 4. Retrieve `notepad.md`, `events.jsonl`, `contradictions.jsonl` only as needed.
 5. For ordinary-use testing of the frozen minimal-toolkit candidate, read `testing/CANDIDATE_MINIMAL_TOOLKIT_v0.1.md` only when that testing surface is relevant.
 
@@ -14,9 +14,9 @@ This handoff orients recipients to Dao Agentic's experimental Cognitive Architec
 
 ## Current anchors
 - Architecture: experimental Cognitive Architecture; engineering realization: Cognitive Architecture Runtime (under development); supporting component: Sandbox Runtime Library v0.1.4 (current prototype scaffold). Research focus: computational metacognition; project goals: improved alignment, judgment, and reasoning continuity to reduce unnecessary sociotechnical failure. See `README.md` for scientific framing and `research/history/DAO_AGENTIC_PURPOSE_AND_SCOPE_CLARIFICATION_2026-12-01.md` for current research intent. Capability validation pending.
-- Environment v0.1.32 — TESTING / NO NEW AUTHORIZATION / TEST CLOSURE PENDING.
-- Temporal Notepad v0.1.14 — TESTING state-owner ablation candidate / no live graph mutation authority.
-- Verified v2.5 package remains baseline provenance for the unified rebase; current repo-local owners are Environment v0.1.32 and Temporal Notepad v0.1.14. Exact hashes are recorded in `manifest.json`.
+- Environment v0.1.33 — TESTING / NO NEW AUTHORIZATION / TEST CLOSURE PENDING.
+- Temporal Notepad v0.1.15 — TESTING state-owner ablation candidate / no live graph mutation authority.
+- Verified v2.5 package remains baseline provenance for the unified rebase; current repo-local owners are Environment v0.1.33 and Temporal Notepad v0.1.15. Exact hashes are recorded in `manifest.json`.
 
 ## Repository flow
 Accepted shared repository changes flow:
