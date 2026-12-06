@@ -21,7 +21,7 @@ Dao Agentic studies how humans and LLMs can improve judgment and reasoning conti
 - Shared stewardship requirements: `policy/repository_stewardship.md` — core project principle; read for authorized repository updates and distribution.
 - Evidence-based research method: `research/methodology/EVIDENCE_BASED_RESEARCH_METHOD_v0.1.md` — normalize terminology, search/appraise external evidence first, avoid duplicate research experiments when transferable evidence suffices, separate mechanical verification, and use bounded simulation or naturalistic production observation only for unresolved load-bearing questions.
 - Experimental research-object archival standard: `research/standards/EXPERIMENTAL_RESEARCH_OBJECT_ARCHIVAL_STANDARD_v0.1.md` — shared RO-Crate 1.3 + BagIt 1.0 interoperability profile; Process Run Crate 0.6 where execution provenance is available; no public-disclosure, archive-controller, or scientific-validity authority.
-- Research intent: `research/history/DAO_AGENTIC_PURPOSE_AND_SCOPE_CLARIFICATION_2026-12-01.md` — historical purpose/mechanism distinction; see the [December 5 kernel clarification](#research-foothold-and-mathematical-lineage) for the distinction between the research object and its replaceable implementations.
+- Research intent: `research/history/DAO_AGENTIC_PURPOSE_AND_SCOPE_CLARIFICATION_2026-12-01.md` — historical purpose/mechanism distinction; see the [December 6 kernel clarification](#research-foothold-and-mathematical-lineage) for the distinction between the research object and its replaceable implementations.
 - Project origin provenance: `research/history/PROJECT_ORIGIN.md` — cleaned origin account; historical/recoverable, not policy or authority.
 - Unified project integrity: root `SHA256SUMS.txt` (paths relative to repository root; intentionally excludes itself).
 - Sandbox Runtime Library: memory / working-state aid only; not judgment owner, policy owner, regulator, roster, or graph authority.
@@ -142,7 +142,7 @@ r = (r_1, r_2, ..., r_n)
 
 Different views may coexist without requiring agreement, opposition, or their simultaneous retrieval.
 
-Stochastic generalization and its deterministic special case:
+Optional probability-kernel generalization and its deterministic special case:
 
 ```text
 r_t ~ K(. | X_t, B_t)
@@ -151,9 +151,11 @@ K(. | X_t, B_t) = delta_{P(X_t, B_t)}
 
 K is a probability kernel; ~ means distributed according to; | means conditioned on; . denotes possible outputs; delta is a point mass at the deterministic result.
 
-**December 5 research clarification.** `r_t = P(X_t, B_t)` is the foundational research object, not merely a disposable runtime mechanism or an empirically established law of cognition. Particular implementations and hypotheses remain revisable or ablatable on evidence; preserving the research object does not require preserving every mechanism. The stochastic generalization retains the deterministic case. `Gamma : X x B ->> R_space`, with `Gamma(X,B)` the set of warranted realizations, is distinct from P/K; unresolved warrant is not nonmembership. Candidate `K_theta` operating-mode variations and transition kernel Q investigate continuity through functional differentiation, not mandatory oscillation, three kernels, or a runtime controller. Preliminary evidence: [context-dependent PFC dynamics](https://pmc.ncbi.nlm.nih.gov/articles/PMC4121670/), [alternative recurrent/input modulation explanations](https://pmc.ncbi.nlm.nih.gov/articles/PMC11654703/), [stochastic hybrid systems](https://liberzon.csl.illinois.edu/teaching/Teel-SHS-survey.pdf) (mathematical precedent, not PFC evidence). No LLM mechanism, invariant, or cognitive benefit is established.
+**December 6 research clarification — realization != warrant.** `r_t = P(X_t, B_t)` remains the foundational research object / deterministic representation model, not an established law of cognition. K is an optional probability-kernel generalization. `Gamma : X x B ->> R_space` is the warrant correspondence (set-valued mapping); `r_t in Gamma(X_t,B_t) ?` is a separate evaluation question that may remain unresolved. Unresolved assessment != nonmembership. P/K describe realization, not warrant; Gamma does not replace them or require an executable classifier. Particular implementations remain revisable or ablatable on evidence. Warranted realization does not establish sound reasoning; absence of unwarranted realizations does not establish task success. Omission failures and longitudinal continuity remain distinct research questions.
 
-Two-sided disc recognition incentive:
+**Historical research — hold outside the active foundation.** Parameterized stochastic kernels, state transition models, stochastic invariance, factorial interaction contrasts, parallel/interleaved trajectories, three-kernel and hemispheric analogies, and mode-switching architecture remain recoverable candidates, not foundational requirements or implementation priorities. Do not automatically load or extend them. [Historical public research summary and evidence pointers](https://github.com/linuxremaster/Dao-Agentic/blob/05d8678338fb6a134199a6c0bc7f03a3db8a9b02/index.md#research-foothold-and-mathematical-lineage). Source appraisal and archive reconciliation remain incomplete.
+
+Separate historical research branch — additive reward function:
 
 ```text
 R(s1, s2) = s1 + s2
