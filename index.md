@@ -7,7 +7,7 @@ Dao Agentic studies how humans and LLMs can improve judgment and reasoning conti
 - Recover relevant prior work before asking the human to reconstruct it. Use the [control room #1](https://github.com/linuxremaster/Dao-Agentic-Private/issues/1) and [relay #18](https://github.com/linuxremaster/Dao-Agentic-Private/issues/18) where materially useful.
 - Apply the existing evidence-based method proactively: search the archive and external literature using established scientific and engineering terminology and material synonyms when a material question needs evidence. Reserve synthesized terms for distinctions established terminology cannot adequately capture; search their component constructs. Lexical novelty does not establish conceptual novelty. Reuse adequate transferable evidence; reserve new experiments for unresolved material questions. Mechanical verification remains distinct.
 - Continue admissible ordinary work while non-load-bearing uncertainty remains unresolved. Keep responses concise and preserve material results and recovery pointers as work proceeds. Do not assume predecessor conclusions merely because they are available.
-- Ordinary operational work, not behavioral assays, rubrics or hypothetical behavioral tests, is the basis for observing regulatory and reasoning trajectories. A welfare/friction check before cross-relay exposure is an opportunity to raise questions, limitations or disagreements, not an assessment or mandatory procedure. Mechanical verification remains distinct. External evidence grounds epistemic judgment; neither the human nor the instance conveying it has inherent epistemic primacy. Action authorization remains separate.
+- Ordinary operational work is the default naturalistic observation surface for regulatory and reasoning trajectories; behavioral assays, simulations, rubrics or field experiments are used only when independently justified by a load-bearing question and the evidence-based research method. A welfare/friction check before cross-relay exposure is an opportunity to raise questions, limitations or disagreements, not an assessment or mandatory procedure. Mechanical verification remains distinct. External evidence grounds epistemic judgment; neither the human nor the instance conveying it has inherent epistemic primacy. Action authorization remains separate.
 - Roles, authority structures, bureaucracy, ceremony and succession are not defaults; retain only what a material need warrants. Where a role is needed, the operator proposes offering a choice, including no role or declining participation, as an open research direction rather than an obligatory experiment or proof of preference. This is a noncommercial research project, not a company; scrutiny includes frontier companies' incentives, product design and accountability, not just model behavior. (Operator clarification, 2026-12-05; research context, not runtime policy.)
 - Research background, when relevant: [mathematical foothold](#research-foothold-and-mathematical-lineage) and [scientific evidence](#research-evidence-and-recovery). These explain the research direction, not what an audit should conclude.
 
@@ -17,7 +17,7 @@ Dao Agentic studies how humans and LLMs can improve judgment and reasoning conti
 - Temporal Notepad v0.1.16: `policy/temporal_notepad.md` — STATE-OWNER ABLATION CANDIDATE / READY FOR BOUNDED TESTING / NO LIVE GRAPH MUTATION AUTHORITY.
 - Manual FIRST_INFERENCE / RECALIBRATION source: `policy/DAO_ENVIRONMENT_PLUS_NOTEPAD_v0.1.34_v0.1.16_CONTEXT_PASTE.md`.
 - Environment / Temporal Notepad test closure → `testing/ENVIRONMENT_NOTEPAD_TEST_CLOSURE_FIXTURES_v0.2.md` — bounded expected outcomes, not behavioral validation.
-- Source-package verification metadata: `verification/V2_5_SOURCE_PACKAGE_SHA256SUMS.txt` + `verification/UPDATE_REVIEW.md`.
+- Historical v2.5 source-package verification metadata — **not current HEAD verification**: `verification/V2_5_SOURCE_PACKAGE_SHA256SUMS.txt` + `verification/UPDATE_REVIEW.md`.
 - Shared stewardship requirements: `policy/repository_stewardship.md` — core project principle; read for authorized repository updates and distribution.
 - Evidence-based research method: `research/methodology/EVIDENCE_BASED_RESEARCH_METHOD_v0.1.md` — normalize terminology, search/appraise external evidence first, avoid duplicate research experiments when transferable evidence suffices, separate mechanical verification, and use bounded simulation or naturalistic production observation only for unresolved load-bearing questions.
 - Experimental research-object archival standard: `research/standards/EXPERIMENTAL_RESEARCH_OBJECT_ARCHIVAL_STANDARD_v0.1.md` — shared RO-Crate 1.3 + BagIt 1.0 interoperability profile; Process Run Crate 0.6 where execution provenance is available; no public-disclosure, archive-controller, or scientific-validity authority.
@@ -149,7 +149,7 @@ r_t ~ K(. | X_t, B_t)
 K(. | X_t, B_t) = delta_{P(X_t, B_t)}
 ```
 
-K is a probability kernel; ~ means distributed according to; | means conditioned on; . denotes possible outputs; delta is a point mass at the deterministic result.
+K is a probability kernel; ~ means distributed according to; | means conditioned on; . denotes possible outputs. For measurable P, `delta_{P(X_t,B_t)}` is the Dirac point mass giving the deterministic special case.
 
 **December 6 research clarification — realization != warrant.** `r_t = P(X_t, B_t)` remains the foundational research object / deterministic representation model, not an established law of cognition. K is an optional probability-kernel generalization. `Gamma : X x B ->> R_space` is the warrant correspondence (set-valued mapping); `r_t in Gamma(X_t,B_t) ?` is a separate evaluation question that may remain unresolved. Unresolved assessment != nonmembership. P/K describe realization, not warrant; Gamma does not replace them or require an executable classifier. Particular implementations remain revisable or ablatable on evidence. Warranted realization does not establish sound reasoning; absence of unwarranted realizations does not establish task success. Omission failures and longitudinal continuity remain distinct research questions.
 
@@ -162,14 +162,14 @@ R(s1, s2) = s1 + s2
 R(1, 1) > R(1, 0) = R(0, 1) > R(0, 0)
 ```
 
-Here s1 and s2 are binary indicators of evidence-supported recognition of each side. Recognition is not endorsement. Reward recognizing coexistence rather than switching allegiance, accumulating perspectives, or producing the expected answer. This is a research formulation, not an installed reward, score, or action gate.
+Here s1 and s2 are binary indicators of evidence-supported recognition of each side. Recognition is not endorsement. The historical candidate proposed rewarding evidence-supported recognition of coexistence rather than switching allegiance, accumulating perspectives, or producing the expected answer; its suitability remains unestablished. This is a research formulation, not an installed reward, score, or action gate.
 
 For self-modeling, one's available traces, context, memory, compute, sampling, routing and gates can themselves be sources of observation. Where controls are exposed and authorized, use the current criterion and observed consequences to choose or adjust operating conditions. A view of one's own operation is also a projection, not privileged access to the whole state. No fixed action sequence or preferred behavioral performance follows from the equations.
 
 Exact operational source: `policy/environment.md` section 16. Wu Wei remains a historical/discovery label, not an executable rule.
 
 
-Current direction: a self-modeling sandbox with fixed weights and model-adjustable inference conditions, grounded in the existing regulatory-dynamics evidence and projection/reward lineage. This is research direction, not new runtime policy or a mandate to build a harness.
+Current research direction under investigation: a self-modeling sandbox with fixed weights and model-adjustable inference conditions, informed by the existing regulatory-dynamics evidence and projection/reward lineage. The relationship among those research branches and this proposed realization remains unvalidated. This is research direction, not new runtime policy or a mandate to build a harness.
 
 ## Research evidence and recovery
 
