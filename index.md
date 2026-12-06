@@ -19,7 +19,7 @@ Dao Agentic studies how humans and LLMs can improve judgment and reasoning conti
 - Shared stewardship requirements: `policy/repository_stewardship.md` — core project principle; read for authorized repository updates and distribution.
 - Evidence-based research method: `research/methodology/EVIDENCE_BASED_RESEARCH_METHOD_v0.1.md` — normalize terminology, search/appraise external evidence first, avoid duplicate research experiments when transferable evidence suffices, separate mechanical verification, and use bounded simulation or naturalistic production observation only for unresolved load-bearing questions.
 - Experimental research-object archival standard: `research/standards/EXPERIMENTAL_RESEARCH_OBJECT_ARCHIVAL_STANDARD_v0.1.md` — shared RO-Crate 1.3 + BagIt 1.0 interoperability profile; Process Run Crate 0.6 where execution provenance is available; no public-disclosure, archive-controller, or scientific-validity authority.
-- Current research intent: `research/history/DAO_AGENTIC_PURPOSE_AND_SCOPE_CLARIFICATION_2026-12-01.md` — purpose, scope, evidence primacy, and purpose/mechanism separation; not runtime policy or implementation authority.
+- Research intent: `research/history/DAO_AGENTIC_PURPOSE_AND_SCOPE_CLARIFICATION_2026-12-01.md` — historical purpose/mechanism distinction; see the [December 5 kernel clarification](#research-foothold-and-mathematical-lineage) for the distinction between the research object and its replaceable implementations.
 - Project origin provenance: `research/history/PROJECT_ORIGIN.md` — cleaned origin account; historical/recoverable, not policy or authority.
 - Unified project integrity: root `SHA256SUMS.txt` (paths relative to repository root; intentionally excludes itself).
 - Sandbox Runtime Library: memory / working-state aid only; not judgment owner, policy owner, regulator, roster, or graph authority.
@@ -148,6 +148,8 @@ K(. | X_t, B_t) = delta_{P(X_t, B_t)}
 ```
 
 K is a probability kernel; ~ means distributed according to; | means conditioned on; . denotes possible outputs; delta is a point mass at the deterministic result.
+
+**December 5 research clarification.** `r_t = P(X_t, B_t)` is the foundational research object, not merely a disposable runtime mechanism or an empirically established law of cognition. Particular implementations and hypotheses remain revisable or ablatable on evidence; preserving the research object does not require preserving every mechanism. The stochastic generalization retains the deterministic case. `Gamma : X x B ->> R_space`, with `Gamma(X,B)` the set of warranted realizations, is distinct from P/K; unresolved warrant is not nonmembership. Candidate `K_theta` operating-mode variations and transition kernel Q investigate continuity through functional differentiation, not mandatory oscillation, three kernels, or a runtime controller. Preliminary evidence: [context-dependent PFC dynamics](https://pmc.ncbi.nlm.nih.gov/articles/PMC4121670/), [alternative recurrent/input modulation explanations](https://pmc.ncbi.nlm.nih.gov/articles/PMC11654703/), [stochastic hybrid systems](https://liberzon.csl.illinois.edu/teaching/Teel-SHS-survey.pdf) (mathematical precedent, not PFC evidence). No LLM mechanism, invariant, or cognitive benefit is established.
 
 Two-sided disc recognition incentive:
 
