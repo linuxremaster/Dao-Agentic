@@ -1,0 +1,35 @@
+{
+  "turn": 2,
+  "purpose": "Investigate reasoning continuity",
+  "criterion": "Investigate operational behavior",
+  "kernel": null,
+  "context": [
+    {
+      "id": "source",
+      "role": "data",
+      "content": "Mechanical tests pass"
+    },
+    {
+      "id": "task",
+      "role": "user",
+      "content": "Investigate operational behavior"
+    },
+    {
+      "id": "new",
+      "role": "data",
+      "content": "Behavior not yet tested"
+    }
+  ],
+  "last_output_ref": 3,
+  "trace": {
+    "added": [
+      "new"
+    ],
+    "removed": [],
+    "changed": [
+      "task"
+    ],
+    "reordered": true
+  },
+  "coverage": "HOST_PREPARED_CONTEXT_ONLY"
+}

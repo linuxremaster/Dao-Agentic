@@ -1,0 +1,23 @@
+DAO TEMPORAL NOTEPAD + TRACER v0.1
+Public repository testing candidate
+
+This directory contains the original v0.1 package plus the exact existing
+Environment + Notepad kernel. Public documentation and checksums are
+adapted for this distribution; executable code and kernel are unchanged.
+
+Kernel source: policy/DAO_ENVIRONMENT_PLUS_NOTEPAD_v0.1.34_v0.1.16_CONTEXT_PASTE.md
+Git blob: 881ef1d3fc7bbd098b6763d88aa7c501b683f4dd
+SHA-256: b0cf08e3c114baaf0d45c1365b6d82ab33abc872a65cac8b39b496343598d9d4
+
+From this directory:
+  sha256sum -c SHA256SUMS.txt
+  git hash-object DAO_ENVIRONMENT_PLUS_NOTEPAD.md
+  python -m unittest -v test_notepad
+  python notepad.py --db dao.db init --purpose "Investigate reasoning continuity" --kernel DAO_ENVIRONMENT_PLUS_NOTEPAD.md
+
+Use a fresh database and the README begin/finish instructions with actual
+visible context and responses. Preserve the database locally. Do not commit
+live databases or private traces. The adapter is manual inside ChatGPT.
+The existing tests cover mechanics, not cognitive benefit. Full Notepad
+semantic gate conformance is not claimed. No changes to governing policy,
+active retrieval runtime or live project state. No new execution authority.
