@@ -1,0 +1,20 @@
+test_abort (test_notepad.Tests.test_abort) ... ok
+test_duplicate_ids (test_notepad.Tests.test_duplicate_ids) ... ok
+test_explicit_change (test_notepad.Tests.test_explicit_change) ... ok
+test_kernel_mismatch (test_notepad.Tests.test_kernel_mismatch) ... ok
+test_no_feedback (test_notepad.Tests.test_no_feedback) ... ok
+test_no_mutation_on_read (test_notepad.Tests.test_no_mutation_on_read) ... ok
+test_pending_recovery (test_notepad.Tests.test_pending_recovery) ... ok
+test_preserve_purpose_and_criterion (test_notepad.Tests.test_preserve_purpose_and_criterion) ... ok
+test_purpose_cannot_be_overwritten (test_notepad.Tests.test_purpose_cannot_be_overwritten) ... ok
+test_reject_pending_or_wrong_turn (test_notepad.Tests.test_reject_pending_or_wrong_turn) ... ok
+test_release (test_notepad.Tests.test_release) ... ok
+test_trace (test_notepad.Tests.test_trace) ... ok
+test_unchanged_turn (test_notepad.Tests.test_unchanged_turn) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.069s
+
+OK
+
+CLI demo: PASS (synthetic two-turn run).
