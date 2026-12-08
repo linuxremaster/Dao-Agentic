@@ -41,7 +41,7 @@
     },
     "update_review": {
       "name": "verification/UPDATE_REVIEW.md",
-      "sha256": "fbb7ef395febe91aec8ece57865f438e3e68f8f2418e6794fb37686d5259db2b"
+      "sha256": "0ac6f06f5a9b88d0ef8d4849a6037c9fd07fbda47790b06df34352b6178f2a32"
     },
     "source_package_checksums": {
       "name": "verification/V2_5_SOURCE_PACKAGE_SHA256SUMS.txt",
@@ -224,11 +224,11 @@
       "authority": "research evidence only; tested result does not imply current runtime semantics, global validation, harness independence, ablation, or new authorization"
     },
     "research/history/PROJECT_ORIGIN.md": {
-      "role": "cleaned project-origin provenance: original problem, observed machinery/purpose failure, emergent simplification evidence, surviving operational distinctions, and coupled authorship history",
-      "mutation": "preserve as historical provenance; revise only by explicit provenance correction with prior version recoverable",
-      "autoload": "no; retrieve when project origin, architectural lineage, purpose drift, or historical rationale is load-bearing",
+      "role": "Contextual grounding and recoverable historical provenance; project origin, purpose drift, architectural lineage and coupled authorship",
+      "mutation": "bounded contextual clarification or supported provenance correction; preserve prior versions and importer marker compatibility",
+      "autoload": "no; retrieve for contextual grounding or historical rationale when useful",
       "authority": "historical provenance only; philosophy and origin narrative do not establish current policy, semantic truth, action authority, or implementation duty",
-      "sha256": "2e716cb9beff57bdead04604f27c4d853557c14c13ca62d4449ed44e41782d2d"
+      "sha256": "7c2ea244af755c8ede8a44e74ab0996c97a08971bb852273d23df7e61d3e6774"
     },
     "research/history/DAO_AGENTIC_PURPOSE_AND_SCOPE_CLARIFICATION_2026-12-01.md": {
       "role": "dated research-intent clarification: purpose, bidirectional human–LLM scope, historical recoverability, security direction, evidence primacy and contingent mechanism",

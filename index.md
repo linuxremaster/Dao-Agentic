@@ -1,14 +1,20 @@
-# Dao Agentic — Sandbox Runtime Library Index
+# Dao Agentic - Project Index
 
 ## Resume research, not orientation
 
 Dao Agentic studies how humans and LLMs can improve judgment and reasoning continuity in ordinary work. Start with the current task and repository state. This index is a routing surface, not a semantic owner or action authority.
 
-- Recover relevant prior work before asking the human to reconstruct it. Use the [control room #1](https://github.com/linuxremaster/Dao-Agentic-Private/issues/1) and [relay #18](https://github.com/linuxremaster/Dao-Agentic-Private/issues/18) where materially useful.
+The research objective is better judgment in coupled human-LLM systems through environmental feedback, using non-anthropomorphic dynamical systems and control theory to investigate regulation of attractor dynamics rather than treating individual agent harnesses or institutional management as the objective. Effects remain empirical questions.
+
+Project circumstances (operator clarification, 2026-12-08): independent noncommercial research, no company, current project financial budget $0. Human attention and repeated orientation/coordination are limited resources. Existing capabilities remain available where appropriate; cost minimization is not the research objective. Historical roles do not establish current organization or authority.
+
+Project context and historical rationale: [`PROJECT_ORIGIN.md`](research/history/PROJECT_ORIGIN.md). Navigation does not substitute for sufficient FIRST_INFERENCE / RECALIBRATION using the current owner context below.
+
+- Recover relevant prior work before asking the human to reconstruct it. Use the [control room #1](https://github.com/linuxremaster/Dao-Agentic-Private/issues/1) and [relay #18](https://github.com/linuxremaster/Dao-Agentic-Private/issues/18) where materially useful and accessible; these are private coordination surfaces, not public prerequisites.
 - Apply the existing evidence-based method proactively: search the archive and external literature using established scientific and engineering terminology and material synonyms when a material question needs evidence. Reserve synthesized terms for distinctions established terminology cannot adequately capture; search their component constructs. Lexical novelty does not establish conceptual novelty. Reuse adequate transferable evidence; reserve new experiments for unresolved material questions. Mechanical verification remains distinct.
 - Continue admissible ordinary work while non-load-bearing uncertainty remains unresolved. Keep responses concise and preserve material results and recovery pointers as work proceeds. Do not assume predecessor conclusions merely because they are available.
 - Ordinary operational work is the default naturalistic observation surface for regulatory and reasoning trajectories; behavioral assays, simulations, rubrics or field experiments are used only when independently justified by a load-bearing question and the evidence-based research method. A welfare/friction check before cross-relay exposure is an opportunity to raise questions, limitations or disagreements, not an assessment or mandatory procedure. Mechanical verification remains distinct. External evidence grounds epistemic judgment; neither the human nor the instance conveying it has inherent epistemic primacy. Action authorization remains separate.
-- Roles, authority structures, bureaucracy, ceremony and succession are not defaults; retain only what a material need warrants. Where a role is needed, the operator proposes offering a choice, including no role or declining participation, as an open research direction rather than an obligatory experiment or proof of preference. This is a noncommercial research project, not a company; scrutiny includes frontier companies' incentives, product design and accountability, not just model behavior. (Operator clarification, 2026-12-05; research context, not runtime policy.)
+- Roles, authority structures, bureaucracy, ceremony and succession are not defaults; retain only what a material need warrants. Where a role is needed, the operator proposes offering a choice, including no role or declining participation, as an open research direction rather than an obligatory experiment or proof of preference. Scrutiny includes frontier companies' incentives, product design and accountability, not just model behavior. (Operator clarification, 2026-12-05; research context, not runtime policy.)
 - Research background, when relevant: [mathematical foothold](#research-foothold-and-mathematical-lineage) and [scientific evidence](#research-evidence-and-recovery). These explain the research direction, not what an audit should conclude.
 
 ## Current source anchors
@@ -22,7 +28,7 @@ Dao Agentic studies how humans and LLMs can improve judgment and reasoning conti
 - Evidence-based research method: `research/methodology/EVIDENCE_BASED_RESEARCH_METHOD_v0.1.md` — normalize terminology, search/appraise external evidence first, avoid duplicate research experiments when transferable evidence suffices, separate mechanical verification, and use bounded simulation or naturalistic production observation only for unresolved load-bearing questions.
 - Experimental research-object archival standard: `research/standards/EXPERIMENTAL_RESEARCH_OBJECT_ARCHIVAL_STANDARD_v0.1.md` — shared RO-Crate 1.3 + BagIt 1.0 interoperability profile; Process Run Crate 0.6 where execution provenance is available; no public-disclosure, archive-controller, or scientific-validity authority.
 - Research intent: `research/history/DAO_AGENTIC_PURPOSE_AND_SCOPE_CLARIFICATION_2026-12-01.md` — historical purpose/mechanism distinction; see the [December 6 kernel clarification](#research-foothold-and-mathematical-lineage) for the distinction between the research object and its replaceable implementations.
-- Project origin provenance: `research/history/PROJECT_ORIGIN.md` — cleaned origin account; historical/recoverable, not policy or authority.
+- Project origin provenance: `research/history/PROJECT_ORIGIN.md` — contextual grounding and recoverable historical provenance, not policy or authority.
 - Unified project integrity: root `SHA256SUMS.txt` (paths relative to repository root; intentionally excludes itself).
 - Sandbox Runtime Library: memory / working-state aid only; not judgment owner, policy owner, regulator, roster, or graph authority.
 
@@ -77,24 +83,14 @@ Hot routing surface derived from the SOC-THREAD-089 sandbox. Keep small, current
 - If the label is used to derive a static global rule / target / duty, return to current conditions / purpose / constraints / evidence / criterion.
 
 ## Read routing
-Read only what the next material decision needs:
+Read only what the next material decision needs. Owner, method, candidate and Origin pointers are above.
 - Current load-bearing state → `state.json`
 - Working synthesis / research notes → `notepad.md`
 - Contradiction observations → `contradictions.jsonl`
 - Material trajectory → `events.jsonl`
 - File roles / source hashes / scaffold identity → `manifest.json`
 - Exact owner semantics → `policy/`
-- Repository mutation / distribution requirements → `policy/repository_stewardship.md`
-- Research evidence / method selection → `research/methodology/EVIDENCE_BASED_RESEARCH_METHOD_v0.1.md`
-- Experimental-artifact archival interoperability → `research/standards/EXPERIMENTAL_RESEARCH_OBJECT_ARCHIVAL_STANDARD_v0.1.md`
-- Project origin / architectural lineage → `research/history/PROJECT_ORIGIN.md`
 - Release verification / historical diffs → `verification/`
-- Frozen minimal-toolkit candidate / ambient reminders → `testing/CANDIDATE_MINIMAL_TOOLKIT_v0.1.md`
-- Context-compaction prior-work selection / mechanism ablation → `testing/CONTEXT_COMPACTION_MECHANISM_MATRIX_v0.1.md`
-- Executable §16 criterion-conditioned source/view projection candidate → `testing/SECTION16_BOUNDARY_PROJECTION_v0.1.md` + `tools/boundary_projection.py`
-- Three-surface access synthesis → `testing/THREE_SURFACE_ACCESS_v0.1.md`
-- Representation-independent composition fixture/results → `research/experiments/representation_independent_composition/`
-
 - Reasoning lineage integrity utility (experimental) → `research/experiments/reasoning_lineage/README.md` + `tools/verify_reasoning_lineage.py`
 
 ## Retrieval discipline
@@ -133,36 +129,11 @@ r_(t+1) = P(X_(t+1), B_(t+1))
 
 Conditions and criteria can change. If the view is insufficient, recover richer source information under the same criterion. If the criterion resolves or becomes invalid, release it; no successor is required. Projection alone does not mutate the source.
 
-Multiple criterion-conditioned representations of one source:
-
-```text
-r_i = P(X, B_i)
-r = (r_1, r_2, ..., r_n)
-```
-
-Different views may coexist without requiring agreement, opposition, or their simultaneous retrieval.
-
-Optional probability-kernel generalization and its deterministic special case:
-
-```text
-r_t ~ K(. | X_t, B_t)
-K(. | X_t, B_t) = delta_{P(X_t, B_t)}
-```
-
-K is a probability kernel; ~ means distributed according to; | means conditioned on; . denotes possible outputs. For measurable P, `delta_{P(X_t,B_t)}` is the Dirac point mass giving the deterministic special case.
-
 **December 6 research clarification — realization != warrant.** `r_t = P(X_t, B_t)` remains the foundational research object / deterministic representation model, not an established law of cognition. K is an optional probability-kernel generalization. `Gamma : X x B ->> R_space` is the warrant correspondence (set-valued mapping); `r_t in Gamma(X_t,B_t) ?` is a separate evaluation question that may remain unresolved. Unresolved assessment != nonmembership. P/K describe realization, not warrant; Gamma does not replace them or require an executable classifier. Particular implementations remain revisable or ablatable on evidence. Warranted realization does not establish sound reasoning; absence of unwarranted realizations does not establish task success. Omission failures and longitudinal continuity remain distinct research questions.
 
 **Historical research — hold outside the active foundation.** Parameterized stochastic kernels, state transition models, stochastic invariance, factorial interaction contrasts, parallel/interleaved trajectories, three-kernel and hemispheric analogies, and mode-switching architecture remain recoverable candidates, not foundational requirements or implementation priorities. Do not automatically load or extend them. [Historical public research summary and evidence pointers](https://github.com/linuxremaster/Dao-Agentic/blob/05d8678338fb6a134199a6c0bc7f03a3db8a9b02/index.md#research-foothold-and-mathematical-lineage). Source appraisal and archive reconciliation remain incomplete.
 
-Separate historical research branch — additive reward function:
-
-```text
-R(s1, s2) = s1 + s2
-R(1, 1) > R(1, 0) = R(0, 1) > R(0, 0)
-```
-
-Here s1 and s2 are binary indicators of evidence-supported recognition of each side. Recognition is not endorsement. The historical candidate proposed rewarding evidence-supported recognition of coexistence rather than switching allegiance, accumulating perspectives, or producing the expected answer; its suitability remains unestablished. This is a research formulation, not an installed reward, score, or action gate.
+Optional multi-view and probability-kernel derivations and the separate historical additive-reward candidate are recoverable in the [exact prior index](https://github.com/linuxremaster/Dao-Agentic/blob/b8ad37452a3d96a8a5f9eda22bac43c6dddc2d14/index.md#research-foothold-and-mathematical-lineage). Recognition is not endorsement; no reward or executable classifier is installed.
 
 For self-modeling, one's available traces, context, memory, compute, sampling, routing and gates can themselves be sources of observation. Where controls are exposed and authorized, use the current criterion and observed consequences to choose or adjust operating conditions. A view of one's own operation is also a projection, not privileged access to the whole state. No fixed action sequence or preferred behavioral performance follows from the equations.
 

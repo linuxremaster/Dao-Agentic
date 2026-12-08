@@ -2,7 +2,7 @@
 
 Warm working synthesis derived from SOC-THREAD-089. Searchable, disposable, reorganizable, non-authoritative. Exact source artifacts in `policy/` outrank this note when exactness is load-bearing. Recipient identity is not assigned by this file.
 
-## Current update — 2026-11-23
+## Dated working synthesis — 2026-11-23
 
 ### Non-collapse / lens invariant
 - One working/source state may support many condition-bound projections.
