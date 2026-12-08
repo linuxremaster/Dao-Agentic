@@ -53,6 +53,16 @@
       "role": "repository-local SHA-256 verification manifest; intentionally excludes itself"
     }
   },
+  "design_references": {
+    "horizontal_longitudinal_evidence_scaffolding_v0_2": {
+      "name": "research/design/horizontal_longitudinal_evidence_scaffolding/HORIZONTAL_LONGITUDINAL_EVIDENCE_SCAFFOLDING_REQUIREMENTS_v0.2_PUBLIC.md",
+      "sha256": "4e285ccaa6611bd18ab46d991700578d62644c784299dc95fa139e50d06ea9b4",
+      "status": "RECONCILED DESIGN REQUIREMENTS / PUBLIC REFERENCE CANDIDATE",
+      "role": "Reusable information geometry, Dao application profile and Tracer-specific requirements; no semantic owner or implementation mandate",
+      "distribution": "Public-safe shared requirements; private source/audit provenance omitted",
+      "authority": "none; publication does not establish implementation or cognitive benefit"
+    }
+  },
   "testing_candidates": {
     "minimal_toolkit_v0_1": {
       "name": "testing/CANDIDATE_MINIMAL_TOOLKIT_v0.1.md",
