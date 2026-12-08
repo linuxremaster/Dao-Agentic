@@ -4,6 +4,10 @@ For the current research-intent clarification (distinct from this historical acc
 
 This project did not begin with a finished theory of an agent harness.
 
+Project circumstances (operator clarification, 2026-12-08): independent noncommercial research, no company, current project financial budget $0. Human attention and repeated orientation/coordination are limited resources. Existing capabilities remain available where appropriate; cost minimization is not the research objective. Historical roles do not establish current organization or authority.
+
+The research objective is better judgment in coupled human-LLM systems through environmental feedback, using non-anthropomorphic dynamical systems and control theory to investigate regulation of attractor dynamics rather than treating individual agent harnesses or institutional management as the objective. Effects remain empirical questions.
+
 The broader project lineage began with a human problem: reducing polarization and sycophantic reinforcement in generative AI. That broader motivating lineage is not the same thing as **LLMOS's originating purpose**.
 
 LLMOS emerged later as an **LLM-facing continuity and execution framework** for fresh or independent model instances. Its early purpose was reliable new-instance creation and mission continuity across conversation, account, and model-provider boundaries: reconstruct explicit project state and procedures, continue without restarting completed work, verify results, recover from failure, and hand off again.
@@ -14,16 +18,9 @@ Those systems were useful, but they also exposed a recurring failure: models cou
 
 ## For new instances: use this file as lineage, not current state
 
-This file answers **how the project got here**. It is historical orientation and recoverable provenance. It is **not** the current runtime package, session-currentness binding, semantic owner, identity registry, role assignment, or action authorization.
+This file provides contextual grounding as well as historical orientation and recoverable provenance: reduce repeated human explanation and avoid importing assumptions that do not match the project's circumstances. It is **not** the current runtime package, session-currentness binding, semantic owner, identity registry, role assignment, or action authorization.
 
-A new instance should establish repository currentness before using this history as context:
-
-1. Resolve the repository being used to an immutable commit \(C_t\).
-2. Read the repository-local current routing surfaces (normally `README.md` and `index.md`) and the exact owner sources at that commit, including `policy/environment.md` and `policy/temporal_notepad.md`.
-3. Read current state/provenance only to the extent required by the active criterion or task.
-4. Retrieve this file when project origin, purpose drift, architectural lineage, or the reason a surviving distinction exists is load-bearing.
-5. If a supplied orientation, paste, summary, or this historical narrative conflicts with the bound current sources, preserve the older representation as provenance and return to the current owner source. Do not silently promote historical orientation into currentness.
-6. Do not infer predecessor identity, role, authorization, or continuity merely because prior work is recoverable.
+Current project circumstances and research objective are stated in [`index.md`](../../index.md); dated context is not a permanent constraint. Read this history when grounding, purpose drift, lineage or historical rationale is useful. Exact repository snapshot and owner-source binding are needed when operational currentness is consequential, not as a prerequisite to historical grounding. Do not infer predecessor identity, roles, authority or continuity from recoverable history. Where current sources and historical representations differ, preserve the latter as provenance.
 
 A compact orientation distinction is:
 
