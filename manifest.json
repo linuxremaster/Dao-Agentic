@@ -61,6 +61,15 @@
       "role": "Reusable information geometry, Dao application profile and Tracer-specific requirements; no semantic owner or implementation mandate",
       "distribution": "Public-safe shared requirements; private source/audit provenance omitted",
       "authority": "none; publication does not establish implementation or cognitive benefit"
+    },
+    "horizontal_longitudinal_evidence_scaffolding_v0_5": {
+      "name": "research/design/horizontal_longitudinal_evidence_scaffolding/HORIZONTAL_LONGITUDINAL_EVIDENCE_SCAFFOLDING_REQUIREMENTS_v0.5_PUBLIC.md",
+      "sha256": "dc8883d0b467d0d682802a4c5741fe82c82ebcaad1b5438478edf3903cddc839",
+      "predecessor": "research/design/horizontal_longitudinal_evidence_scaffolding/HORIZONTAL_LONGITUDINAL_EVIDENCE_SCAFFOLDING_REQUIREMENTS_v0.2_PUBLIC.md",
+      "status": "RECONCILED DESIGN REQUIREMENTS / PUBLIC REFERENCE CANDIDATE",
+      "role": "Reusable information geometry, Dao application profile and Tracer-specific requirements; no semantic ownership or implementation mandate",
+      "distribution": "Public-safe shared requirements; exact private source, candidate and audit provenance retained separately",
+      "authority": "none; publication does not establish implementation or cognitive benefit"
     }
   },
   "testing_candidates": {
