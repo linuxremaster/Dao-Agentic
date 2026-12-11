@@ -1,0 +1,68 @@
+Python 3.12.16
+test_legacy_warrant_and_typed_output_reference (test_branch_integration.BranchIntegration.test_legacy_warrant_and_typed_output_reference) ... ok
+test_optional_cycle_and_feedback_survive_prefix_recovery (test_branch_integration.BranchIntegration.test_optional_cycle_and_feedback_survive_prefix_recovery) ... ok
+test_real_writer_legacy_fixture_reopens_and_appends_without_rewrite (test_branch_integration.BranchIntegration.test_real_writer_legacy_fixture_reopens_and_appends_without_rewrite) ... ok
+test_exact_turn_type_before_mutation (test_cohort_recovery.CohortRecovery.test_exact_turn_type_before_mutation) ... ok
+test_historical_prefix_read_survives_later_corruption (test_cohort_recovery.CohortRecovery.test_historical_prefix_read_survives_later_corruption) ... ok
+test_packet_only_reference_type_mismatch (test_cohort_recovery.CohortRecovery.test_packet_only_reference_type_mismatch) ... ok
+test_private_creation_does_not_chmod_existing_database (test_cohort_recovery.CohortRecovery.test_private_creation_does_not_chmod_existing_database) ... ok
+test_replay_and_graph_reject_float_ref (test_cohort_recovery.CohortRecovery.test_replay_and_graph_reject_float_ref) ... ok
+test_sqlite_snapshot_recovers_exact_prefix_in_fresh_directory (test_cohort_recovery.CohortRecovery.test_sqlite_snapshot_recovers_exact_prefix_in_fresh_directory) ... ok
+test_time_diagnostics_do_not_invent_time_or_block_recovery (test_cohort_recovery.CohortRecovery.test_time_diagnostics_do_not_invent_time_or_block_recovery) ... ok
+test_cli_graph (test_cycles.Cycles.test_cli_graph) ... ok
+test_corrupt_record (test_cycles.Cycles.test_corrupt_record) ... ok
+test_corrupt_recovery (test_cycles.Cycles.test_corrupt_recovery) ... ok
+test_invalid_atomic (test_cycles.Cycles.test_invalid_atomic) ... ok
+test_partial_multiple_variants_abort (test_cycles.Cycles.test_partial_multiple_variants_abort) ... ok
+test_readonly_prefix_later_damage (test_cycles.Cycles.test_readonly_prefix_later_damage) ... ok
+test_record_no_state_change (test_cycles.Cycles.test_record_no_state_change) ... ok
+test_selected_recovery_and_omission (test_cycles.Cycles.test_selected_recovery_and_omission) ... ok
+test_aborted_purpose_not_completed_or_current (test_feedback.Feedback.test_aborted_purpose_not_completed_or_current) ... ok
+test_bool_turn_not_written (test_feedback.Feedback.test_bool_turn_not_written) ... ok
+test_feedback_roundtrip (test_feedback.Feedback.test_feedback_roundtrip) ... ok
+test_graph_stays_metadata_only (test_feedback.Feedback.test_graph_stays_metadata_only) ... ok
+test_invalid_links_and_selectors_atomic (test_feedback.Feedback.test_invalid_links_and_selectors_atomic) ... ok
+test_ordinary_work_no_mandatory_feedback (test_feedback.Feedback.test_ordinary_work_no_mandatory_feedback) ... ok
+test_readonly_prefix (test_feedback.Feedback.test_readonly_prefix) ... ok
+test_replay_detects_feedback_packet_corruption (test_feedback.Feedback.test_replay_detects_feedback_packet_corruption) ... ok
+test_abort_only (test_notepad.Tests.test_abort_only) ... ok
+test_completed_a_abort_b_resume_a (test_notepad.Tests.test_completed_a_abort_b_resume_a) ... ok
+test_duplicate_ids (test_notepad.Tests.test_duplicate_ids) ... ok
+test_explicit_change (test_notepad.Tests.test_explicit_change) ... ok
+test_kernel_mismatch (test_notepad.Tests.test_kernel_mismatch) ... ok
+test_kernel_stored_once (test_notepad.Tests.test_kernel_stored_once) ... ok
+test_legacy_readback (test_notepad.Tests.test_legacy_readback) ... ok
+test_no_declaration_does_not_reaffirm (test_notepad.Tests.test_no_declaration_does_not_reaffirm) ... ok
+test_no_feedback (test_notepad.Tests.test_no_feedback) ... ok
+test_pending_recovery (test_notepad.Tests.test_pending_recovery) ... ok
+test_purpose_and_prior (test_notepad.Tests.test_purpose_and_prior) ... ok
+test_purpose_cannot_be_overwritten (test_notepad.Tests.test_purpose_cannot_be_overwritten) ... ok
+test_read_missing_path_does_not_create_db (test_notepad.Tests.test_read_missing_path_does_not_create_db) ... ok
+test_readonly_resume (test_notepad.Tests.test_readonly_resume) ... ok
+test_reject_pending_or_wrong_turn (test_notepad.Tests.test_reject_pending_or_wrong_turn) ... ok
+test_release (test_notepad.Tests.test_release) ... ok
+test_trace (test_notepad.Tests.test_trace) ... ok
+test_unchanged_turn (test_notepad.Tests.test_unchanged_turn) ... ok
+test_aborted_baseline_rejected (test_recovery.Recovery.test_aborted_baseline_rejected) ... ok
+test_actual_kernel_binding (test_recovery.Recovery.test_actual_kernel_binding) ... ok
+test_historical_boundary (test_recovery.Recovery.test_historical_boundary) ... ok
+test_impossible_finish (test_recovery.Recovery.test_impossible_finish) ... ok
+test_init_format (test_recovery.Recovery.test_init_format) ... ok
+test_kernel_claim_mismatch (test_recovery.Recovery.test_kernel_claim_mismatch) ... ok
+test_packet_event_mismatch (test_recovery.Recovery.test_packet_event_mismatch) ... ok
+test_payload_identity (test_recovery.Recovery.test_payload_identity) ... ok
+test_prior_and_closure (test_recovery.Recovery.test_prior_and_closure) ... ok
+test_serialization (test_recovery.Recovery.test_serialization) ... ok
+test_unknown_event (test_recovery.Recovery.test_unknown_event) ... ok
+test_exact_source_hash_and_no_invented_edge (test_trace_graph.CLI.test_exact_source_hash_and_no_invented_edge) ... ok
+test_fresh_a_and_historical_projection_after_it_completes (test_trace_graph.CLI.test_fresh_a_and_historical_projection_after_it_completes) ... ok
+test_inconsistent_reference_fails_closed (test_trace_graph.CLI.test_inconsistent_reference_fails_closed) ... ok
+test_missing_file_and_non_begin_selector_fail (test_trace_graph.CLI.test_missing_file_and_non_begin_selector_fail) ... ok
+test_resume_after_abort_is_current_readback_not_event (test_trace_graph.CLI.test_resume_after_abort_is_current_readback_not_event) ... ok
+
+----------------------------------------------------------------------
+Ran 60 tests in 1.661s
+
+OK
+
+Documented CLI smoke test with the exact bundled public kernel: PASS.

@@ -48,6 +48,7 @@ Hot routing surface derived from the SOC-THREAD-089 sandbox. Keep small, current
 - Intentional public omissions may cover private-only provenance / coordination surfaces; shared semantic/runtime sources should remain aligned.
 
 ## Testing candidates
+- [Temporal Notepad Tracer v0.5](testing/TEMPORAL_NOTEPAD_TRACER_v0.5/README.txt) — public experimental local CLI. Optional cycle and feedback recording, historical recovery, and 60 mechanical tests.
 - `testing/CANDIDATE_MINIMAL_TOOLKIT_v0.1.md` — FROZEN CANDIDATE / ORDINARY-USE TESTING. Documentation/test inventory only; not validated architecture, implementation mandate, semantic owner, or controller.
 - `testing/CONTEXT_COMPACTION_MECHANISM_MATRIX_v0.1.md` — FROZEN RESEARCH INPUT / MECHANISM SELECTION. Prior-work selection/ablation matrix only; not an architecture proposal, implementation mandate, semantic owner, memory authority, or novelty claim.
 - `testing/SECTION16_BOUNDARY_PROJECTION_v0.1.md` + `tools/boundary_projection.py` — EXECUTABLE CANDIDATE / BOUNDED SANDBOX TESTING. Criterion-conditioned source/view semantics with a deterministic declared-path projector; existing `boundary_id` / `--boundary` names remain implementation compatibility labels. No criterion, relevance, sufficiency, release, truth, or authorization oracle.

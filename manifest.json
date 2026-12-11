@@ -17,6 +17,12 @@
     "status": "verified baseline package used for the unified rebase; current repo-local owners are Environment v0.1.34 and Temporal Notepad v0.1.16"
   },
   "current_source_artifacts": {
+    "temporal_notepad_tracer": {
+      "name": "testing/TEMPORAL_NOTEPAD_TRACER_v0.5/README.txt",
+      "sha256": "e14a159ebedc17e5196731cade7421eb8671d706e3a7d6fc77ed320a463a0eed",
+      "role": "public experimental local CLI; not a semantic owner",
+      "status": "standalone source, synthetic fixtures and local mechanical tests"
+    },
     "environment": {
       "name": "policy/environment.md",
       "sha256": "53696271cd1e3519bab1be4e4936690936a89c9521446a7e85290e9ec29ce34d",
