@@ -1,0 +1,569 @@
+#!/usr/bin/env python3
+"""Turn memory + passive trace; not the full Dao semantic mutation gate."""
+import argparse
+import hashlib
+import json
+import os
+import sys
+import sqlite3
+from contextlib import closing, contextmanager
+from datetime import datetime, timezone
+from pathlib import Path
+
+KEEP = object()
+PIN = '881ef1d3fc7bbd098b6763d88aa7c501b683f4dd'
+VERSION = '0.5'
+FORMATS = ('0.1', '0.2', '0.3', '0.4', VERSION)
+COVERAGE = 'HOST_PREPARED_CONTEXT_ONLY'
+
+def encode(x):
+    return json.dumps(x, ensure_ascii=True, sort_keys=True, separators=(',', ':'), allow_nan=False)
+
+def digest(x):
+    return hashlib.sha256(encode(x).encode()).hexdigest()
+
+def kernel_blob(text):
+    raw = text.encode('utf-8')
+    return hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()
+
+def check(ok, msg):
+    if not ok:
+        raise ValueError(msg)
+
+def positive_int(x, message):
+    check(type(x) is int and 0 < x <= 2**63 - 1, message)
+    return x
+
+def same_record(a, b):
+    # Canonical JSON preserves integer, float, Boolean, and null distinctions.
+    # Python container equality does not.
+    return encode(a) == encode(b)
+
+def time_status(record):
+    value = record.get('time')
+    if value is None:
+        return 'MISSING'
+    if not isinstance(value, str):
+        return 'INVALID'
+    try:
+        stamp = datetime.fromisoformat(value.replace('Z', '+00:00'))
+        if 'T' not in value or stamp.utcoffset() is None:
+            return 'INVALID'
+    except (ValueError, OverflowError):
+        return 'INVALID'
+    return 'RECORDED'  # shape only; not verified wall-clock or external time
+
+def criterion(x):
+    check(x is None or isinstance(x, str) and bool(x.strip()), 'criterion must be text or null')
+    return x
+
+def manifest(blocks, version=VERSION):
+    check(isinstance(blocks, list), 'context must be an ordered list')
+    seen = set()
+    out = []
+    for b in blocks:
+        check(isinstance(b, dict) and set(b) == {'id', 'role', 'content'}, 'block requires id, role, content')
+        check(all(isinstance(v, str) for v in b.values()), 'block values must be text')
+        check(b['id'].strip() and b['id'] not in seen, 'duplicate or empty block id')
+        seen.add(b['id'])
+        entry = {'id': b['id'], 'role': b['role'], 'hash': digest(b)}
+        if version in ('0.3', '0.4', '0.5'):
+            entry['payload_hash'] = hashlib.sha256(b['content'].encode('utf-8')).hexdigest()
+        out.append(entry)
+    return out
+
+def trace(old, new):
+    a, b = ({v['id']: v for v in seq} for seq in (old, new))
+    return {'added': [k for k in b if k not in a],
+            'removed': [k for k in a if k not in b],
+            'changed': [k for k in b if k in a and (a[k]['hash'] != b[k]['hash'] or a[k]['role'] != b[k]['role'])],
+            'reordered': [k for k in a if k in b] != [k for k in b if k in a]}
+
+def declaration(current):
+    if current is KEEP:
+        return {'status': 'NO_NEW_DECLARATION', 'value': None}
+    return {'status': 'RELEASED' if current is None else 'DECLARED', 'value': criterion(current)}
+
+def historical(e):
+    if e is None:
+        return None
+    d = e.get('declaration')
+    # v0.1 conflated explicit declaration and carried value. Do not reconstruct intent.
+    return {'event_ref': e['seq'], 'turn': e['turn'], 'kind': e['kind'],
+            'status': d['status'] if d else 'LEGACY_DECLARATION_UNKNOWN',
+            'value': d['value'] if d else e['criterion']}
+
+def block_at(blocks, block_id):
+    check(isinstance(block_id, str), 'source block id must be text')
+    for b in blocks:
+        if b['id'] == block_id:
+            return b
+    raise ValueError('unknown source block id')
+
+
+def prior_event(events, ref, kinds):
+    check(type(ref) is int and 1 <= ref <= len(events), 'invalid prior event reference')
+    event = events[ref-1]
+    check(event['seq'] == ref and event['kind'] in kinds, 'wrong source event kind')
+    return event
+
+
+def purpose_record(blocks, purpose, source_id):
+    check((purpose is None) == (source_id is None), 'purpose and source block must be supplied together')
+    if purpose is None:
+        return None
+    criterion(purpose)
+    block_at(blocks, source_id)
+    return {'value': purpose, 'source_block_id': source_id, 'status': 'PARTICIPANT_DECLARED'}
+
+
+def observation_links(events, blocks, links):
+    check(isinstance(links, list), 'observations must be a list')
+    seen = set()
+    for link in links:
+        check(isinstance(link, dict) and set(link) == {'target_ref', 'source_block_id'}, 'observation requires target_ref and source_block_id')
+        prior_event(events, link['target_ref'], ('finish', 'abort'))
+        block_at(blocks, link['source_block_id'])
+        key = (link['target_ref'], link['source_block_id'])
+        check(key not in seen, 'duplicate observation link')
+        seen.add(key)
+    return links
+
+
+def feedback_view(events, seq, index):
+    source = prior_event(events, seq, ('begin',))
+    links = source.get('observations', [])
+    check(type(index) is int and 1 <= index <= len(links), 'unknown observation index')
+    link = links[index-1]
+    target = prior_event(events[:seq-1], link['target_ref'], ('finish', 'abort'))
+    prepared = next(e for e in reversed(events[:target['seq']-1])
+                    if e['kind'] == 'begin' and e['turn'] == target['turn'])
+    return {'observation_ref': {'event_ref': seq, 'index': index},
+            'relationship_status': 'PARTICIPANT_REPORTED',
+            'source_block': block_at(source['packet']['context'], link['source_block_id']),
+            'target_preparation_ref': prepared['seq'],
+            'target_purpose': prepared.get('purpose'),
+            'target_prepared_criterion': historical(prepared),
+            'target_prior_criterion': prepared['packet'].get('prior_criterion'),
+            'target_closure_ref': target['seq'], 'target_closure_kind': target['kind'],
+            'target_closure_criterion': historical(target) if target['kind'] == 'finish' else None,
+            'target_visible_response': target.get('response'),
+            'target_abort_reason': target.get('reason'),
+            'external_effect': 'UNKNOWN', 'provider_delivery': 'UNKNOWN'}
+
+
+def recover_feedback(events, selections):
+    check(isinstance(selections, list), 'feedback selections must be a list')
+    result, seen = [], set()
+    for selection in selections:
+        check(isinstance(selection, dict) and set(selection) == {'event_ref', 'index'}, 'invalid feedback selector')
+        view = feedback_view(events, selection['event_ref'], selection['index'])
+        key = (selection['event_ref'], selection['index'])
+        check(key not in seen, 'duplicate feedback selection')
+        seen.add(key)
+        result.append(view)
+    return result
+
+
+BASE_FORM = 'r_t = P(X_t, B_t)'
+
+
+def cycle_source(events, ref):
+    check(isinstance(ref, dict) and set(ref) == {'event_ref', 'block_id'}, 'invalid cycle evidence reference')
+    e = prior_event(events, ref['event_ref'], ('begin', 'finish', 'abort'))
+    if e['kind'] == 'begin':
+        return {'reference': ref, 'kind': 'prepared_block',
+                'source': block_at(e['packet']['context'], ref['block_id'])}
+    check(ref['block_id'] is None, 'closure evidence requires null block_id')
+    return {'reference': ref, 'kind': 'visible_response' if e['kind'] == 'finish' else 'reported_abort',
+            'source': e['response'] if e['kind'] == 'finish' else e['reason']}
+
+
+def cycle_record(events, target_ref, steps):
+    target = prior_event(events, target_ref, ('begin',))
+    check(isinstance(steps, list) and len(steps) >= 2, 'cycle needs base and expansion')
+    for i, step in enumerate(steps):
+        check(isinstance(step, dict) and set(step) == {'form', 'observation', 'judgment_effect', 'evidence'}, 'invalid cycle step')
+        check(isinstance(step['form'], str) and step['form'].strip(), 'form must be nonempty text')
+        criterion(step['observation'])
+        check(step['judgment_effect'] in ('UNKNOWN', 'CHANGE_REPORTED', 'NO_MATERIAL_CHANGE_REPORTED'), 'invalid reported judgment effect')
+        check(isinstance(step['evidence'], list), 'evidence must be a list')
+        seen = set()
+        for ref in step['evidence']:
+            cycle_source(events, ref)
+            key = (ref['event_ref'], ref['block_id'])
+            check(key not in seen, 'duplicate cycle evidence reference')
+            seen.add(key)
+        if step['judgment_effect'] != 'UNKNOWN':
+            check(step['observation'] is not None and step['evidence'], 'reported effect needs observation and evidence reference')
+        if i == 0:
+            check(step['form'] == BASE_FORM, 'cycle must start at base form')
+        elif i != len(steps)-1 or len(steps) == 2:
+            check(step['form'] != BASE_FORM, 'base return terminates cycle; use a separate record')
+    return {'target_preparation_ref': target_ref, 'turn': target['turn'], 'steps': steps,
+            'representation_status': 'RETURN_RECORDED' if steps[-1]['form'] == BASE_FORM else 'NO_RETURN_RECORDED',
+            'relationship_status': 'PARTICIPANT_REPORTED', 'provider_delivery': 'UNKNOWN'}
+
+
+def cycle_view(events, seq):
+    e = prior_event(events, seq, ('cycle',))
+    prefix = events[:seq-1]
+    c = e['cycle']
+    target = prior_event(prefix, c['target_preparation_ref'], ('begin',))
+    closure = next((x for x in prefix[target['seq']:] if x['kind'] in ('finish', 'abort') and x['turn'] == target['turn']), None)
+    return {'cycle_ref': seq, 'cycle': c, 'target_purpose': target.get('purpose'),
+            'target_criterion': historical(target), 'target_prior_criterion': target['packet'].get('prior_criterion'),
+            'target_closure_ref_at_recording': closure['seq'] if closure else None,
+            'evidence_by_step': [[cycle_source(prefix, ref) for ref in step['evidence']] for step in c['steps']]}
+
+
+def recover_cycles(events, selections):
+    check(isinstance(selections, list), 'cycle selections must be a list')
+    views, seen = [], set()
+    for ref in selections:
+        v = cycle_view(events, ref)
+        check(ref not in seen, 'duplicate cycle selection')
+        seen.add(ref)
+        views.append(v)
+    return views
+
+
+class Notepad:
+    def __init__(self, path, readonly=False):
+        if not readonly and os.fspath(path) != ':memory:':
+            # Set permissions at creation, not afterward. Never chmod an existing DB.
+            try:
+                fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+            except FileExistsError:
+                pass
+            else:
+                os.close(fd)
+        self.db = sqlite3.connect(Path(path).resolve().as_uri()+'?mode=ro' if readonly else path,
+                                  uri=readonly, isolation_level=None, timeout=10)
+        if not readonly:
+            self.db.execute('PRAGMA synchronous=FULL')
+            self.db.execute('CREATE TABLE IF NOT EXISTS events (seq INTEGER PRIMARY KEY, body TEXT NOT NULL)')
+
+    def close(self): self.db.close()
+
+    @contextmanager
+    def atomic(self):
+        self.db.execute('BEGIN IMMEDIATE')
+        try:
+            yield
+            self.db.execute('COMMIT')
+        except BaseException:
+            self.db.execute('ROLLBACK')
+            raise
+
+    def _events(self, through=None):
+        query = 'SELECT seq, body FROM events'
+        rows = self.db.execute(query + ' ORDER BY seq') if through is None else self.db.execute(query + ' WHERE seq<=? ORDER BY seq', (through,))
+        try:
+            for n, body in rows:
+                yield dict(seq=n, **json.loads(body))
+        finally:
+            rows.close()
+
+    def history(self, through=None):
+        return list(self._events(through))
+
+    def raw_event(self, seq):
+        positive_int(seq, 'invalid event reference')
+        row = self.db.execute('SELECT CAST(body AS BLOB) FROM events WHERE seq=?', (seq,)).fetchone()
+        check(row is not None, 'unknown event reference')
+        return row[0]
+
+    def event(self, seq):
+        positive_int(seq, 'invalid event reference')
+        row = self.db.execute('SELECT body FROM events WHERE seq=?', (seq,)).fetchone()
+        check(row is not None, 'unknown event reference')
+        return dict(seq=seq, **json.loads(row[0]))
+
+    def append(self, kind, data):
+        body = {'format_version': VERSION, 'kind': kind, 'time': datetime.now(timezone.utc).isoformat(), **data}
+        return self.db.execute('INSERT INTO events(body) VALUES (?)', (encode(body),)).lastrowid
+
+    def init(self, purpose, kernel=None):
+        check(isinstance(purpose, str) and purpose.strip(), 'purpose required')
+        text = None
+        if kernel is not None:
+            raw = Path(kernel).read_bytes()
+            check(hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest() == PIN, 'kernel pin mismatch')
+            text = raw.decode('utf-8')
+        with self.atomic():
+            check(not self.history(), 'already initialized; use a new run for a new purpose')
+            self.append('init', {'purpose': purpose, 'kernel': text, 'kernel_git_blob': kernel_blob(text) if text is not None else None})
+
+    def _kernel_ref(self, init):
+        text = init['kernel']
+        check(text is None or isinstance(text, str), 'invalid retained kernel')
+        actual = kernel_blob(text) if text is not None else None
+        check(actual is None or actual == PIN, 'retained kernel pin mismatch')
+        if init.get('format_version') in ('0.3', '0.4', '0.5'):
+            check(init['kernel_git_blob'] == actual, 'retained kernel binding mismatch')
+        return {'event_ref': init['seq'], 'git_blob': actual} if actual is not None else None
+
+    def _replay(self, events):
+        check(events and events[0]['kind'] == 'init', 'initialize first')
+        init = events[0]
+        check(init['seq'] == 1, 'invalid init sequence')
+        check(init.get('format_version', '0.1') in FORMATS, 'unknown init format')
+        check(isinstance(init['purpose'], str) and init['purpose'].strip(), 'invalid run purpose')
+        kr = self._kernel_ref(init)
+        prepared = completed = closed = prior = prepared_prior = closure = None
+        pending = False
+        previous_version = init.get('format_version', '0.1')
+        for expected_seq, e in enumerate(events[1:], 2):
+            check(e['seq'] == expected_seq, 'noncontiguous event history')
+            version = e.get('format_version', '0.1')
+            check(version in FORMATS and FORMATS.index(version) >= FORMATS.index(previous_version), 'unknown or regressed record format')
+            previous_version = version
+            kind = e['kind']
+            if kind == 'cycle' and version == '0.5':
+                c = e['cycle']
+                check(encode(c) == encode(cycle_record(events[:expected_seq-1], c['target_preparation_ref'], c['steps'])), 'invalid cycle record')
+                continue
+            check(kind in ('begin','finish','abort'), 'unknown event kind')
+            positive_int(e['turn'], 'invalid turn')
+            if kind in ('begin','finish'):
+                if version == '0.1':
+                    criterion(e['criterion'])
+                else:
+                    d = e['declaration']
+                    check(d == declaration(KEEP if d['status'] == 'NO_NEW_DECLARATION' else d['value']), 'invalid declaration')
+            if kind == 'begin':
+                check(not pending and e['turn'] == (prepared['turn'] + 1 if prepared else 1), 'invalid begin transition')
+                packet = e['packet']
+                check(type(packet['turn']) is int and packet['turn'] == e['turn'], 'packet turn mismatch')
+                if version == '0.1':
+                    check(packet['criterion'] == e['criterion'], 'legacy packet criterion mismatch')
+                    check(packet['purpose'] == init['purpose'], 'legacy packet purpose mismatch')
+                    check(packet['kernel'] == init['kernel'], 'legacy packet kernel mismatch')
+                    check(same_record(packet['last_output_ref'], closed['seq'] if closed else None),
+                          'legacy packet output reference mismatch')
+                    check([{k:v for k,v in m.items() if k != 'payload_hash'} for m in e['manifest']] == manifest(packet['context'], '0.1'), 'legacy manifest mismatch')
+                else:
+                    check(e['manifest'] == manifest(packet['context'], version), 'manifest mismatch')
+                    comparisons = {name: {'event_ref': base['seq'] if base else None,
+                                         'delta': trace(base['manifest'], e['manifest']) if base else None}
+                                   for name, base in [('latest_preparation', prepared), ('last_completed_preparation', completed)]}
+                    check(encode(e['comparisons']) == encode(comparisons), 'invalid recorded comparison baseline/delta')
+                    expected = {'format_version': version, 'turn': e['turn'], 'original_run_purpose': init['purpose'],
+                                'current_purpose': None, 'current_declaration': e['declaration'], 'prior_criterion': prior,
+                                'kernel_ref': kr, 'context': packet['context'], 'last_output_ref': closed['seq'] if closed else None,
+                                'comparisons': comparisons if packet['comparisons'] is not None else None,
+                                'coverage': COVERAGE, 'provider_delivery': 'UNKNOWN'}
+                    if version in ('0.4', '0.5'):
+                        prefix = events[:expected_seq-1]
+                        purpose = e['purpose']
+                        if purpose is not None:
+                            check(isinstance(purpose, dict), 'invalid purpose record')
+                            check(encode(purpose) == encode(purpose_record(packet['context'], purpose['value'], purpose['source_block_id'])), 'invalid purpose record')
+                        links = observation_links(prefix, packet['context'], e['observations'])
+                        recovered = recover_feedback(prefix, e['feedback_selections'])
+                        expected.update(current_purpose=purpose['value'] if purpose else None,
+                                        purpose_declaration=purpose, observations=links,
+                                        recovered_feedback=recovered)
+                    if version == '0.5':
+                        expected['recovered_cycles'] = recover_cycles(events[:expected_seq-1], e['cycle_selections'])
+                    check(encode(packet) == encode(expected), 'packet/event mismatch')
+                prepared, pending, closure = e, True, None
+                prepared_prior = historical(e) if e.get('declaration', {}).get('status') != 'NO_NEW_DECLARATION' else prior
+            else:
+                check(pending and prepared['turn'] == e['turn'], 'invalid closure transition')
+                pending, closure = False, e
+                if kind == 'finish':
+                    check(isinstance(e['response'], str), 'invalid response')
+                    completed, closed = prepared, e
+                    prior = historical(e) if e.get('declaration', {}).get('status') != 'NO_NEW_DECLARATION' else prepared_prior
+                else:
+                    check(isinstance(e['reason'], str) and e['reason'].strip(), 'invalid abort reason')
+                    if version != '0.1':
+                        check(e['reason_status'] == 'REPORTED' and e['external_effect'] == 'UNKNOWN', 'invalid abort provenance')
+        return prepared, completed, closed, prior, pending, closure
+
+    def _view(self, events, replay=None):
+        prepared, completed, closed, prior, pending, closure = self._replay(events) if replay is None else replay
+        return {'original_run_purpose': events[0]['purpose'], 'current_purpose': None,
+                'current_question': None, 'unresolved_distinction': None,
+                'latest_preparation_purpose': {'event_ref': prepared['seq'], **prepared['purpose']} if prepared and prepared.get('purpose') else None,
+                'last_completed_preparation_purpose': {'event_ref': completed['seq'], **completed['purpose']} if completed and completed.get('purpose') else None,
+                'latest_preparation_observation_count': len(prepared.get('observations', [])) if prepared else 0,
+                'current_declaration': {'status': 'NO_NEW_DECLARATION', 'value': None},
+                'prior_criterion': prior,
+                'latest_preparation_declaration': historical(prepared),
+                'turn': prepared['turn'] if prepared else 0,
+                'pending': pending, 'latest_preparation_ref': prepared['seq'] if prepared else None,
+                'last_completed_preparation_ref': completed['seq'] if completed else None,
+                'last_output_ref': closed['seq'] if closed else None,
+                'pending_packet_ref': prepared['seq'] if pending else None,
+                'latest_preparation_closure_ref': closure['seq'] if closure else None,
+                'latest_preparation_closure_kind': closure['kind'] if closure else None,
+                'kernel_ref': self._kernel_ref(events[0]),
+                'coverage': COVERAGE, 'provider_delivery': 'UNKNOWN',
+                'recorded_time_issues': [
+                    {'event_ref': e['seq'], 'status': status}
+                    for e in events if (status := time_status(e)) != 'RECORDED'
+                ]}
+
+    def state(self):
+        return self._view(self.history())
+
+    def resume(self, question=None, unresolved=None, source_seq=None):
+        # Explicit optional readback annotations are not persisted or inferred.
+        events = self.history()
+        s = self._view(events)
+        check(unresolved is None or source_seq is not None, 'unresolved distinction needs a source event')
+        if source_seq is not None:
+            positive_int(source_seq, 'invalid event reference')
+            check(any(e['seq'] == source_seq for e in events), 'unknown source event')
+        s.update(current_question=criterion(question), unresolved_distinction=criterion(unresolved),
+                 selected_source_ref=source_seq)
+        return s
+
+    def begin(self, blocks, current=KEEP, feedback=True, *, purpose=None, purpose_source=None, observations=None, recover=None, cycles=None):
+        m = manifest(blocks)
+        with self.atomic():
+            events = self.history()
+            replay = self._replay(events)
+            s = self._view(events, replay)
+            prepared, completed, _, _, pending, _ = replay
+            check(not pending, 'unfinished turn; recover or explicitly abort')
+            d = declaration(current)
+            purpose = purpose_record(blocks, purpose, purpose_source)
+            links = observation_links(events, blocks, [] if observations is None else observations)
+            selections = [] if recover is None else recover
+            recovered = recover_feedback(events, selections)
+            cycle_selections = [] if cycles is None else cycles
+            recovered_cycles = recover_cycles(events, cycle_selections)
+            comparisons = {}
+            for name, base in [('latest_preparation', prepared), ('last_completed_preparation', completed)]:
+                comparisons[name] = {'event_ref': base['seq'] if base else None,
+                                     'delta': trace(base['manifest'], m) if base else None}
+            packet = {'format_version': VERSION, 'turn': s['turn']+1,
+                      'original_run_purpose': s['original_run_purpose'], 'current_purpose': purpose['value'] if purpose else None,
+                      'purpose_declaration': purpose, 'observations': links, 'recovered_feedback': recovered,
+                      'recovered_cycles': recovered_cycles,
+                      'current_declaration': d, 'prior_criterion': s['prior_criterion'],
+                      'kernel_ref': s['kernel_ref'], 'context': blocks,
+                      'last_output_ref': s['last_output_ref'],
+                      'comparisons': comparisons if feedback else None,
+                      'coverage': COVERAGE, 'provider_delivery': 'UNKNOWN'}
+            self.append('begin', {'turn': packet['turn'], 'declaration': d, 'manifest': m,
+                                  'comparisons': comparisons, 'packet': packet, 'purpose': purpose,
+                                  'observations': links, 'feedback_selections': selections, 'cycle_selections': cycle_selections})
+            return packet
+
+    def finish(self, turn, response, current=KEEP):
+        positive_int(turn, 'invalid turn')
+        check(isinstance(response, str), 'visible response text required')
+        with self.atomic():
+            s = self.state()
+            check(s['pending'] and s['turn'] == turn, 'wrong/no pending turn')
+            self.append('finish', {'turn': turn, 'declaration': declaration(current), 'response': response})
+            return self.state()
+
+    def abort(self, turn, reason):
+        positive_int(turn, 'invalid turn')
+        check(isinstance(reason, str) and reason.strip(), 'reason required')
+        with self.atomic():
+            s = self.state()
+            check(s['pending'] and s['turn'] == turn, 'wrong/no pending turn')
+            self.append('abort', {'turn': turn, 'reason': reason, 'reason_status': 'REPORTED', 'external_effect': 'UNKNOWN'})
+
+    def record_cycle(self, target_ref, steps):
+        # Explicit, retrospective or in-progress observation. Never advances turn state.
+        with self.atomic():
+            events = self.history()
+            self._replay(events)
+            c = cycle_record(events, target_ref, steps)
+            seq = self.append('cycle', {'cycle': c})
+            return {'cycle_ref': seq, 'cycle': c}
+
+    def cycle(self, seq):
+        positive_int(seq, 'invalid cycle reference')
+        events = self.history(through=seq)
+        self._replay(events)
+        return cycle_view(events, seq)
+
+    def feedback(self, seq, index):
+        # Selected historical prefix only; later events cannot change this view.
+        positive_int(seq, 'invalid feedback event reference')
+        events = self.history(through=seq)
+        self._replay(events)
+        return feedback_view(events, seq, index)
+
+    def packet(self, turn=None):
+        if turn is None:
+            events = self.history()
+            prepared, _, _, _, pending, _ = self._replay(events)
+            check(pending, 'no pending turn; select --turn for historical packet')
+            return prepared['packet']
+        positive_int(turn, 'invalid turn')
+        # Only read and validate the history through the selected preparation.
+        # A historical read is not a check of current state or the rest of the run.
+        prefix = []
+        with closing(self._events()) as rows:
+            for event in rows:
+                prefix.append(event)
+                if event['kind'] == 'begin' and type(event['turn']) is int and event['turn'] == turn:
+                    self._replay(prefix)
+                    return event['packet']
+        self._replay(prefix)
+        raise ValueError('unknown turn')
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--db', default='notepad.db')
+    sub = p.add_subparsers(dest='cmd', required=True)
+    a = sub.add_parser('init'); a.add_argument('--purpose', required=True); a.add_argument('--kernel')
+    a = sub.add_parser('begin'); a.add_argument('--context', required=True); a.add_argument('--no-feedback', action='store_true')
+    a.add_argument('--purpose'); a.add_argument('--purpose-source'); a.add_argument('--observations'); a.add_argument('--recover-feedback', action='append', default=[], metavar='SEQ:INDEX')
+    a.add_argument('--recover-cycle', action='append', type=int, default=[])
+    b = sub.add_parser('finish'); b.add_argument('--turn', type=int, required=True); b.add_argument('--response', required=True)
+    for x in (a,b):
+        g=x.add_mutually_exclusive_group(); g.add_argument('--criterion', default=KEEP); g.add_argument('--release', action='store_true')
+    a = sub.add_parser('abort'); a.add_argument('--turn', type=int, required=True); a.add_argument('--reason', required=True)
+    for name in ('view','history'): sub.add_parser(name)
+    a = sub.add_parser('packet'); a.add_argument('--turn', type=int)
+    a = sub.add_parser('event'); a.add_argument('--seq', required=True, type=int)
+    a = sub.add_parser('raw-event', help='write one exact stored body to stdout')
+    a.add_argument('--seq', required=True, type=int)
+    a = sub.add_parser('feedback'); a.add_argument('--seq', required=True, type=int); a.add_argument('--index', required=True, type=int)
+    a = sub.add_parser('record-cycle'); a.add_argument('--target-ref', required=True, type=int); a.add_argument('--steps', required=True)
+    a = sub.add_parser('cycle'); a.add_argument('--seq', required=True, type=int)
+    a = sub.add_parser('resume'); a.add_argument('--question'); a.add_argument('--unresolved'); a.add_argument('--source-seq', type=int)
+    a = p.parse_args(); n = None
+    try:
+        n = Notepad(a.db, readonly=a.cmd in ('view','history','packet','event','resume','feedback','cycle','raw-event'))
+        if a.cmd == 'init': n.init(a.purpose,a.kernel); out=n.state()
+        elif a.cmd == 'begin':
+            selections = []
+            for selector in a.recover_feedback:
+                parts = selector.split(':')
+                check(len(parts) == 2, 'feedback selector must be SEQ:INDEX')
+                selections.append({'event_ref': int(parts[0]), 'index': int(parts[1])})
+            out=n.begin(json.loads(Path(a.context).read_text(encoding='utf-8')), None if a.release else a.criterion, not a.no_feedback,
+                        purpose=a.purpose, purpose_source=a.purpose_source,
+                        observations=json.loads(Path(a.observations).read_text(encoding='utf-8')) if a.observations else None,
+                        recover=selections, cycles=a.recover_cycle)
+        elif a.cmd == 'finish': out=n.finish(a.turn,Path(a.response).read_bytes().decode('utf-8'),None if a.release else a.criterion)
+        elif a.cmd == 'abort': n.abort(a.turn,a.reason); out=n.state()
+        elif a.cmd == 'view': out=n.state()
+        elif a.cmd == 'history': out=n.history()
+        elif a.cmd == 'event': out=n.event(a.seq)
+        elif a.cmd == 'raw-event':
+            sys.stdout.buffer.write(n.raw_event(a.seq))
+            return
+        elif a.cmd == 'record-cycle': out=n.record_cycle(a.target_ref,json.loads(Path(a.steps).read_text(encoding='utf-8')))
+        elif a.cmd == 'cycle': out=n.cycle(a.seq)
+        elif a.cmd == 'feedback': out=n.feedback(a.seq,a.index)
+        elif a.cmd == 'resume': out=n.resume(a.question,a.unresolved,a.source_seq)
+        else: out=n.packet(a.turn)
+        print(json.dumps(out,ensure_ascii=True,indent=2,sort_keys=True))
+    except (ValueError, OSError, sqlite3.Error, KeyError, TypeError, AttributeError) as e: p.exit(2, f'{e}\n')
+    finally:
+        if n is not None: n.close()
+
+if __name__ == '__main__': main()
