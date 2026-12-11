@@ -19,7 +19,7 @@
   "current_source_artifacts": {
     "temporal_notepad_tracer": {
       "name": "testing/TEMPORAL_NOTEPAD_TRACER_v0.5/README.txt",
-      "sha256": "e14a159ebedc17e5196731cade7421eb8671d706e3a7d6fc77ed320a463a0eed",
+      "sha256": "86bcea34e0f358a3cbe83e47b530df4aab97b9556e4761ee3c832cc9855028c1",
       "role": "public experimental local CLI; not a semantic owner",
       "status": "standalone source, synthetic fixtures and local mechanical tests"
     },

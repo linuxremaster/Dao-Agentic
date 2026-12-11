@@ -13,6 +13,23 @@ or a verified private copy. Historical packet and raw-event are read-only:
 A readable historical packet does not vouch for the rest of the database.
 Raw-event exposes the exact recorded body, which may contain private text.
 
+READING THE TRACE
+
+- Context-block comparisons cover context blocks only. "No change" there
+  does not mean the whole prepared packet is unchanged: purpose, criterion,
+  or recovered evidence may differ. Read the two packets if that matters.
+  A prepared packet is not proof of what the model received.
+- RETURN_RECORDED means the notation returned to its base form. If the
+  question matters, recover its original wording and source from the cycle
+  references, where recorded. The same question can have a different
+  answer after new evidence arrives.
+- An execution claim is not an execution record. Distinguish observed
+  success, observed failure, confirmed non-execution, and a claimed run
+  without a recoverable record. A missing receipt alone proves none of them.
+
+Use these distinctions when they matter. No extra logging or reporting
+is required.
+
 OPTIONAL VARIABLE-RESOLUTION CYCLE LOGGING
 Base: r_t = P(X_t, B_t)
 Example expansion: r_t = P(X_t, C(X_t, G_t))
