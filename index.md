@@ -48,7 +48,8 @@ Hot routing surface derived from the SOC-THREAD-089 sandbox. Keep small, current
 - Intentional public omissions may cover private-only provenance / coordination surfaces; shared semantic/runtime sources should remain aligned.
 
 ## Testing candidates
-- [Temporal Notepad Tracer v0.6.4](testing/TEMPORAL_NOTEPAD_TRACER_v0.6.4/README.txt) — current public experimental local CLI for ordinary-work testing. See [release note](testing/TEMPORAL_NOTEPAD_TRACER_v0.6.4/PUBLIC_RELEASE.md) and [Dot Trap audit](research/audits/DOT_TRAP_EVIDENCE_REMEDIATION_2026-12-12_PUBLIC.md).
+- [Temporal Notepad Tracer v0.6.6](testing/TEMPORAL_NOTEPAD_TRACER_v0.6.6/README.txt) — **CURRENT PUBLIC ORDINARY-WORK TRACER**. Reconciled legacy integrity repair and pre-inference scholarly-source retrieval; see [promotion record](verification/TRACER_v0.6.6_PROMOTION.md) and [academic evidence rationale](testing/TEMPORAL_NOTEPAD_TRACER_v0.6.6/ACADEMIC_EVIDENCE_CORRECTION.txt).
+- [Temporal Notepad Tracer v0.6.4](testing/TEMPORAL_NOTEPAD_TRACER_v0.6.4/README.txt) — preserved predecessor. See [release note](testing/TEMPORAL_NOTEPAD_TRACER_v0.6.4/PUBLIC_RELEASE.md) and [Dot Trap audit](research/audits/DOT_TRAP_EVIDENCE_REMEDIATION_2026-12-12_PUBLIC.md).
 - [Temporal Notepad Tracer v0.5](testing/TEMPORAL_NOTEPAD_TRACER_v0.5/README.txt) — preserved predecessor.
 - `testing/CANDIDATE_MINIMAL_TOOLKIT_v0.1.md` — FROZEN CANDIDATE / ORDINARY-USE TESTING. Documentation/test inventory only; not validated architecture, implementation mandate, semantic owner, or controller.
 - `testing/CONTEXT_COMPACTION_MECHANISM_MATRIX_v0.1.md` — FROZEN RESEARCH INPUT / MECHANISM SELECTION. Prior-work selection/ablation matrix only; not an architecture proposal, implementation mandate, semantic owner, memory authority, or novelty claim.

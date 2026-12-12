@@ -18,11 +18,12 @@
   },
   "current_source_artifacts": {
     "temporal_notepad_tracer": {
-      "name": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.4/README.txt",
-      "sha256": "62d10f13399bba87a656a7cbbb1bdc843feabed6d9fe03fe95ffc0aeed95b177",
-      "role": "current experimental local CLI for ordinary-work testing; not semantic owner",
-      "status": "v0.6.4, evidence relevance gate; delivered 91 mechanical tests reported; five new tests rerun; no provider integration",
-      "report": "research/audits/DOT_TRAP_EVIDENCE_REMEDIATION_2026-12-12_PUBLIC.md"
+      "name": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.6/README.txt",
+      "sha256": "9fe014e71ef0ab9c1da873b2651b6fef0fe095c80e5ab48ff02ef0c9f1d6d8b8",
+      "role": "current experimental local CLI for ordinary-work testing; not a semantic owner",
+      "status": "v0.6.6; reconciled legacy integrity and academic evidence retrieval; 108 fresh mechanical tests passed; no provider integration",
+      "report": "verification/TRACER_v0.6.6_PROMOTION.md",
+      "archive": "verification/artifacts/TEMPORAL_NOTEPAD_TRACER_v0.6.6_ACADEMIC_EVIDENCE_candidate.zip"
     },
     "environment": {
       "name": "policy/environment.md",

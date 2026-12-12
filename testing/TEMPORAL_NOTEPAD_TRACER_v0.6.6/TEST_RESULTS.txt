@@ -1,0 +1,116 @@
+v0.6.6 mechanical verification, 2026-12-12
+108 distinct tests passed in separate invocations (103 in 13 module runs, 5 individual graph tests). Combined suite runs timed out; no single uninterrupted full run claimed.
+8 new synthetic academic-provenance tests; not actual scientific evidence.
+Actual v0.6.4 writer via v0.6.5 predecessor -> v0.6.6 continuation: PASS; earlier bytes unchanged.
+Direct network attempt: DNS resolution failed; live CLI retrieval not verified.
+
+066_test_academic_evidence.log
+----------------------------------------------------------------------
+Ran 8 tests in 0.016s
+
+OK
+
+066_test_branch_integration.log
+----------------------------------------------------------------------
+Ran 3 tests in 1.456s
+
+OK
+
+066_test_cohort_recovery.log
+----------------------------------------------------------------------
+Ran 7 tests in 2.093s
+
+OK
+
+066_test_cycles.log
+----------------------------------------------------------------------
+Ran 8 tests in 4.258s
+
+OK
+
+066_test_epistemic_gate.log
+----------------------------------------------------------------------
+Ran 6 tests in 4.289s
+
+OK
+
+066_test_evidence_binding.log
+----------------------------------------------------------------------
+Ran 6 tests in 0.020s
+
+OK
+
+066_test_feedback.log
+----------------------------------------------------------------------
+Ran 8 tests in 0.232s
+
+OK
+
+066_test_history_gate.log
+----------------------------------------------------------------------
+Ran 6 tests in 0.056s
+
+OK
+
+066_test_integrity_reconciliation.log
+----------------------------------------------------------------------
+Ran 9 tests in 3.938s
+
+OK
+
+066_test_notepad.log
+----------------------------------------------------------------------
+Ran 18 tests in 0.246s
+
+OK
+
+066_test_recovery.log
+----------------------------------------------------------------------
+Ran 11 tests in 0.199s
+
+OK
+
+066_test_relevance_gate.log
+----------------------------------------------------------------------
+Ran 5 tests in 0.016s
+
+OK
+
+066_test_representation_sequences.log
+----------------------------------------------------------------------
+Ran 8 tests in 5.180s
+
+OK
+
+066_graph_test_exact_source_hash_and_no_invented_edge.log
+----------------------------------------------------------------------
+Ran 1 test in 11.790s
+
+OK
+
+066_graph_test_fresh_a_and_historical_projection_after_it_completes.log
+----------------------------------------------------------------------
+Ran 1 test in 14.711s
+
+OK
+
+066_graph_test_inconsistent_reference_fails_closed.log
+----------------------------------------------------------------------
+Ran 1 test in 12.116s
+
+OK
+
+066_graph_test_missing_file_and_non_begin_selector_fail.log
+----------------------------------------------------------------------
+Ran 1 test in 12.118s
+
+OK
+
+066_graph_test_resume_after_abort_is_current_readback_not_event.log
+----------------------------------------------------------------------
+Ran 1 test in 12.196s
+
+OK
+
+Immediate source/documentation delta forward and reverse exact reconstruction: PASS
+Original pinned kernel bytes: MATCH
