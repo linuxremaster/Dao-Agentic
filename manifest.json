@@ -17,6 +17,17 @@
     "status": "verified baseline package used for the unified rebase; current repo-local owners are Environment v0.1.34 and Temporal Notepad v0.1.16"
   },
   "current_source_artifacts": {
+    "tracer_host_search_delegation": {
+      "name": "testing/TRACER_HOST_ACADEMIC_RETRIEVAL_v0.2/README.md",
+      "sha256": "4136c01faa35264b0d17f7bc80d61ff1b84ee2223daa1763532278f9d33d4151",
+      "executable": "testing/TRACER_HOST_ACADEMIC_RETRIEVAL_v0.2/request_search.py",
+      "executable_sha256": "0f0da7b38bafabe3621fc0e87c367b21308817b454667fd9f605f5de1da5dac2",
+      "tests": "testing/TRACER_HOST_ACADEMIC_RETRIEVAL_v0.2/test_request_search.py",
+      "role": "delegated search request via existing Tracer context; provider-neutral",
+      "status": "ordinary-work companion; 7 local helper tests passed; end-to-end Tracer capture not verified",
+      "report": "testing/TRACER_HOST_ACADEMIC_RETRIEVAL_v0.2/VERIFICATION.txt",
+      "predecessor": "testing/TRACER_HOST_ACADEMIC_RETRIEVAL_v0.1/README.md"
+    },
     "tracer_host_academic_retrieval": {
       "name": "testing/TRACER_HOST_ACADEMIC_RETRIEVAL_v0.1/README.md",
       "sha256": "1bffceaa9bbfe2295a0bfce6f3ad2cb3a01afa73d045ff0c6f81441f80cf5047",
