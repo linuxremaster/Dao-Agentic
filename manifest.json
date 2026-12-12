@@ -82,6 +82,13 @@
     }
   },
   "design_references": {
+    "search_capture_evidence_2026_12_12": {
+      "name": "research/design/horizontal_longitudinal_evidence_scaffolding/SEARCH_CAPTURE_EVIDENCE_2026-12-12.json",
+      "sha256": "7dea2a23b842e5ea563316aeae77edfeed9960efc6794809ceefd5017ec40e82",
+      "status": "RETAINED RESEARCH EVIDENCE / RETRIEVAL DEPOSIT READY",
+      "role": "Source-version-bound academic research note; compatible with existing retrieval ingest; not native capture or semantic authority",
+      "authority": "none"
+    },
     "horizontal_longitudinal_evidence_scaffolding_v0_2": {
       "name": "research/design/horizontal_longitudinal_evidence_scaffolding/HORIZONTAL_LONGITUDINAL_EVIDENCE_SCAFFOLDING_REQUIREMENTS_v0.2_PUBLIC.md",
       "sha256": "4e285ccaa6611bd18ab46d991700578d62644c784299dc95fa139e50d06ea9b4",
