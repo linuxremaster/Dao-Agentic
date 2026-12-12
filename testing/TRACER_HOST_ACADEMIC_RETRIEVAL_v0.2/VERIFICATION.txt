@@ -1,0 +1,10 @@
+2026-12-12 | Delegated search companion v0.2
+Exact helper SHA-256: 0f0da7b38bafabe3621fc0e87c367b21308817b454667fd9f605f5de1da5dac2
+Exact test SHA-256: ef70a371b1a6ba007907a458e5ae3e35bf250b12959e4e003c42f4b2814486d6
+Local Python unittest execution: 7/7 passed (1.401 s).
+Coverage: ordered context preservation, idempotence, collision and reserved ID rejection, malformed/duplicate blocks, CLI roundtrip and duplicate JSON key rejection.
+Direct sandbox socket.getaddrinfo on raw.githubusercontent.com and proceedings.iclr.cc: both Errno -3, temporary failure in name resolution.
+Native host web search and opening the official ICLR 2024 primary publication abstract succeeded:
+https://proceedings.iclr.cc/paper_files/paper/2024/hash/8b4add8b0aa8749d80a34ca5d941c355-Abstract-Conference.html
+Observed scope: HTML abstract retrieved through host web tooling, not direct Python HTTPS. No original HTTP body or native SQLite receipt claimed. This is a transport probe, not a cognitive-effect result.
+The existing v0.6.6 ACTIVE_GATE.txt (Git blob 5d47885c5b7a044f78b3dfb44c42571f79b42330) and notepad.py (Git blob 342e1d327d565994719ad334e5a09980daa643ae) remain unchanged. Context shape was checked against the existing begin interface. Full Tracer execution and regression suite were not rerun; the v0.6.6 archive is unavailable in the execution sandbox. The native search was manually invoked in this conversation to test transport, not automatically triggered by a prepared SQLite packet. End-to-end packet delivery and capture remain unverified.
