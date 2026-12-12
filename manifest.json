@@ -17,6 +17,15 @@
     "status": "verified baseline package used for the unified rebase; current repo-local owners are Environment v0.1.34 and Temporal Notepad v0.1.16"
   },
   "current_source_artifacts": {
+    "tracer_host_academic_retrieval": {
+      "name": "testing/TRACER_HOST_ACADEMIC_RETRIEVAL_v0.1/README.md",
+      "sha256": "1bffceaa9bbfe2295a0bfce6f3ad2cb3a01afa73d045ff0c6f81441f80cf5047",
+      "executable": "testing/TRACER_HOST_ACADEMIC_RETRIEVAL_v0.1/host_capture.js",
+      "executable_sha256": "af64e2661e672c68ad46d9d3bba6558368e1e91d0e030e1ef6a299380a8d60b1",
+      "role": "host-side extracted academic source capture; separate companion to current v0.6.6",
+      "status": "available for ordinary-work host use; native receipt transfer not implemented",
+      "report": "testing/TRACER_HOST_ACADEMIC_RETRIEVAL_v0.1/VERIFICATION.txt"
+    },
     "temporal_notepad_tracer": {
       "name": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.6/README.txt",
       "sha256": "9fe014e71ef0ab9c1da873b2651b6fef0fe095c80e5ab48ff02ef0c9f1d6d8b8",

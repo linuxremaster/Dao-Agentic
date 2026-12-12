@@ -49,6 +49,7 @@ Hot routing surface derived from the SOC-THREAD-089 sandbox. Keep small, current
 
 ## Testing candidates
 - [Temporal Notepad Tracer v0.6.6](testing/TEMPORAL_NOTEPAD_TRACER_v0.6.6/README.txt) — **CURRENT PUBLIC ORDINARY-WORK TRACER**. Reconciled legacy integrity repair and pre-inference scholarly-source retrieval; see [promotion record](verification/TRACER_v0.6.6_PROMOTION.md) and [academic evidence rationale](testing/TEMPORAL_NOTEPAD_TRACER_v0.6.6/ACADEMIC_EVIDENCE_CORRECTION.txt).
+- [Tracer host academic retrieval v0.1](testing/TRACER_HOST_ACADEMIC_RETRIEVAL_v0.1/README.md) - available host-side scholarly retrieval companion for restricted-network environments; native Tracer receipt integration remains pending.
 - [Temporal Notepad Tracer v0.6.4](testing/TEMPORAL_NOTEPAD_TRACER_v0.6.4/README.txt) — preserved predecessor. See [release note](testing/TEMPORAL_NOTEPAD_TRACER_v0.6.4/PUBLIC_RELEASE.md) and [Dot Trap audit](research/audits/DOT_TRAP_EVIDENCE_REMEDIATION_2026-12-12_PUBLIC.md).
 - [Temporal Notepad Tracer v0.5](testing/TEMPORAL_NOTEPAD_TRACER_v0.5/README.txt) — preserved predecessor.
 - `testing/CANDIDATE_MINIMAL_TOOLKIT_v0.1.md` — FROZEN CANDIDATE / ORDINARY-USE TESTING. Documentation/test inventory only; not validated architecture, implementation mandate, semantic owner, or controller.
