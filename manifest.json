@@ -18,10 +18,11 @@
   },
   "current_source_artifacts": {
     "temporal_notepad_tracer": {
-      "name": "testing/TEMPORAL_NOTEPAD_TRACER_v0.5/README.txt",
-      "sha256": "86bcea34e0f358a3cbe83e47b530df4aab97b9556e4761ee3c832cc9855028c1",
-      "role": "public experimental local CLI; not a semantic owner",
-      "status": "standalone source, synthetic fixtures and local mechanical tests"
+      "name": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.4/README.txt",
+      "sha256": "62d10f13399bba87a656a7cbbb1bdc843feabed6d9fe03fe95ffc0aeed95b177",
+      "role": "current experimental local CLI for ordinary-work testing; not semantic owner",
+      "status": "v0.6.4, evidence relevance gate; delivered 91 mechanical tests reported; five new tests rerun; no provider integration",
+      "report": "research/audits/DOT_TRAP_EVIDENCE_REMEDIATION_2026-12-12_PUBLIC.md"
     },
     "environment": {
       "name": "policy/environment.md",

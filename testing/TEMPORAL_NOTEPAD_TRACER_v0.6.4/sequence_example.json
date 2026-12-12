@@ -1,0 +1,19 @@
+[
+  {
+    "form": null,
+    "observation": "Synthetic report: an earlier response is available for review.",
+    "judgment_effect": "UNKNOWN",
+    "evidence": [
+      {
+        "event_ref": 3,
+        "block_id": null
+      }
+    ]
+  },
+  {
+    "form": "y = h(x)",
+    "observation": null,
+    "judgment_effect": "UNKNOWN",
+    "evidence": []
+  }
+]

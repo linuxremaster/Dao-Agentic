@@ -1,0 +1,31 @@
+[
+  {
+    "form": "r_t = P(X_t, B_t)",
+    "observation": null,
+    "judgment_effect": "UNKNOWN",
+    "evidence": []
+  },
+  {
+    "form": "r_t = P(X_t, C(X_t, G_t))",
+    "observation": "Synthetic example of a recorded expansion; no judgment change asserted.",
+    "judgment_effect": "UNKNOWN",
+    "evidence": [
+      {
+        "event_ref": 3,
+        "block_id": null
+      }
+    ]
+  },
+  {
+    "form": "X_(t+1) = U(X_t, E_t)",
+    "observation": null,
+    "judgment_effect": "UNKNOWN",
+    "evidence": []
+  },
+  {
+    "form": "r_t = P(X_t, B_t)",
+    "observation": null,
+    "judgment_effect": "UNKNOWN",
+    "evidence": []
+  }
+]
