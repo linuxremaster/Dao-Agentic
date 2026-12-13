@@ -56,7 +56,7 @@ Hot routing surface derived from the SOC-THREAD-089 sandbox. Keep small, current
 - Intentional public omissions may cover private-only provenance / coordination surfaces; shared semantic/runtime sources should remain aligned.
 
 ## Testing candidates
-- [Temporal Notepad Tracer v0.6.6](testing/TEMPORAL_NOTEPAD_TRACER_v0.6.6/README.txt) — **CURRENT PUBLIC ORDINARY-WORK TRACER**. Lean external/academic evidence uses [source URL + citation](testing/TEMPORAL_NOTEPAD_TRACER_v0.6.6/SOURCE_REFERENCES.md), with richer PDFs/sources recovered when materially needed. Legacy host-retrieval receipt support remains for replay compatibility.
+- [Temporal Notepad Tracer v0.6.7](testing/TEMPORAL_NOTEPAD_TRACER_v0.6.7/README.txt) — **CURRENT PUBLIC ORDINARY-WORK TRACER**. Active evidentiary scope is load-bearing rather than universal per-turn; automatic historical exposure is compact; richer history remains explicitly recoverable. Lean external/academic evidence uses [source URL + citation](testing/TEMPORAL_NOTEPAD_TRACER_v0.6.7/SOURCE_REFERENCES.md). Exact v0.6.6 replay compatibility remains.
 - [Tracer host academic retrieval v0.2](testing/TRACER_HOST_ACADEMIC_RETRIEVAL_v0.2/README.md) - PRESERVED EXPERIMENT / historical delegated-search companion; not the current ordinary-work path.
 - [Tracer host academic retrieval v0.1](testing/TRACER_HOST_ACADEMIC_RETRIEVAL_v0.1/README.md) - PRESERVED EXPERIMENT / historical host-capture companion; not the current ordinary-work path.
 - [Temporal Notepad Tracer v0.6.4](testing/TEMPORAL_NOTEPAD_TRACER_v0.6.4/README.txt) — preserved predecessor. See [release note](testing/TEMPORAL_NOTEPAD_TRACER_v0.6.4/PUBLIC_RELEASE.md) and [Dot Trap audit](research/audits/DOT_TRAP_EVIDENCE_REMEDIATION_2026-12-12_PUBLIC.md).
@@ -98,10 +98,10 @@ Hot routing surface derived from the SOC-THREAD-089 sandbox. Keep small, current
 
 ## Read routing
 Read only what the next material decision needs. Owner, method, candidate and Origin pointers are above.
-- Current load-bearing state → `state.json`
+- Dated sandbox/owner-semantics projection (2026-12-04; not a comprehensive current project-state inventory) → `state.json`
 - Working synthesis / research notes → `notepad.md`
 - Contradiction observations → `contradictions.jsonl`
-- Material trajectory → `events.jsonl`
+- Historical material trajectory through 2026-12-08 → `events.jsonl`; later implementation transitions remain recoverable from current routing and Git history
 - File roles / source hashes / scaffold identity → `manifest.json`
 - Exact owner semantics → `policy/`
 - Release verification / historical diffs → `verification/`
