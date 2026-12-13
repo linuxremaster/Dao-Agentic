@@ -24,7 +24,7 @@
       "executable_sha256": "0f0da7b38bafabe3621fc0e87c367b21308817b454667fd9f605f5de1da5dac2",
       "tests": "testing/TRACER_HOST_ACADEMIC_RETRIEVAL_v0.2/test_request_search.py",
       "role": "delegated search request via existing Tracer context; provider-neutral",
-      "status": "ordinary-work companion; 7 local helper tests passed; end-to-end Tracer capture not verified",
+      "status": "PRESERVED EXPERIMENT / historical companion; not current ordinary-work source-reference path",
       "report": "testing/TRACER_HOST_ACADEMIC_RETRIEVAL_v0.2/VERIFICATION.txt",
       "predecessor": "testing/TRACER_HOST_ACADEMIC_RETRIEVAL_v0.1/README.md"
     },
@@ -34,16 +34,17 @@
       "executable": "testing/TRACER_HOST_ACADEMIC_RETRIEVAL_v0.1/host_capture.js",
       "executable_sha256": "af64e2661e672c68ad46d9d3bba6558368e1e91d0e030e1ef6a299380a8d60b1",
       "role": "host-side extracted academic source capture; separate companion to current v0.6.6",
-      "status": "available for ordinary-work host use; native receipt transfer not implemented",
+      "status": "PRESERVED EXPERIMENT / historical companion; not current ordinary-work source-reference path",
       "report": "testing/TRACER_HOST_ACADEMIC_RETRIEVAL_v0.1/VERIFICATION.txt"
     },
     "temporal_notepad_tracer": {
       "name": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.6/README.txt",
-      "sha256": "9fe014e71ef0ab9c1da873b2651b6fef0fe095c80e5ab48ff02ef0c9f1d6d8b8",
-      "role": "current experimental local CLI for ordinary-work testing; not a semantic owner",
-      "status": "v0.6.6; reconciled legacy integrity and academic evidence retrieval; 108 fresh mechanical tests passed; no provider integration",
+      "sha256": "9a6a967ec94fa34541239575ef423155764f5dc3a14b39f04c179897f6943672",
+      "role": "current public experimental local CLI for ordinary-work testing; lean source references; not a semantic owner",
+      "status": "v0.6.6; active academic/external representation = source_url + citation with richer source recovery as needed; legacy host-retrieval receipts retained for replay compatibility; 108-test result remains historical mechanical baseline",
       "report": "verification/TRACER_v0.6.6_PROMOTION.md",
-      "archive": "verification/artifacts/TEMPORAL_NOTEPAD_TRACER_v0.6.6_ACADEMIC_EVIDENCE_candidate.zip"
+      "archive": "verification/artifacts/TEMPORAL_NOTEPAD_TRACER_v0.6.6_ACADEMIC_EVIDENCE_candidate.zip",
+      "source_references": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.6/SOURCE_REFERENCES.md"
     },
     "environment": {
       "name": "policy/environment.md",

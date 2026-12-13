@@ -4,6 +4,13 @@
 
 Dao Agentic studies how humans and LLMs can improve judgment and reasoning continuity in ordinary work. Start with the current task and repository state. This index is a routing surface, not a semantic owner or action authority.
 
+
+## North Star
+
+Build toward a model-agnostic, persistent temporal knowledge layer in which humans and AI systems can contribute, recover and compare evidence and judgment history across time and across participants. At scale, the aspiration is a forkable/shared substrate that supports many human adopters and many heterogeneous model instances while preserving longitudinal and horizontal telemetry useful for reducing criterion substitution, unhealthy incentive capture, polarization and other recurring bias dynamics.
+
+This is a directional constraint, not a near-term completion criterion. Prefer lean mechanisms that improve persistence, recoverability, portability, model independence, source grounding and useful cross-participant continuity. Do not make the current implementation imitate the eventual scale before a material need warrants it.
+
 The research objective is better judgment in coupled human-LLM systems through environmental feedback, using non-anthropomorphic dynamical systems and control theory to investigate regulation of attractor dynamics rather than treating individual agent harnesses or institutional management as the objective. Effects remain empirical questions.
 
 Project circumstances (operator clarification, 2026-12-08): independent noncommercial research, no company, current project financial budget $0. Human attention and repeated orientation/coordination are limited resources. Existing capabilities remain available where appropriate; cost minimization is not the research objective. Historical roles do not establish current organization or authority.
@@ -49,9 +56,9 @@ Hot routing surface derived from the SOC-THREAD-089 sandbox. Keep small, current
 - Intentional public omissions may cover private-only provenance / coordination surfaces; shared semantic/runtime sources should remain aligned.
 
 ## Testing candidates
-- [Temporal Notepad Tracer v0.6.6](testing/TEMPORAL_NOTEPAD_TRACER_v0.6.6/README.txt) — **CURRENT PUBLIC ORDINARY-WORK TRACER**. Reconciled legacy integrity repair and pre-inference scholarly-source retrieval; see [promotion record](verification/TRACER_v0.6.6_PROMOTION.md) and [academic evidence rationale](testing/TEMPORAL_NOTEPAD_TRACER_v0.6.6/ACADEMIC_EVIDENCE_CORRECTION.txt).
-- [Tracer host academic retrieval v0.2](testing/TRACER_HOST_ACADEMIC_RETRIEVAL_v0.2/README.md) - delegated native search via the existing Tracer context interface; optional host capture and direct HTTPS remain available. Native tool-result transfer into SQLite remains pending.
-- [Tracer host academic retrieval v0.1](testing/TRACER_HOST_ACADEMIC_RETRIEVAL_v0.1/README.md) - optional host-side scholarly retrieval companion for restricted-network environments; native Tracer receipt integration remains pending.
+- [Temporal Notepad Tracer v0.6.6](testing/TEMPORAL_NOTEPAD_TRACER_v0.6.6/README.txt) — **CURRENT PUBLIC ORDINARY-WORK TRACER**. Lean external/academic evidence uses [source URL + citation](testing/TEMPORAL_NOTEPAD_TRACER_v0.6.6/SOURCE_REFERENCES.md), with richer PDFs/sources recovered when materially needed. Legacy host-retrieval receipt support remains for replay compatibility.
+- [Tracer host academic retrieval v0.2](testing/TRACER_HOST_ACADEMIC_RETRIEVAL_v0.2/README.md) - PRESERVED EXPERIMENT / historical delegated-search companion; not the current ordinary-work path.
+- [Tracer host academic retrieval v0.1](testing/TRACER_HOST_ACADEMIC_RETRIEVAL_v0.1/README.md) - PRESERVED EXPERIMENT / historical host-capture companion; not the current ordinary-work path.
 - [Temporal Notepad Tracer v0.6.4](testing/TEMPORAL_NOTEPAD_TRACER_v0.6.4/README.txt) — preserved predecessor. See [release note](testing/TEMPORAL_NOTEPAD_TRACER_v0.6.4/PUBLIC_RELEASE.md) and [Dot Trap audit](research/audits/DOT_TRAP_EVIDENCE_REMEDIATION_2026-12-12_PUBLIC.md).
 - [Temporal Notepad Tracer v0.5](testing/TEMPORAL_NOTEPAD_TRACER_v0.5/README.txt) — preserved predecessor.
 - `testing/CANDIDATE_MINIMAL_TOOLKIT_v0.1.md` — FROZEN CANDIDATE / ORDINARY-USE TESTING. Documentation/test inventory only; not validated architecture, implementation mandate, semantic owner, or controller.

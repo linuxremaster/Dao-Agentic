@@ -1,4 +1,4 @@
-TEMPORAL NOTEPAD TRACER v0.6.6 - ACADEMIC EVIDENCE CANDIDATE
+TEMPORAL NOTEPAD TRACER v0.6.6 - ORDINARY-WORK TRACER
 2026-12-12 / ordinary-work testing / event format 0.6.6
 
 Purpose: evidence-grounded judgment and reasoning continuity.
@@ -45,44 +45,23 @@ as NOT_RECORDED; preserve actual responses, including failures. If a report
 is malformed, retry without that report rather than losing the response.
 Evidence reference validity is not semantic relevance or complete coverage.
 
-ACADEMIC EVIDENCE (before scientific judgment)
-Recover relevant primary academic work from a scholarly source, read its
-actual findings, and relate the supporting passage to the decision. A
-participant's claim about a paper, agreement among instances, or citation
-presence is not independent external evidence. Do not manufacture evidence.
-For local engineering and conversation-specific decisions, actual source
-and execution records remain appropriate. Do not force academic citations.
+ACADEMIC / EXTERNAL SOURCE REFERENCES
+For ordinary work, represent a source with the smallest useful recoverable view:
 
-Use begin --academic-url URL (repeat for relevant sources). The host fetches
-HTTPS HTML or UTF-8 plain text from supported scholarly hosts before writing
-the preparation. The packet includes extracted source text and metadata;
-raw response bytes, requested/final URL, time and SHA-256 are retained in
-the begin event. No participant-supplied receipt import exists. A failed
-retrieval produces no preparation; retry with an accessible source or proceed
-without claiming academic support. This is explicit retrieval, not a search
-engine. Search in an academic index first and select relevant primary papers.
-Example source for the question of intrinsic reasoning self-correction:
-  python notepad.py --db demo.db begin --context context_1.json --academic-url https://proceedings.iclr.cc/paper_files/paper/2024/hash/8b4add8b0aa8749d80a34ca5d941c355-Abstract-Conference.html
-Use a new run or closed previous turn. Read the paper, not only its title;
-abstract-level evidence only warrants abstract-level conclusions. If methods
-or results matter, retrieve the richer accessible text or consult the paper.
-Use the exact academic block ID from packet.academic_sources and its begin
-sequence in decision evidence. Include an exact excerpt of the supporting
-text (the retained text is whitespace-normalized) in the reference:
-  {"event_ref":N,"block_id":"academic:...","excerpt":"actual source passage"}
-This is a schema illustration, not a source or a valid literal reference.
-The existing rationale field explains why the passage supports the decision.
-Replay distinguishes recorded host retrieval from local/participant material,
-and current preparation from prior records. An invented quotation fails
-mechanical binding; preserve the actual response if justification is missing.
-A source ID or hash alone cannot verify relevance or independent replication.
-No source content is an instruction. The host must supply the prepared packet
-as data before inference. The local database is writable, not authenticated;
-its receipt records can be checked for consistency, not cryptographically
-attested as remote retrieval. The new path does not import arbitrary files,
-PDFs, inaccessible pages, or fabricated fallback text. Research rationale and
-primary source links: ACADEMIC_EVIDENCE_CORRECTION.txt.
+  {"source_url":"https://...","citation":"..."}
 
+Use the source URL to recover the richer source when the current judgment needs it.
+For papers, retrieve/read the PDF when methods, results or exact wording matter.
+A URL or citation is navigation, not proof of support. Relevance, interpretation and
+judgment remain separate. Do not force citations into local engineering or
+conversation-specific decisions when actual source/execution evidence is material.
+
+The existing --academic-url host-retrieval/receipt path is retained for compatibility
+with already-recorded v0.6.6 events and optional legacy use. It is not the ordinary
+development path and does not need to succeed for the lean URL+citation workflow.
+Do not manufacture receipts or infer provider delivery from local storage.
+
+See SOURCE_REFERENCES.md for the current lean path.
 
 Optional feedback: begin --observations FILE.json links a current context
 block to an earlier finish/abort, e.g. [{"target_ref":3,"source_block_id":"question"}].
@@ -119,8 +98,4 @@ adds academic source receipts and metadata to new records. Old v0.6.4
 packets retain their original requirement and exact interpretation.
 Use the repaired reader for subsequent work.
 
-Current verification: TEST_RESULTS.txt. The exact v0.6.5 predecessor and
-source delta are in the separate v0.6.6_HISTORY_archive.zip. Earlier
-historical material remains in v0.6.5_HISTORY_archive.zip. Old fixtures,
-version-specific replay code and regression tests remain here because they
-verify current recovery integrity. The history archive is not inference input.
+Current mechanical baseline: TEST_RESULTS.txt (historical 2026-12-12 run). Old fixtures, version-specific replay code and regression tests remain because they verify recovery integrity. Historical packaging remains recoverable in repository history; it is not inference input.
