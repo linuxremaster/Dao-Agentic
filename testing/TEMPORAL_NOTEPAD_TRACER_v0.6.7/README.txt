@@ -1,12 +1,9 @@
-TEMPORAL NOTEPAD TRACER v0.6.6 - ORDINARY-WORK TRACER
-2026-12-12 / ordinary-work testing / event format 0.6.6
+TEMPORAL NOTEPAD TRACER v0.6.7 - ORDINARY-WORK TRACER
+2026-12-13 / ordinary-work testing / event format 0.6.7
 
 Purpose: evidence-grounded judgment and reasoning continuity.
 Research object: r_t = P(X_t, B_t).
-The active requirement is ACTIVE_GATE.txt. Use it and the prepared packet
-before inference; recover relevant source history as needed. Evidence must
-justify decisions and qualifications relative to purpose. No compulsory
-notation in observations, predetermined outcome or semantic scoring.
+The active requirement is ACTIVE_GATE.txt. Apply it to load-bearing judgment; recover relevant source history when it can change that judgment. Routine mechanics and ordinary conversation do not create a justification duty. No compulsory notation, universal history replay, predetermined outcome or semantic scoring.
 
 START
 Python 3.8+ standard library and local SQLite. Keep real context, responses
@@ -51,23 +48,23 @@ For ordinary work, represent a source with the smallest useful recoverable view:
   {"source_url":"https://...","citation":"..."}
 
 Use the source URL to recover the richer source when the current judgment needs it.
-For papers, retrieve/read the PDF when methods, results or exact wording matter.
+For papers, manually retrieve/read the PDF when methods, results or exact wording matter.
 A URL or citation is navigation, not proof of support. Relevance, interpretation and
 judgment remain separate. Do not force citations into local engineering or
-conversation-specific decisions when actual source/execution evidence is material.
+conversation-specific decisions when actual source/execution evidence is the material
+evidence.
 
 The existing --academic-url host-retrieval/receipt path is retained for compatibility
 with already-recorded v0.6.6 events and optional legacy use. It is not the ordinary
 development path and does not need to succeed for the lean URL+citation workflow.
 Do not manufacture receipts or infer provider delivery from local storage.
 
-See SOURCE_REFERENCES.md for the current lean path.
+See SOURCE_REFERENCES.md for the current lean path. Historical package versions remain recoverable in repository history.
 
 Optional feedback: begin --observations FILE.json links a current context
 block to an earlier finish/abort, e.g. [{"target_ref":3,"source_block_id":"question"}].
 Read with feedback --seq N --index I; recover with --recover-feedback N:I.
-Linked feedback is also recovered automatically in history_review. Review
-relevance and privacy before sending. Prior judgments are evidence, not authority.
+Automatic preparation carries compact feedback/history references. Recover selected feedback explicitly with --recover-feedback when its content is material. Richer readback remains available through resume/history/event/raw-event. Review relevance and privacy before sending. Prior judgments are evidence, not authority.
 
 Optional observation: record-sequence --target-ref N --steps sequence_example.json.
 Each step has form (text/null), observation (text/null), judgment_effect
@@ -98,4 +95,14 @@ adds academic source receipts and metadata to new records. Old v0.6.4
 packets retain their original requirement and exact interpretation.
 Use the repaired reader for subsequent work.
 
-Current mechanical baseline: TEST_RESULTS.txt (historical 2026-12-12 run). Old fixtures, version-specific replay code and regression tests remain because they verify recovery integrity. Historical packaging remains recoverable in repository history; it is not inference input.
+Current mechanical baseline: TEST_RESULTS.txt (historical 2026-12-12 run; runtime bytes are unchanged by the 2026-12-13 consolidation/housekeeping). The exact v0.6.5 predecessor and source delta are retained in history/TEMPORAL_NOTEPAD_TRACER_v0.6.6_HISTORY_archive.zip; earlier historical material is retained in history/TEMPORAL_NOTEPAD_TRACER_v0.6.5_HISTORY_archive.zip. Old fixtures, version-specific replay code and regression tests remain because they verify recovery integrity. History material is not inference input.
+
+
+v0.6.7 AUDIT-RECONCILED SUCCESSOR
+- narrows active evidentiary scope to load-bearing judgments;
+- replaces cumulative automatic historical payload exposure with compact references/counts;
+- preserves full durable history and explicit richer readback;
+- preserves exact v0.6.6 gate/packet/receipt replay semantics;
+- keeps URL + citation as the ordinary external-source path.
+
+Verification: 111/111 fresh mechanical tests passed in GitHub Actions; see TEST_RESULTS.txt. Mechanical success does not establish cognitive/behavioral benefit.

@@ -239,7 +239,7 @@ Reconsider policy only if ordinary work exposes a material failure that the pres
 - Keep relationships implicit in ordinary references/hashes until actual navigation/query friction justifies graph machinery.
 - No live graph mutation authority is created by this sandbox.
 
-## Telemetry infrastructure v0.1 — implemented / passive
+## Telemetry infrastructure — passive surface (historical v0.1 implementation; later scope alignment recorded in events)
 
 Status: implemented as `telemetry/README.md` + append-only `telemetry/observations.jsonl`. This surface is passive, externally observable, provenance-preserving, and non-authoritative.
 

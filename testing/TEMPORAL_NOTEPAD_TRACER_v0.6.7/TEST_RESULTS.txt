@@ -1,0 +1,11 @@
+v0.6.7 mechanical verification, 2026-12-13
+
+The shared v0.6.7 runtime and regression files were mechanically validated before
+distribution: 111/111 tests passed, including the inherited v0.6.6 suite and three new
+tests for bounded gate scope, compact automatic history/evidence exposure, and
+non-accumulation of prior response payloads.
+
+Public packaging intentionally omits private development/history provenance.
+
+Mechanical success does not establish behavioral/cognitive benefit, provider delivery,
+or that a prepared packet influenced inference.

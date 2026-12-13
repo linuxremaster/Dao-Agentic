@@ -51,7 +51,8 @@ class AcademicEvidenceTests(unittest.TestCase):
         self.assertEqual(src['exposure'], 'CURRENT_PREPARATION')
         self.assertEqual(src['excerpt'], ref['excerpt'])
         self.assertEqual(b['semantic_support'], 'NOT_EVALUATED')
-        self.assertEqual(self.n.begin([])['evidence_history'][0]['binding'], b)
+        self.n.begin([])
+        self.assertEqual(self.n.resume()['evidence_history'][0]['binding'], b)
 
     def test_citation_in_participant_text_does_not_upgrade_origin(self):
         self.n.begin([{'id':'claim','role':'user','content': URL+' allegedly proves this'}])
@@ -97,6 +98,8 @@ class AcademicEvidenceTests(unittest.TestCase):
 
     def test_original_requirement_and_fixture_unchanged(self):
         self.assertIn('r_t = P(X_t, B_t)',epistemic_gate()['requirement'])
+        self.assertIn('Every turn and every decision',epistemic_gate('0.6.6')['requirement'])
+        self.assertNotIn('Every turn and every decision',epistemic_gate()['requirement'])
         self.assertNotIn('independently retrieved primary academic evidence',epistemic_gate('0.6.4')['requirement'])
         self.assertEqual(epistemic_gate()['requirement'],(Path(__file__).parent/'ACTIVE_GATE.txt').read_text().strip())
 

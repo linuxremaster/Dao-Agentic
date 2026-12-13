@@ -38,13 +38,13 @@
       "report": "testing/TRACER_HOST_ACADEMIC_RETRIEVAL_v0.1/VERIFICATION.txt"
     },
     "temporal_notepad_tracer": {
-      "name": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.6/README.txt",
-      "sha256": "9a6a967ec94fa34541239575ef423155764f5dc3a14b39f04c179897f6943672",
-      "role": "current public experimental local CLI for ordinary-work testing; lean source references; not a semantic owner",
-      "status": "v0.6.6; active academic/external representation = source_url + citation with richer source recovery as needed; legacy host-retrieval receipts retained for replay compatibility; 108-test result remains historical mechanical baseline",
-      "report": "verification/TRACER_v0.6.6_PROMOTION.md",
+      "name": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.7/README.txt",
+      "sha256": "605dbdf98585488c69d64f3a79951baa178df494b98bc880e4266c00f58b6d02",
+      "role": "current public experimental ordinary-work Tracer; load-bearing gate scope; compact automatic history exposure; lean source references; not a semantic owner",
+      "status": "v0.6.7 audit-reconciled successor; shared runtime mechanically verified 111/111 before distribution; exact v0.6.6 replay preserved; active external representation = source_url + citation",
+      "report": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.7/TEST_RESULTS.txt",
       "archive": "verification/artifacts/TEMPORAL_NOTEPAD_TRACER_v0.6.6_ACADEMIC_EVIDENCE_candidate.zip",
-      "source_references": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.6/SOURCE_REFERENCES.md"
+      "source_references": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.7/SOURCE_REFERENCES.md"
     },
     "environment": {
       "name": "policy/environment.md",
@@ -162,7 +162,7 @@
       "authority": "pointer/summary only; defer to exact policy sources when exactness matters"
     },
     "state.json": {
-      "role": "current load-bearing working projection",
+      "role": "dated sandbox/owner-semantics projection; not a comprehensive current project-state inventory",
       "mutation": "rewrite when material current state changes",
       "autoload": "on current-state hinge",
       "authority": "current local projection; not source state or historical record"
@@ -180,7 +180,7 @@
       "authority": "observation history; disposition does not erase prior observation"
     },
     "events.jsonl": {
-      "role": "append-only material ordinary-work trajectory; includes post-Nov-23 repository-unification, telemetry, §16, stewardship, and Three-Surface transitions",
+      "role": "append-only historical material trajectory through 2026-12-08; later implementation transitions are recoverable from Git history/current routing",
       "mutation": "append only",
       "autoload": "no",
       "authority": "observable event history, not behavioral scoring or semantic state owner"

@@ -70,7 +70,7 @@ def extract(body, media_type):
 def retrieve(url):
     """Only the host retrieval path creates receipts, before preparation."""
     validate_url(url)
-    req = Request(url, headers={'User-Agent': 'Dao-Agentic-Tracer/0.6.6',
+    req = Request(url, headers={'User-Agent': 'Dao-Agentic-Tracer/0.6.7',
                                 'Accept': 'text/html,text/plain'})
     with build_opener(ScholarlyRedirect()).open(req, timeout=20) as response:
         final = validate_url(response.geturl())

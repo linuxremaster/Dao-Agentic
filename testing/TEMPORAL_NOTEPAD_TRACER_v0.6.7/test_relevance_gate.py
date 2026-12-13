@@ -15,11 +15,12 @@ class RelevanceGateTests(unittest.TestCase):
     def test_observed_failure_explicitly_prohibited(self):
         p = self.n.begin([dict(id='q',role='user',content='Audit screenshots for evidence and remediation')], feedback=False)
         g = p['epistemic_gate']['requirement']
-        for text in ('Before committing to a decision or response', 'each qualification, caveat',
+        for text in ('Before committing to a load-bearing decision or response', 'material qualifications, caveats',
                      'Do not introduce propositions merely to state that evidence does not establish them',
                      'Omit qualifications and uncertainties that do not materially affect',
                      'Preserve material uncertainty', 'do not weaken relevant adverse evidence'):
             self.assertIn(text,g)
+        self.assertNotIn('Every turn and every decision', g)
         self.assertEqual(g, (ROOT/'ACTIVE_GATE.txt').read_text().strip())
         self.assertEqual(p['epistemic_gate']['formula'], 'r_t = P(X_t, B_t)')
         self.assertEqual(self.n.resume()['pending_packet_relevance_status'], 'PRESENT_IN_RECORDED_PACKET')
@@ -46,7 +47,8 @@ class RelevanceGateTests(unittest.TestCase):
         failure = 'What the evidence does not establish: unrelated propositions.'
         self.n.finish(1,failure)
         self.assertEqual(self.n.event(3)['response'],failure)
-        self.assertEqual(self.n.begin([])['history_review']['last_completed_turn']['response'],failure)
+        self.n.begin([])
+        self.assertEqual(self.n.resume()['history_review']['last_completed_turn']['response'],failure)
 
     def test_v063_exact_replay_and_new_gate(self):
         self.n.db.execute('DELETE FROM events')
@@ -60,7 +62,8 @@ class RelevanceGateTests(unittest.TestCase):
         self.n.finish(2,'Actual old closure')
         new=self.n.begin([])
         self.assertEqual(new['epistemic_gate'],epistemic_gate())
-        self.assertEqual(new['evidence_history'][0]['status'],'PARTICIPANT_REPORTED')
+        self.assertEqual(new['evidence_history']['closure_count'],2)
+        self.assertEqual(self.n.resume()['evidence_history'][0]['status'],'PARTICIPANT_REPORTED')
         self.assertEqual(self.n.packet(2),old)
         self.assertEqual([self.n.raw_event(i) for i in range(1,5)],rows)
 
