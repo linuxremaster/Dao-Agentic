@@ -39,7 +39,7 @@
     },
     "temporal_notepad_tracer": {
       "name": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.7/README.txt",
-      "sha256": "605dbdf98585488c69d64f3a79951baa178df494b98bc880e4266c00f58b6d02",
+      "sha256": "19770e72d49ac1ad423537d82c14ee94899b6ce0e7dfd26698a25ccde36c539f",
       "role": "current public experimental ordinary-work Tracer; load-bearing gate scope; compact automatic history exposure; lean source references; not a semantic owner",
       "status": "v0.6.7 audit-reconciled successor; shared runtime mechanically verified 111/111 before distribution; exact v0.6.6 replay preserved; active external representation = source_url + citation",
       "report": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.7/TEST_RESULTS.txt",
