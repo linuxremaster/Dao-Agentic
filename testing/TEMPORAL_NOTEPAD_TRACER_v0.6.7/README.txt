@@ -28,8 +28,8 @@ records a current purpose declaration; absent declaration means unknown.
 The original run purpose is not automatically the current purpose.
 --criterion declares; --release releases; omission is NO_NEW_DECLARATION.
 Prior criterion is historical, not a current instruction. A new begin
-includes the active gate, history review, prior closure evidence and linked
-feedback. --no-feedback hides comparison deltas only, not the active gate.
+includes the active gate and compact references/counts for history, prior
+closure evidence and linked feedback. --no-feedback hides comparison deltas only, not the active gate.
 Comparisons cover context blocks, not all prepared-packet changes.
 
 On finish or abort, --decisions FILE.json records decisions, rationale,
@@ -75,6 +75,47 @@ Read with sequence --seq N; recover with begin --recover-sequence N.
 Old cycle names remain compatibility aliases; new observations do not
 classify a return or require a cycle. This records participant reports.
 
+ORDINARY-CONVERSATION FAILURE RECORDING
+Use the existing observation path during ordinary conversation as well as
+engineering work. When a material reasoning failure or correction is
+observed, preserve the actual statement/decision and source, the criterion
+if known, the contradiction/correction, observed consequence, and subsequent
+change or recurrence if observed. Examples include conflation, criterion
+substitution, unsupported claims and unnecessary intervention. Keep the
+original response; acknowledgment is not evidence of successful adaptation.
+Distinguish contemporaneous observations from retrospective reports and
+declared criteria from inferred criteria. Leave unavailable facts unknown.
+
+For an already recorded turn, use record-sequence --target-ref with the
+original begin EVENT reference (not its turn number or finish reference).
+In the steps JSON, observation is the actual observation and its timing,
+form may be null, judgment_effect is UNKNOWN unless an effect is reported
+with supporting evidence, and evidence references the original finish
+(event_ref with null block_id) or relevant prepared blocks. Link a later
+correction with begin --observations when it is actually supplied in a
+current context block. Recover the original response and correction using
+sequence, feedback, event or raw-event. Do not reconstruct missing original
+records as if they were contemporaneously captured. If the original turn
+was not traced, retain the actual available transcript/source and explicitly
+identify the retrospective report and coverage gap in a real recorded turn;
+do not invent an original preparation or closure.
+
+This is participant-initiated recording, not automatic host interception.
+No mandatory per-turn failure report, assay, rubric, score, classifier or
+recording quota. Do not make detecting or documenting failures the objective.
+Keep real observations, transcripts and SQLite databases private.
+
+PORTABLE CONTINUITY
+When changing sandboxes or writers, retain a private verified SQLite backup
+and the exact matching runtime/kernel. Use SQLite's backup API or a closed,
+quiescent database copy, not a live main-file-only copy with pending WAL.
+Restore into a separate private working location, run PRAGMA integrity_check
+and compare event counts, raw event bytes, current readback and pending turn
+against the source before continuing. Keep the original backup unchanged.
+Use resume only as explicit recovery; do not inject the full readback by
+default. If no prior DB is available, declare the discontinuity; do not
+manufacture missing events. No additional persistence service is required.
+
 RECOVERY
 resume exposes current readback, latest preparation and last completed
 preparation separately. For a pending turn, packet returns the stored
@@ -95,7 +136,7 @@ adds academic source receipts and metadata to new records. Old v0.6.4
 packets retain their original requirement and exact interpretation.
 Use the repaired reader for subsequent work.
 
-Current mechanical baseline: TEST_RESULTS.txt (historical 2026-12-12 run; runtime bytes are unchanged by the 2026-12-13 consolidation/housekeeping). The exact v0.6.5 predecessor and source delta are retained in history/TEMPORAL_NOTEPAD_TRACER_v0.6.6_HISTORY_archive.zip; earlier historical material is retained in history/TEMPORAL_NOTEPAD_TRACER_v0.6.5_HISTORY_archive.zip. Old fixtures, version-specific replay code and regression tests remain because they verify recovery integrity. History material is not inference input.
+Current mechanical baseline: TEST_RESULTS.txt (v0.6.7 verification, 2026-12-13). Shared predecessor artifacts remain recoverable in repository history; private evidence archives are not distributed. Old fixtures, version-specific replay code and regression tests remain because they verify recovery integrity. History material is not inference input.
 
 
 v0.6.7 AUDIT-RECONCILED SUCCESSOR
