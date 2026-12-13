@@ -10,7 +10,7 @@ from notepad import Notepad, VERSION, decode_json, positive_int, time_status
 
 
 def project(db, seq=None):
-    if VERSION not in ("0.3", "0.4", "0.5", "0.6", "0.6.1", "0.6.2", "0.6.3", "0.6.4", "0.6.6"):
+    if VERSION not in ("0.3", "0.4", "0.5", "0.6", "0.6.1", "0.6.2", "0.6.3", "0.6.4", "0.6.6", "0.6.7"):
         raise ValueError("this adapter requires Tracer v0.3, v0.4, v0.5, v0.6 v0.6.1 v0.6.2 v0.6.3 or v0.6.4")
     with closing(Notepad(db, readonly=True)) as n:
         n.db.execute("PRAGMA query_only=ON")
@@ -58,7 +58,7 @@ def project(db, seq=None):
         else:
             root, event = add_node(seq, "begin")
             n._replay(n.history(through=seq))
-            if event.get("format_version") not in ("0.2", "0.3", "0.4", "0.5", "0.6", "0.6.1", "0.6.2", "0.6.3", "0.6.4", "0.6.6"):
+            if event.get("format_version") not in ("0.2", "0.3", "0.4", "0.5", "0.6", "0.6.1", "0.6.2", "0.6.3", "0.6.4", "0.6.6", "0.6.7"):
                 raise ValueError("selected begin must use dual comparisons")
             comparisons = event["comparisons"]
             pairs = (

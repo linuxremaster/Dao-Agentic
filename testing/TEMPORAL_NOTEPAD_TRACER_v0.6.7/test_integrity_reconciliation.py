@@ -39,7 +39,7 @@ class IntegrityReconciliation(unittest.TestCase):
         self.assertEqual(p['prior_criterion']['value'], 'A')
         self.assertEqual(p['prior_criterion']['status'], 'LEGACY_DECLARATION_UNKNOWN')
         self.assertEqual([self.n.raw_event(i) for i in range(1,6)], rows)
-        self.assertEqual(RELEASE_VERSION, '0.6.6')
+        self.assertEqual(RELEASE_VERSION, '0.6.7')
         self.assertEqual(p['format_version'], VERSION)
 
     def test_false_matching_event_and_packet_deltas(self):

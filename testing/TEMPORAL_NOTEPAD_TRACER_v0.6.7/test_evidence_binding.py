@@ -24,14 +24,16 @@ class EvidenceBindingTests(unittest.TestCase):
     def test_gate_and_source_bound_closure_recovered(self):
         a = self.n.begin([block('q','Every decision must be evidence-bound')])
         self.assertIn('Distinguish the criterion from the objective', a['epistemic_gate']['requirement'])
-        self.assertEqual(a['evidence_history'], [])
+        self.assertEqual(a['evidence_history']['closure_count'], 0)
         self.n.finish(1,'Retain provisionally',decisions=[self.report()])
         b = self.n.event(3)['evidence_binding']
         self.assertEqual(b['preparation_ref'],2)
         self.assertEqual(b['decisions'][0]['resolved_sources'][0]['source'],a['context'][0])
         self.assertEqual(b['semantic_support'],'NOT_EVALUATED')
         self.assertEqual(b['decision_coverage'],'UNKNOWN')
-        self.assertEqual(self.n.begin([],feedback=False)['evidence_history'][0]['binding'],b)
+        p=self.n.begin([],feedback=False)
+        self.assertEqual(p['evidence_history']['latest_closure']['closure_ref'],3)
+        self.assertEqual(self.n.resume()['evidence_history'][0]['binding'],b)
         self.assertEqual(self.n.packet(1),a)
 
     def test_unbound_response_preserved_and_visible_next_turn(self):
@@ -39,7 +41,7 @@ class EvidenceBindingTests(unittest.TestCase):
         b = self.n.event(3)['evidence_binding']
         self.assertEqual(b['status'],'NOT_RECORDED')
         self.assertEqual(self.n.event(3)['response'],'A method is its own justification')
-        self.assertEqual(self.n.begin([])['evidence_history'][0]['status'],'NOT_RECORDED')
+        self.assertEqual(self.n.begin([])['evidence_history']['latest_closure']['status'],'NOT_RECORDED')
 
     def test_insufficient_evidence_not_fabricated_and_abort_bound(self):
         self.n.begin([])
@@ -47,7 +49,7 @@ class EvidenceBindingTests(unittest.TestCase):
         b = self.n.event(3)['evidence_binding']
         self.assertEqual(b['decisions'][0]['resolved_sources'],[])
         self.assertEqual(b['decisions'][0]['status'],'INSUFFICIENT_EVIDENCE')
-        self.assertEqual(self.n.begin([])['evidence_history'][0]['kind'],'abort')
+        self.assertEqual(self.n.begin([])['evidence_history']['latest_closure']['kind'],'abort')
 
     def test_invalid_and_future_references_fail_without_write(self):
         self.n.begin([block('q','request')])
@@ -68,9 +70,9 @@ class EvidenceBindingTests(unittest.TestCase):
             self.n.db.execute('UPDATE events SET body=? WHERE seq=3',(json.dumps(e),))
             with self.assertRaises(ValueError): self.n.state()
         self.n.db.execute('UPDATE events SET body=? WHERE seq=3',(raw.decode(),))
-        self.n.begin([]); e=json.loads(self.n.raw_event(4)); e['packet']['evidence_history']=[]
+        self.n.begin([]); e=json.loads(self.n.raw_event(4)); e['packet']['evidence_history']={}
         self.n.db.execute('UPDATE events SET body=? WHERE seq=4',(json.dumps(e),))
-        with self.assertRaisesRegex(ValueError,'required evidence history'): self.n.state()
+        with self.assertRaisesRegex(ValueError,'required compact evidence history'): self.n.state()
 
     def test_real_v062_writer_fixture_and_pending_exposure(self):
         self.n.db.execute('DELETE FROM events')
@@ -82,8 +84,9 @@ class EvidenceBindingTests(unittest.TestCase):
         self.assertEqual(self.n.state()['pending_packet_evidence_status'],'LEGACY_PACKET_NO_REQUIRED_EVIDENCE_BINDING')
         self.n.finish(2,'Actual legacy closure')
         p=self.n.begin([])
-        self.assertEqual(p['evidence_history'][0]['status'],'LEGACY_NOT_RECORDED')
-        self.assertEqual(p['evidence_history'][1]['status'],'NOT_RECORDED')
+        self.assertEqual(p['evidence_history']['closure_count'],2)
+        self.assertEqual(p['evidence_history']['latest_closure']['status'],'NOT_RECORDED')
+        self.assertEqual(self.n.resume()['evidence_history'][0]['status'],'LEGACY_NOT_RECORDED')
         self.assertEqual([self.n.raw_event(i) for i in range(1,5)],rows)
         self.assertEqual(self.n.packet(2),old)
 

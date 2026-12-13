@@ -49,7 +49,7 @@ class RepresentationSequences(unittest.TestCase):
         new=self.n.record_sequence(2,[step(observation="Retrospective report")])
         self.assertEqual(new["cycle_ref"],7)
         packet=self.n.begin([],cycles=[4,7])
-        self.assertEqual(packet["format_version"],"0.6.6")
+        self.assertEqual(packet["format_version"],"0.6.7")
         self.assertEqual(packet["recovered_cycles"],[old,self.n.sequence(7)])
         self.n.finish(3,"done")
         self.assertEqual(project(self.path,8)["coverage"]["selection_event_boundary"],8)
