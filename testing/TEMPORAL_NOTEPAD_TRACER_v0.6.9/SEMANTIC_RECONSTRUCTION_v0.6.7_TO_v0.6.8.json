@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "kind": "exact_suffix_reconstruction",
+  "semantic_source": "ACTIVE_GATE.txt",
+  "from": {
+    "version": "0.6.7",
+    "path": "../TEMPORAL_NOTEPAD_TRACER_v0.6.7/ACTIVE_GATE.txt",
+    "sha256": "ea266d82c80db9e973e7c3f462c898fce789e26f896142e5f89933b63ece0396"
+  },
+  "to": {
+    "version": "0.6.8",
+    "path": "../TEMPORAL_NOTEPAD_TRACER_v0.6.8/ACTIVE_GATE.txt",
+    "sha256": "6298bc2933853fca57163a7f6a12f6bd197273b29378ff3e4d47d4966ae65024"
+  },
+  "common_prefix_utf8_bytes": 3691,
+  "remove_suffix": "\n",
+  "append_suffix": " When a proposition is load-bearing to the next material judgment or action and its epistemic status is UNKNOWN, INFERRED, HYPOTHETICAL, UNVERIFIED, ASSUMED, or otherwise materially unresolved, search or recover relevant evidence before relying on it. Search for evidence capable of supporting, narrowing, contradicting, invalidating, or leaving the proposition unresolved; do not search only for confirmation. After retrieval, update the proposition's reported epistemic status and evidence binding to match what the evidence supports. If relevant evidence is unavailable or insufficient, preserve the unresolved status and do not manufacture closure. Non-load-bearing uncertainty does not create a search, update, citation, or recording duty. The Tracer does not determine semantic sufficiency or truth.\n",
+  "forward_rule": "successor = predecessor without remove_suffix + append_suffix",
+  "reverse_rule": "predecessor = successor without append_suffix + remove_suffix"
+}
