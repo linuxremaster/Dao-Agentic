@@ -6,7 +6,7 @@ Stewardship preserves source, provenance, recoverability, historical distinction
 
 ## Shared requirements and privacy boundary
 
-Core stewardship requirements must survive distribution. Private evidence, transcripts, sensitive provenance and coordination records may remain private. Classification is by semantic content, not merely the containing artifact. Extract public-safe shared requirements from private evidence without publishing that evidence. A shared update is incomplete while required distribution or verification is unresolved; record the blocker rather than claiming closure. No additional action authorization, permanent steward role or standing evaluator is created.
+Publish shared operational requirements, public-safe supporting observations and recoverable source references in both distributions. When evidence includes private transcripts, sensitive provenance or coordination records, separate those records from the requisite operational content; do not omit the content merely because its source is private. Record withheld evidence and any resulting recovery limitation without exposing private information. Read back required files in both repositories. A shared update is incomplete while required distribution or verification is unresolved. No additional action authorization, permanent steward role or standing evaluator is created.
 
 ## Operational requirement — repository updates
 

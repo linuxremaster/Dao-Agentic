@@ -57,6 +57,7 @@ Hot routing surface derived from the SOC-THREAD-089 sandbox. Keep small, current
 
 ## Testing candidates
 - [Temporal Notepad Tracer v0.6.13](testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/README.txt) — **CURRENT PUBLIC EXPERIMENTAL ORDINARY-WORK TRACER**. Paired inference note checkpoints using existing preparation/closure boundaries.
+- `r_t = P(X_t, B_t)` — [persistent memory research and caveats](testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/research/MEMORY_PRUNING_AND_ABLATION_2026-12-14.md); [operational memory definitions](testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/research/OPERATIONAL_MEMORY.md). Shared in both distributions.
 - [Temporal Notepad Tracer v0.6.12](testing/TEMPORAL_NOTEPAD_TRACER_v0.6.12/README.txt) — preserved immediate predecessor; operational observation boundary.
 - [Temporal Notepad Tracer v0.6.11](testing/TEMPORAL_NOTEPAD_TRACER_v0.6.11/README.txt) — preserved predecessor; additive action recording.
 - Chat feedback v0.3 is bundled in the [current Tracer package](testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/integrations/chat_feedback/README.md). Standalone [v0.3](testing/TRACER_CHAT_FEEDBACK_v0.3/README.md) and [v0.2](testing/TRACER_CHAT_FEEDBACK_v0.2/README.md) are preserved history. [Consolidation plan](testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/CONSOLIDATION_PLAN.md).
