@@ -1,0 +1,1 @@
+v0.6.12 candidate: execution verification pending at construction. Prior v0.6.11 result remains historical in the retained predecessor. Candidate CI runs complete predecessor-derived suite and exact reconstruction checks. No cognitive validation claimed.

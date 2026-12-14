@@ -1,0 +1,234 @@
+{
+  "predecessor": "../TEMPORAL_NOTEPAD_TRACER_v0.6.12/",
+  "successor": "../TEMPORAL_NOTEPAD_TRACER_v0.6.13/",
+  "method": "Apply ordered [Unicode character offset, before, after] replacements; reverse in reverse order; verify endpoint SHA-256 on UTF-8 bytes. Unchanged runtime dependencies copied exactly.",
+  "files": {
+    "notepad.py": {
+      "before_sha256": "42093cd4d4fcfa9a77e05304591338a898aee1cc3b559feaa077639a4023e183",
+      "after_sha256": "922b05bbe41adb73f6926b1059f28c60f6982d3d9edce03117ab788507aa565d",
+      "replacements": [
+        [
+          423,
+          "RELEASE_VERSION = '0.6.12'",
+          "RELEASE_VERSION = '0.6.13'"
+        ],
+        [
+          450,
+          "VERSION = '0.6.12'  # operational observation boundary; predecessor replay unchanged",
+          "VERSION = '0.6.13'  # paired inference note checkpoints"
+        ],
+        [
+          641,
+          "'0.6.11', VERSION",
+          "'0.6.11', '0.6.12', VERSION"
+        ],
+        [
+          4017,
+          "'0.6.11', VERSION",
+          "'0.6.11', '0.6.12', VERSION"
+        ],
+        [
+          30091,
+          "'0.6.11', VERSION",
+          "'0.6.11', '0.6.12', VERSION"
+        ],
+        [
+          34417,
+          "'0.6.11', VERSION",
+          "'0.6.11', '0.6.12', VERSION"
+        ],
+        [
+          34746,
+          "'0.6.11', VERSION",
+          "'0.6.11', '0.6.12', VERSION"
+        ],
+        [
+          35152,
+          "'0.6.11', VERSION",
+          "'0.6.11', '0.6.12', VERSION"
+        ],
+        [
+          35451,
+          "'0.6.11', VERSION",
+          "'0.6.11', '0.6.12', VERSION"
+        ],
+        [
+          43342,
+          "'0.6.11', VERSION",
+          "'0.6.11', '0.6.12', VERSION"
+        ],
+        [
+          44811,
+          "'0.6.11', VERSION",
+          "'0.6.11', '0.6.12', VERSION"
+        ],
+        [
+          45134,
+          "'0.6.11', VERSION",
+          "'0.6.11', '0.6.12', VERSION"
+        ],
+        [
+          49783,
+          "'0.6.11', VERSION",
+          "'0.6.11', '0.6.12', VERSION"
+        ],
+        [
+          50788,
+          "'0.6.11', VERSION",
+          "'0.6.11', '0.6.12', VERSION"
+        ],
+        [
+          51053,
+          "'0.6.11', VERSION",
+          "'0.6.11', '0.6.12', VERSION"
+        ],
+        [
+          51713,
+          "'0.6.11', VERSION",
+          "'0.6.11', '0.6.12', VERSION"
+        ],
+        [
+          52461,
+          "'0.6.11', VERSION",
+          "'0.6.11', '0.6.12', VERSION"
+        ],
+        [
+          52838,
+          "'0.6.11', VERSION",
+          "'0.6.11', '0.6.12', VERSION"
+        ],
+        [
+          53897,
+          "'0.6.11', VERSION",
+          "'0.6.11', '0.6.12', VERSION"
+        ],
+        [
+          57489,
+          "'0.6.11', VERSION",
+          "'0.6.11', '0.6.12', VERSION"
+        ],
+        [
+          57818,
+          "'0.6.11', VERSION",
+          "'0.6.11', '0.6.12', VERSION"
+        ],
+        [
+          58135,
+          "'0.6.11', VERSION",
+          "'0.6.11', '0.6.12', VERSION"
+        ],
+        [
+          58426,
+          "'0.6.11', VERSION",
+          "'0.6.11', '0.6.12', VERSION"
+        ],
+        [
+          26692,
+          "def operational_boundary(events, preparation, claims=None):",
+          "def operational_boundary(events, preparation, claims=None, version=VERSION):"
+        ],
+        [
+          27551,
+          "if event.get('format_version') != VERSION:",
+          "if event.get('format_version') not in ('0.6.12', version):"
+        ],
+        [
+          45962,
+          "if version == VERSION and a['origin']",
+          "if version in ('0.6.12', VERSION) and a['origin']"
+        ],
+        [
+          53286,
+          "                    if version == VERSION:\n                        expected['operational_boundary'] = operational_boundary(events[:expected_seq-1], prepared)",
+          "                    if version in ('0.6.12', VERSION):\n                        expected['operational_boundary'] = operational_boundary(events[:expected_seq-1], prepared, version=version)\n                    if version == VERSION:\n                        expected['previous_inference'] = previous_inference(closure)"
+        ],
+        [
+          54679,
+          "                if version == VERSION:\n                    boundary = e.get('operational_boundary')",
+          "                if version == VERSION:\n                    check('next_inference_note' in e, 'missing inference note checkpoint')\n                    inference_note(e['next_inference_note'])\n                if version in ('0.6.12', VERSION):\n                    boundary = e.get('operational_boundary')"
+        ],
+        [
+          55273,
+          "operational_boundary(events[:expected_seq-1], prepared, claims)",
+          "operational_boundary(events[:expected_seq-1], prepared, claims, version=version)"
+        ],
+        [
+          28964,
+          "def cycle_source(events, ref):",
+          "def inference_note(note):\n    check(note is None or isinstance(note, str), 'inference note must be text or null')\n    return note\n\n\ndef previous_inference(closure):\n    return {'closure_ref': closure['seq'] if closure else None,\n            'note': inference_note(closure.get('next_inference_note')) if closure else None}\n\n\ndef cycle_source(events, ref):"
+        ],
+        [
+          63556,
+          "            packet['operational_boundary'] = operational_boundary(events, prepared)",
+          "            packet['operational_boundary'] = operational_boundary(events, prepared)\n            packet['previous_inference'] = previous_inference(closure)"
+        ],
+        [
+          64219,
+          "*, decisions=None, operational_claims=None):",
+          "*, decisions=None, operational_claims=None, next_inference_note=None):"
+        ],
+        [
+          65176,
+          "*, decisions=None, operational_claims=None):",
+          "*, decisions=None, operational_claims=None, next_inference_note=None):"
+        ],
+        [
+          64802,
+          "            boundary = operational_boundary(events, prepared, claims)\n            self.append",
+          "            boundary = operational_boundary(events, prepared, claims)\n            note = inference_note(next_inference_note)\n            self.append"
+        ],
+        [
+          65816,
+          "            boundary = operational_boundary(events, prepared, claims)\n            self.append",
+          "            boundary = operational_boundary(events, prepared, claims)\n            note = inference_note(next_inference_note)\n            self.append"
+        ],
+        [
+          65099,
+          "'operational_claims': claims, 'operational_boundary': boundary})",
+          "'operational_claims': claims, 'operational_boundary': boundary,\n                                   'next_inference_note': note})"
+        ],
+        [
+          66193,
+          "'operational_claims': claims, 'operational_boundary': boundary})",
+          "'operational_claims': claims, 'operational_boundary': boundary,\n                                   'next_inference_note': note})"
+        ],
+        [
+          72138,
+          "    b.add_argument('--operational-claims', help='JSON list of exact local execution observation objects')",
+          "    b.add_argument('--operational-claims', help='JSON list of exact local execution observation objects')\n    b.add_argument('--next-inference-note', help='UTF-8 note file for the next preparation')"
+        ],
+        [
+          72691,
+          "    a.add_argument('--operational-claims', help='JSON list of exact local execution observation objects')",
+          "    a.add_argument('--operational-claims', help='JSON list of exact local execution observation objects')\n    a.add_argument('--next-inference-note', help='UTF-8 note file for the next preparation')"
+        ],
+        [
+          75622,
+          "operational_claims=decode_json(Path(a.operational_claims).read_text(encoding='utf-8')) if a.operational_claims else None)",
+          "operational_claims=decode_json(Path(a.operational_claims).read_text(encoding='utf-8')) if a.operational_claims else None, next_inference_note=Path(a.next_inference_note).read_bytes().decode('utf-8') if a.next_inference_note is not None else None)"
+        ],
+        [
+          76020,
+          "operational_claims=decode_json(Path(a.operational_claims).read_text(encoding='utf-8')) if a.operational_claims else None)",
+          "operational_claims=decode_json(Path(a.operational_claims).read_text(encoding='utf-8')) if a.operational_claims else None, next_inference_note=Path(a.next_inference_note).read_bytes().decode('utf-8') if a.next_inference_note is not None else None)"
+        ]
+      ]
+    },
+    "trace_graph.py": {
+      "before_sha256": "35e9588e9f8dc0c6fb2672320d13ff9b64ad4b90e6155fcc96fcf08c87f4b80c",
+      "after_sha256": "ee2c4a1d13fd95a2d1608e97d2a86e46b930597bb2c5a2119e1d1e0c16dc225c",
+      "replacements": [
+        [
+          415,
+          "\"0.6.11\", VERSION",
+          "\"0.6.11\", \"0.6.12\", VERSION"
+        ],
+        [
+          3310,
+          "\"0.6.11\", VERSION",
+          "\"0.6.11\", \"0.6.12\", VERSION"
+        ]
+      ]
+    }
+  }
+}

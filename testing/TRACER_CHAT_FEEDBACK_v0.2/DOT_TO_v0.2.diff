@@ -1,0 +1,103 @@
+--- a/chat_feedback.py
++++ b/chat_feedback.py
+@@ -8,9 +8,7 @@
+ import sys
+ import tempfile
+ 
+-ROOT = Path(__file__).resolve().parent
+-sys.path.insert(0, str(ROOT / 'testing/TEMPORAL_NOTEPAD_TRACER_v0.6.12'))
+-from notepad import Notepad
++# Select the actual installed Tracer explicitly; no implicit version promotion.
+ 
+ NAME = 'chatgpt_visible_reply'
+ 
+@@ -53,12 +51,17 @@
+ def begin(n, args):
+     ident, body = message(args.request, 'user')
+     blocks = [{'id': ident, 'role': 'user', 'content': body}]
+-    if args.recover is not None:
+-        event = n.event(args.recover)
++    events = n.history()
++    require(not any(e['kind'] == 'begin' and e['packet']['context']
++                    and e['packet']['context'][0]['role'] == 'user'
++                    and e['packet']['context'][0]['id'] == ident for e in events),
++            'request ID already recorded; recover its existing preparation')
++    for ref in args.recover:
++        event = n.event(ref)
+         require(event['kind'] == 'finish', 'recovery must identify a prior reply event')
+         blocks.append({'id': f"tracer-finish-event-{event['seq']}", 'role': 'assistant',
+                        'content': event['response']})
+-    return n.begin(blocks, args.criterion, feedback=False)
++    return n.begin(blocks, args.criterion, feedback=False, cycles=args.recover_sequence)
+ 
+ 
+ def bindings(events):
+@@ -70,10 +73,15 @@
+ 
+ def finish(n, args):
+     ident, body = message(args.reply, 'aeon')
++    state = n.state()
+     events = n.history()
+     prepares = [e for e in events if e['kind'] == 'begin' and e['turn'] == args.turn]
+     require(len(prepares) == 1, 'unknown or ambiguous preparation')
+     prep = prepares[0]
++    endings = [e for e in events if e.get('turn') == args.turn and e['kind'] in ('finish', 'abort')]
++    require(not endings or (len(endings) == 1 and endings[0]['kind'] == 'finish'
++                            and endings[0]['response'] == body), 'conflicting or aborted closure')
++    require(endings or (state['pending'] and state['turn'] == args.turn), 'no matching pending turn')
+     first = prep['packet']['context'][0]
+     require(first['role'] == 'user' and first['id'] == args.request_id, 'reply request does not match preparation')
+     pairs = list(bindings(events))
+@@ -86,7 +94,7 @@
+         require(start['action']['arguments'] == refs and start['action']['target_preparation_ref'] == prep['seq'],
+                 'reply ID or body conflicts with the recorded binding')
+     else:
+-        require(n.state()['pending'] and n.state()['turn'] == args.turn, 'no matching pending turn')
++        require(not endings, 'cannot attach a new reply binding retrospectively')
+         start = {'seq': n.import_action_start(prep['seq'], NAME, refs)}
+         result = None
+     expected = {'message_id': ident, 'body_sha256': sha(body)}
+@@ -106,6 +114,7 @@
+ def readback(n, args, observed=None):
+     ident, body = observed if observed is not None else message(args.reply, 'aeon')
+     events = n.history()
++    n.state()  # validate recorded history without changing it
+     starts = [(a,b) for a,b in bindings(events) if a['action']['arguments'].get('reply_id') == ident]
+     if not starts:
+         return {'reply_id': ident, 'status': 'NO_BOUND_RECORD'}
+@@ -126,11 +135,13 @@
+ def main():
+     p = argparse.ArgumentParser(description=__doc__)
+     p.add_argument('--db', required=True)
++    p.add_argument('--tracer-dir', required=True, type=Path)
+     sub = p.add_subparsers(dest='cmd', required=True)
+     a = sub.add_parser('chat-begin')
+     a.add_argument('--request', required=True)
+     a.add_argument('--criterion', required=True)
+-    a.add_argument('--recover', type=int)
++    a.add_argument('--recover', type=int, action='append', default=[])
++    a.add_argument('--recover-sequence', type=int, action='append', default=[])
+     a = sub.add_parser('chat-finish')
+     a.add_argument('--request-id', required=True)
+     a.add_argument('--turn', required=True, type=int)
+@@ -142,6 +153,11 @@
+     args = p.parse_args()
+     db = Path(args.db).resolve()
+     try:
++        core = args.tracer_dir.resolve()
++        require((core / 'notepad.py').is_file(), 'selected Tracer source is missing')
++        sys.path.insert(0, str(core))
++        from notepad import Notepad, VERSION
++        require(VERSION in ('0.6.11', '0.6.12'), 'unsupported Tracer version')
+         require(db.is_file(), 'live database is missing; restore it or initialize a new one explicitly')
+         if args.cmd == 'backup':
+             result = backup(db, args.output)
+@@ -153,7 +169,7 @@
+             finally:
+                 n.close()
+         print(json.dumps(result, ensure_ascii=False))
+-    except (OSError, ValueError, sqlite3.Error) as exc:
++    except (OSError, ValueError, sqlite3.Error, KeyError, TypeError, ImportError) as exc:
+         p.exit(1, f'tracer: {exc}\n')
+ 
+ 
