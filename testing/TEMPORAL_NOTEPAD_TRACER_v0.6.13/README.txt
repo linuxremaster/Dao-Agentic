@@ -1,6 +1,13 @@
 TEMPORAL NOTEPAD TRACER v0.6.13 - PAIRED INFERENCE CHECKPOINTS
 2026-12-14 / experimental main release / event format 0.6.13
 
+r_t = P(X_t, B_t) = W_t
+X_t: available source; B_t: current criterion; r_t: working representation.
+Select context blocks for B_t; retain recoverable originals. r_t may equal X_t.
+Research and caveats: research/MEMORY_PRUNING_AND_ABLATION_2026-12-14.md
+Operational definitions: research/OPERATIONAL_MEMORY.md
+
+
 Pre-inference: begin automatically reads the immediately preceding finish or
 abort note into packet.previous_inference {closure_ref, note}, even with
 --no-feedback. Existing criterion history and selected source recovery remain.
@@ -22,7 +29,7 @@ material note to the next inference.
   python notepad.py --db PATH finish --turn TURN --response REPLY.txt --next-inference-note NOTE.txt
 
 For Dot's host message readbacks, use integrations/chat_feedback/README.md.
-Packaging revision 2: the active bridge v0.3 is bundled in this package;
+Packaging revision 3: bridge v0.3 and shared persistent research are bundled;
 core executable and event format remain v0.6.13. See CONSOLIDATION_PLAN.md.
 This is a Tracer boundary change, not a native host interception mechanism.
 No extra log, controller, mandatory evaluation, or kernel/gate change.

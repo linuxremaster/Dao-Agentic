@@ -39,7 +39,7 @@
     },
     "temporal_notepad_tracer": {
       "name": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/README.txt",
-      "sha256": "a5758a517e32da7434343ab70f6f18d5809658d10e48ec0c7e16c5fc1a310cb9",
+      "sha256": "cbe3ad0c15a62afa480c40af865bbca0f06121fa1211e6b002a7f3fd49a97ac3",
       "role": "current experimental ordinary-work Tracer; paired inference checkpoints in existing preparation/closure; retained action recording and source recovery",
       "status": "v0.6.13 experimental main release",
       "report": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/README.txt",
@@ -59,7 +59,7 @@
       "executable": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/notepad.py",
       "executable_sha256": "922b05bbe41adb73f6926b1059f28c60f6982d3d9edce03117ab788507aa565d",
       "checkpoint_reconstruction": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/CHECKPOINT_RECONSTRUCTION.json",
-      "package_revision": 2,
+      "package_revision": 3,
       "chat_feedback": {
         "version": "0.3",
         "name": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/integrations/chat_feedback/README.md",
@@ -67,7 +67,10 @@
         "executable_sha256": "3d45ba6eab3748f548f2fc81c67a86c737ef35c28a3538b32f054da917640610"
       },
       "consolidation_plan": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/CONSOLIDATION_PLAN.md",
-      "packaging_reconstruction": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/PACKAGING_REVISION_2.json"
+      "packaging_reconstruction": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/PACKAGING_REVISION_3.json",
+      "prior_packaging_reconstruction": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/PACKAGING_REVISION_2.json",
+      "persistent_research": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/research/MEMORY_PRUNING_AND_ABLATION_2026-12-14.md",
+      "operational_memory": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/research/OPERATIONAL_MEMORY.md"
     },
     "environment": {
       "name": "policy/environment.md",
@@ -318,7 +321,7 @@
       "mutation": "authorized bounded change only; preserve applicable lineage and distribution parity",
       "autoload": "read for authorized repository mutation and distribution",
       "authority": "repository-maintenance requirements only; not Environment/Temporal Notepad semantics, action authorization, runtime controller or role assignment",
-      "sha256": "21e1c7fd7cc109a0518d5a2f3fe24fd6d983d0f4af4d7db6e5885a9f80213140"
+      "sha256": "e043c51aeed406b31721b83aef15b2ea67de7615887d29296961c0f5c5f7c02c"
     },
     "research/experiments/representation_independent_composition/": {
       "role": "bounded composition research specification, exact v0.1.2→v0.1.3 lineage diff, initial reproducibility record, and result summary",
@@ -363,6 +366,12 @@
       "mutation": "maintain with parent package",
       "autoload": "no",
       "authority": "host integration only"
+    },
+    "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/research/": {
+      "role": "shared durable research notes, caveats, operational definitions and recovery locators; distribute with Tracer",
+      "mutation": "append dated corrections; preserve originals",
+      "autoload": "relevant recovery; entry point keeps formula and research links visible",
+      "authority": "research evidence and existing operator direction; no new evaluator"
     }
   },
   "retrieval_policy": [
