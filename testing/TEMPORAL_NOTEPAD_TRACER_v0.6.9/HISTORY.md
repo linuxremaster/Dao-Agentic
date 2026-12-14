@@ -29,3 +29,7 @@ v0.6.7→v0.6.8 and v0.6.8→v0.6.9 ACTIVE_GATE semantic transitions plus the sa
 forward/reverse verification test used by the accepted shared source. No Tracer
 semantic version advances and no active gate bytes change. The current
 Environment/Temporal Notepad owner-derived context paste remains unchanged.
+
+## v0.6.9 replay repair 1
+
+See REPLAY_REPAIR_1.md. This implementation correction preserves existing gate and event-format semantics; historical package bytes remain unchanged.

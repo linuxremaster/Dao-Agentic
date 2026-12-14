@@ -188,3 +188,5 @@ explicit exact reconstruction artifacts with forward/reverse verification. See
 STEWARDSHIP_RECONSTRUCTION_REPAIR_2026-12-13.md and
 test_semantic_reconstruction.py. This is provenance/housekeeping repair only; the
 v0.6.9 active semantics are unchanged.
+
+Implementation revision: replay repair 1. Use the corrected reader for v0.6.7/v0.6.8 databases; see REPLAY_REPAIR_1.md and TEST_RESULTS.txt.
