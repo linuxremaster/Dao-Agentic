@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "kind": "exact_suffix_reconstruction",
+  "semantic_source": "ACTIVE_GATE.txt",
+  "from": {
+    "version": "0.6.8",
+    "path": "../TEMPORAL_NOTEPAD_TRACER_v0.6.8/ACTIVE_GATE.txt",
+    "sha256": "6298bc2933853fca57163a7f6a12f6bd197273b29378ff3e4d47d4966ae65024"
+  },
+  "to": {
+    "version": "0.6.9",
+    "path": "ACTIVE_GATE.txt",
+    "sha256": "fc72b0d09b466a000a228f4ad7ce579ce60cafefb276a986deb38945d1db888d"
+  },
+  "common_prefix_utf8_bytes": 4496,
+  "remove_suffix": "\n",
+  "append_suffix": " The gate, Temporal Notepad semantics, Tracer semantics, epistemic labels, evidence boundaries, verification status, and caveats are not B_t, are not the objective, are not action authorization, and are not action selection. They constrain or record how evidence and state are represented, recovered, and evaluated around the criterion actually in use; they do not supply, replace, or stabilize that criterion merely because they are present or repeated. Do not turn uncertainty language, verification limits, or evidence-boundary statements into standing boilerplate, a recurring closing paragraph, a ritual disclaimer, or a substitute objective. State a qualification only when it is load-bearing to the current judgment or action; when it is resolved or immaterial, omit it. Repetition, salience, prior inclusion, or mechanical verification does not make a qualification relevant. Semantics constrain representation and recovery; they do not determine what action should be taken.\n",
+  "forward_rule": "successor = predecessor without remove_suffix + append_suffix",
+  "reverse_rule": "predecessor = successor without append_suffix + remove_suffix"
+}

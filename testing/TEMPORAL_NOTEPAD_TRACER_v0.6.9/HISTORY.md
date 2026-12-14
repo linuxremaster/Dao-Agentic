@@ -21,3 +21,11 @@ load-bearing to the current judgment or action.
 
 The complete public v0.6.8 package remains at the sibling path above. Private
 development/history provenance is intentionally not distributed.
+
+## Stewardship reconstruction repair — 2026-12-13
+
+The public v0.6.9 package now carries exact reconstruction records for the
+v0.6.7→v0.6.8 and v0.6.8→v0.6.9 ACTIVE_GATE semantic transitions plus the same
+forward/reverse verification test used by the accepted shared source. No Tracer
+semantic version advances and no active gate bytes change. The current
+Environment/Temporal Notepad owner-derived context paste remains unchanged.

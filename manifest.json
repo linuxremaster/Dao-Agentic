@@ -39,12 +39,13 @@
     },
     "temporal_notepad_tracer": {
       "name": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.9/README.txt",
-      "sha256": "96c0ad722617cb4cda32e11ee8ddc92a3a67d83abf0c03fc64c33ea9f63694f8",
+      "sha256": "fb576d03ddd670af72f0db11c04366d4001a0e86ad59961d8dc51573c0e2b60d",
       "role": "current public experimental ordinary-work Tracer; load-bearing evidence/search gate; semantic/action non-substitution; compact automatic history exposure; lean source references; not a semantic owner",
-      "status": "v0.6.9 semantic/action non-substitution successor; shared runtime mechanically verified 118/118 before distribution; exact v0.6.8 replay preserved; semantics/epistemic caveats do not supply criterion or action",
+      "status": "v0.6.9 semantic/action non-substitution successor; stewardship reconstruction repaired; shared runtime/reconstruction mechanically verified 120/120 before distribution; exact v0.6.7/v0.6.8 semantic reconstruction retained",
       "report": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.9/TEST_RESULTS.txt",
       "archive": "verification/artifacts/TEMPORAL_NOTEPAD_TRACER_v0.6.6_ACADEMIC_EVIDENCE_candidate.zip",
-      "source_references": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.9/SOURCE_REFERENCES.md"
+      "source_references": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.9/SOURCE_REFERENCES.md",
+      "stewardship_repair": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.9/STEWARDSHIP_RECONSTRUCTION_REPAIR_2026-12-13.md"
     },
     "environment": {
       "name": "policy/environment.md",

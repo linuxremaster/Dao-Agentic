@@ -169,7 +169,7 @@ adds academic source receipts and metadata to new records. Old v0.6.4
 packets retain their original requirement and exact interpretation.
 Use the repaired reader for subsequent work.
 
-Current mechanical baseline: TEST_RESULTS.txt (v0.6.9 public distribution, 2026-12-13). Shared v0.6.9 runtime/regression bytes were mechanically validated 118/118 before distribution. v0.6.8 remains the preserved public predecessor; private development/history provenance is not distributed.
+Current mechanical baseline: TEST_RESULTS.txt (v0.6.9 public distribution, 2026-12-13). Shared v0.6.9 runtime/regression bytes and stewardship reconstruction checks were mechanically validated 120/120 before distribution. v0.6.8 remains the preserved public predecessor; private development/history provenance is not distributed.
 
 
 v0.6.9 SEMANTIC / ACTION NON-SUBSTITUTION SUCCESSOR
@@ -180,4 +180,11 @@ v0.6.9 SEMANTIC / ACTION NON-SUBSTITUTION SUCCESSOR
 - preserves exact v0.6.8 gate semantics as a historical replay target;
 - adds no action selector, criterion classifier, evaluator, scoring surface, persistence service or mandatory narration.
 
-Verification: shared executable/regression bytes were validated 118/118 before public distribution; see TEST_RESULTS.txt.
+Verification: shared executable/regression bytes and reconstruction checks were validated 120/120 before public distribution; see TEST_RESULTS.txt.
+
+STEWARDSHIP RECONSTRUCTION REPAIR
+The v0.6.7→v0.6.8 and v0.6.8→v0.6.9 ACTIVE_GATE semantic transitions retain
+explicit exact reconstruction artifacts with forward/reverse verification. See
+STEWARDSHIP_RECONSTRUCTION_REPAIR_2026-12-13.md and
+test_semantic_reconstruction.py. This is provenance/housekeeping repair only; the
+v0.6.9 active semantics are unchanged.
