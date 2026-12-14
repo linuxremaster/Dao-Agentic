@@ -7,6 +7,12 @@ Select context blocks for B_t; retain recoverable originals. r_t may equal X_t.
 Research and caveats: research/MEMORY_PRUNING_AND_ABLATION_2026-12-14.md
 Operational definitions: research/OPERATIONAL_MEMORY.md
 
+Handoff: retain only material deltas for the next inference: changed criterion,
+new evidence/reference, decision/action, or unresolved blocker when relevant.
+Do not repeat unchanged policy, history, or boilerplate. No material delta: empty note.
+Prune the projection, not the retained source. Prefer observable actions,
+measurable steps and verifiable outputs over abstract prose or proxies.
+
 
 Pre-inference: begin automatically reads the immediately preceding finish or
 abort note into packet.previous_inference {closure_ref, note}, even with
@@ -29,7 +35,7 @@ material note to the next inference.
   python notepad.py --db PATH finish --turn TURN --response REPLY.txt --next-inference-note NOTE.txt
 
 For Dot's host message readbacks, use integrations/chat_feedback/README.md.
-Packaging revision 3: bridge v0.3 and shared persistent research are bundled;
+Packaging revision 4: bridge v0.3, shared research and delta handoff reminder;
 core executable and event format remain v0.6.13. See CONSOLIDATION_PLAN.md.
 This is a Tracer boundary change, not a native host interception mechanism.
 No extra log, controller, mandatory evaluation, or kernel/gate change.
