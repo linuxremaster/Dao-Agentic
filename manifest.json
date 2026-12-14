@@ -118,6 +118,15 @@
     }
   },
   "testing_candidates": {
+    "tracer_chat_feedback_v0_2": {
+      "name": "testing/TRACER_CHAT_FEEDBACK_v0.2/README.md",
+      "executable": "testing/TRACER_CHAT_FEEDBACK_v0.2/chat_feedback.py",
+      "status": "EXPERIMENTAL HOST BRIDGE / NATIVE INFERENCE DELIVERY UNESTABLISHED",
+      "role": "selected prior replies and recorded proposal/revision sequences through existing Tracer preparation; exact host-supplied reply binding and backup",
+      "sha256": "8ffc667b133cab3c23f04b3f441d8450c8dab775a190b40acb0b7bceb74eb3f9",
+      "executable_sha256": "43c68d55aad20c8efac7345319d88f6f2293de84b0cc474d00cbabf7283530dd",
+      "reconstruction": "testing/TRACER_CHAT_FEEDBACK_v0.2/DOT_TO_v0.2.diff"
+    },
     "minimal_toolkit_v0_1": {
       "name": "testing/CANDIDATE_MINIMAL_TOOLKIT_v0.1.md",
       "status": "FROZEN CANDIDATE / ORDINARY-USE TESTING",
@@ -164,6 +173,12 @@
   },
   "source_selection_note": "v2.5 remains the verified baseline package for the unified repository. Current repo-local owners are Environment v0.1.34 and Temporal Notepad v0.1.16; the current combined context is regenerated from those self-contained/current owner artifacts, while historical diffs remain under verification/.",
   "files": {
+    "testing/TRACER_CHAT_FEEDBACK_v0.2/": {
+      "role": "Dot-derived chat feedback candidate v0.2; independent bridge version",
+      "mutation": "bounded successor; retain exact source delta",
+      "autoload": "no",
+      "authority": "none; no native capture or cognitive effect claim"
+    },
     "index.md": {
       "role": "hot routing dashboard",
       "mutation": "rewrite when current routing or load-bearing anchors materially change",
