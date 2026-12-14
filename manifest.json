@@ -39,7 +39,7 @@
     },
     "temporal_notepad_tracer": {
       "name": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/README.txt",
-      "sha256": "7858eb3b9fc1ef3db54e88048652bebc07572a3b4ae540942883e586405f05ad",
+      "sha256": "a5758a517e32da7434343ab70f6f18d5809658d10e48ec0c7e16c5fc1a310cb9",
       "role": "current experimental ordinary-work Tracer; paired inference checkpoints in existing preparation/closure; retained action recording and source recovery",
       "status": "v0.6.13 experimental main release",
       "report": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/README.txt",
@@ -58,7 +58,16 @@
       "verification": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/CHECKPOINT_RECONSTRUCTION.json",
       "executable": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/notepad.py",
       "executable_sha256": "922b05bbe41adb73f6926b1059f28c60f6982d3d9edce03117ab788507aa565d",
-      "checkpoint_reconstruction": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/CHECKPOINT_RECONSTRUCTION.json"
+      "checkpoint_reconstruction": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/CHECKPOINT_RECONSTRUCTION.json",
+      "package_revision": 2,
+      "chat_feedback": {
+        "version": "0.3",
+        "name": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/integrations/chat_feedback/README.md",
+        "executable": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/integrations/chat_feedback/chat_feedback.py",
+        "executable_sha256": "3d45ba6eab3748f548f2fc81c67a86c737ef35c28a3538b32f054da917640610"
+      },
+      "consolidation_plan": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/CONSOLIDATION_PLAN.md",
+      "packaging_reconstruction": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/PACKAGING_REVISION_2.json"
     },
     "environment": {
       "name": "policy/environment.md",
@@ -176,13 +185,14 @@
       "admission_test": "12/12 local standard-library tests passed; exact recorded result supports local substitution + reencoding only; result_sha256 130b46274db6544bc9ac9e687be6cfa1e3d0106514d62f91ed02dc7bb7e58d27"
     },
     "tracer_chat_feedback_v0_3": {
-      "name": "testing/TRACER_CHAT_FEEDBACK_v0.3/README.md",
-      "executable": "testing/TRACER_CHAT_FEEDBACK_v0.3/chat_feedback.py",
-      "sha256": "dd2e2b008ac7ceeadea0483c78d58717a9c5558508f810ccab66646868c3577c",
+      "name": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/integrations/chat_feedback/README.md",
+      "executable": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/integrations/chat_feedback/chat_feedback.py",
+      "sha256": "074d5b495e5d45e656d2dc0a5159eef9465c23186c030a73e79820b7876310eb",
       "executable_sha256": "3d45ba6eab3748f548f2fc81c67a86c737ef35c28a3538b32f054da917640610",
-      "status": "EXPERIMENTAL ORDINARY-WORK BRIDGE",
+      "status": "CURRENT BUNDLED IN TEMPORAL NOTEPAD TRACER",
       "role": "host-read message binding and v0.6.13 note handoff",
-      "reconstruction": "testing/TRACER_CHAT_FEEDBACK_v0.3/BRIDGE_RECONSTRUCTION.json"
+      "reconstruction": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/integrations/chat_feedback/BRIDGE_RECONSTRUCTION.json",
+      "predecessor": "testing/TRACER_CHAT_FEEDBACK_v0.3/"
     }
   },
   "source_selection_note": "v2.5 remains the verified baseline package for the unified repository. Current repo-local owners are Environment v0.1.34 and Temporal Notepad v0.1.16; the current combined context is regenerated from those self-contained/current owner artifacts, while historical diffs remain under verification/.",
@@ -337,16 +347,22 @@
       "authority": "experimental history"
     },
     "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/": {
-      "role": "current experimental ordinary-work Tracer; paired inference checkpoints",
+      "role": "current primary operational Tracer package; paired inference checkpoints and bundled chat feedback",
       "mutation": "bounded maintenance with reconstruction",
       "autoload": "no",
       "authority": "no semantic owner or action authority"
     },
     "testing/TRACER_CHAT_FEEDBACK_v0.3/": {
-      "role": "current bridge for host-read messages and inference note handoff",
-      "mutation": "bounded successor",
+      "role": "preserved standalone v0.3 bridge path for historical recovery and existing installs",
+      "mutation": "frozen predecessor",
       "autoload": "no",
       "authority": "no semantic owner or action authority"
+    },
+    "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/integrations/chat_feedback/": {
+      "role": "bundled chat feedback v0.3",
+      "mutation": "maintain with parent package",
+      "autoload": "no",
+      "authority": "host integration only"
     }
   },
   "retrieval_policy": [

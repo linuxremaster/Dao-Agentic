@@ -1,0 +1,45 @@
+{
+  "scope": "Packaging revision 2; no executable or event format changes",
+  "source_bases": [
+    {
+      "repo": "linuxremaster/Dao-Agentic-Private",
+      "commit": "fe75f069068263f50bee1341349575ab19ce42dd"
+    },
+    {
+      "repo": "linuxremaster/Dao-Agentic",
+      "commit": "c9a14023834ce92c33f98fe202f8b9c83fcbc499"
+    }
+  ],
+  "readme": {
+    "before_sha256": "7858eb3b9fc1ef3db54e88048652bebc07572a3b4ae540942883e586405f05ad",
+    "after_sha256": "a5758a517e32da7434343ab70f6f18d5809658d10e48ec0c7e16c5fc1a310cb9",
+    "before": "For Dot's host message readbacks, use ../TRACER_CHAT_FEEDBACK_v0.3/README.md.",
+    "after": "For Dot's host message readbacks, use integrations/chat_feedback/README.md.\nPackaging revision 2: the active bridge v0.3 is bundled in this package;\ncore executable and event format remain v0.6.13. See CONSOLIDATION_PLAN.md."
+  },
+  "additions": [
+    {
+      "path": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/integrations/chat_feedback/chat_feedback.py",
+      "sha256": "3d45ba6eab3748f548f2fc81c67a86c737ef35c28a3538b32f054da917640610",
+      "source": "testing/TRACER_CHAT_FEEDBACK_v0.3/chat_feedback.py"
+    },
+    {
+      "path": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/integrations/chat_feedback/BRIDGE_RECONSTRUCTION.json",
+      "sha256": "296d6397a8a9bf9c4db59f4740b76e07682b0a331d80f1933175050d46559060",
+      "source": "testing/TRACER_CHAT_FEEDBACK_v0.3/BRIDGE_RECONSTRUCTION.json"
+    },
+    {
+      "path": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/integrations/chat_feedback/README.md",
+      "sha256": "074d5b495e5d45e656d2dc0a5159eef9465c23186c030a73e79820b7876310eb"
+    },
+    {
+      "path": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/CONSOLIDATION_PLAN.md",
+      "sha256": "ea5a194c9ca0608adcee7d5d3e39e5674e107dd7d175bf211cd9acaef62d8434"
+    }
+  ],
+  "retained_external": [
+    "testing/TRACER_CHAT_FEEDBACK_v0.3/",
+    "testing/TRACER_CHAT_FEEDBACK_v0.2/"
+  ],
+  "private_omission": "Existing private evidence remains private; shared package inventory excludes it.",
+  "verification": "Exact README forward/reverse replacement performed; added executable and lineage content checked against original bridge checksums; no runtime behavior change."
+}
