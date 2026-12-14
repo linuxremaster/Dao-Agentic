@@ -38,21 +38,22 @@
       "report": "testing/TRACER_HOST_ACADEMIC_RETRIEVAL_v0.1/VERIFICATION.txt"
     },
     "temporal_notepad_tracer": {
-      "name": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.10/README.txt",
-      "sha256": "0f55eb7dc89b386c53f0cdd4c544ffaf20e039a4641cb3da4a787a77cf5c4319",
-      "role": "current public experimental ordinary-work Tracer; consolidated gate; compact ordinary state readback; explicit richer recovery; not a semantic owner",
-      "status": "v0.6.10 experimental release / shared pre-distribution mechanical tests 124/124 PASS / behavioral equivalence unresolved",
-      "report": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.10/CONSOLIDATION_CANDIDATE.md",
+      "name": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.11/README.txt",
+      "sha256": "c09a72f1ac73038a4d41718095d09bc5e7ce4fcdf046f2d94eff9acbde2220f4",
+      "role": "current public experimental ordinary-work Tracer; additive action recording; compact readback; explicit richer recovery; not a semantic owner",
+      "status": "v0.6.11 experimental release / shared pre-distribution mechanical tests 129/129 PASS / behavioral equivalence unresolved",
+      "report": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.11/ACTION_RECORDING_CANDIDATE.md",
       "archive": "verification/artifacts/TEMPORAL_NOTEPAD_TRACER_v0.6.6_ACADEMIC_EVIDENCE_candidate.zip",
-      "source_references": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.10/SOURCE_REFERENCES.md",
+      "source_references": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.11/SOURCE_REFERENCES.md",
       "stewardship_repair": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.9/STEWARDSHIP_RECONSTRUCTION_REPAIR_2026-12-13.md",
       "replay_repair": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.9/REPLAY_REPAIR_1.md",
-      "history": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.10/HISTORY.md",
+      "history": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.11/HISTORY.md",
       "predecessors": [
+        "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.10/",
         "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.9/"
       ],
       "semantic_reconstruction": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.10/SEMANTIC_RECONSTRUCTION_v0.6.9_TO_v0.6.10.json",
-      "verification": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.10/TEST_RESULTS.txt"
+      "verification": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.11/TEST_RESULTS.txt"
     },
     "environment": {
       "name": "policy/environment.md",
