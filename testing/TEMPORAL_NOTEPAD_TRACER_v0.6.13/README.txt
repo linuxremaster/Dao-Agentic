@@ -21,7 +21,9 @@ material note to the next inference.
   python notepad.py --db PATH begin --context REQUEST.json --criterion CRITERION
   python notepad.py --db PATH finish --turn TURN --response REPLY.txt --next-inference-note NOTE.txt
 
-For Dot's host message readbacks, use ../TRACER_CHAT_FEEDBACK_v0.3/README.md.
+For Dot's host message readbacks, use integrations/chat_feedback/README.md.
+Packaging revision 2: the active bridge v0.3 is bundled in this package;
+core executable and event format remain v0.6.13. See CONSOLIDATION_PLAN.md.
 This is a Tracer boundary change, not a native host interception mechanism.
 No extra log, controller, mandatory evaluation, or kernel/gate change.
 
