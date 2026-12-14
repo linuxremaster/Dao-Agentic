@@ -56,8 +56,10 @@ Hot routing surface derived from the SOC-THREAD-089 sandbox. Keep small, current
 - Intentional public omissions may cover private-only provenance / coordination surfaces; shared semantic/runtime sources should remain aligned.
 
 ## Testing candidates
-- [Temporal Notepad Tracer v0.6.11](testing/TEMPORAL_NOTEPAD_TRACER_v0.6.11/README.txt) — **CURRENT PUBLIC EXPERIMENTAL ORDINARY-WORK TRACER**. Additive action recording; shared pre-distribution mechanical tests 129/129; [source references](testing/TEMPORAL_NOTEPAD_TRACER_v0.6.11/SOURCE_REFERENCES.md). Native connector interception and behavioral equivalence unresolved. Exact v0.6.10 predecessor retained.
-- [Tracer chat feedback bridge v0.2](testing/TRACER_CHAT_FEEDBACK_v0.2/README.md) — experimental Dot-derived bridge; selected prior reply and sequence evidence through the existing preparation path. Native delivery and judgment effects unestablished.
+- [Temporal Notepad Tracer v0.6.13](testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/README.txt) — **CURRENT PUBLIC EXPERIMENTAL ORDINARY-WORK TRACER**. Paired inference note checkpoints using existing preparation/closure boundaries.
+- [Temporal Notepad Tracer v0.6.12](testing/TEMPORAL_NOTEPAD_TRACER_v0.6.12/README.txt) — preserved immediate predecessor; operational observation boundary.
+- [Temporal Notepad Tracer v0.6.11](testing/TEMPORAL_NOTEPAD_TRACER_v0.6.11/README.txt) — preserved predecessor; additive action recording.
+- [Tracer chat feedback bridge v0.3](testing/TRACER_CHAT_FEEDBACK_v0.3/README.md) — current Dot-derived bridge; carries next-inference notes. [v0.2](testing/TRACER_CHAT_FEEDBACK_v0.2/README.md) retained.
 - [Tracer host academic retrieval v0.2](testing/TRACER_HOST_ACADEMIC_RETRIEVAL_v0.2/README.md) - PRESERVED EXPERIMENT / historical delegated-search companion; not the current ordinary-work path.
 - [Tracer host academic retrieval v0.1](testing/TRACER_HOST_ACADEMIC_RETRIEVAL_v0.1/README.md) - PRESERVED EXPERIMENT / historical host-capture companion; not the current ordinary-work path.
 - [Temporal Notepad Tracer v0.6.4](testing/TEMPORAL_NOTEPAD_TRACER_v0.6.4/README.txt) — preserved predecessor. See [release note](testing/TEMPORAL_NOTEPAD_TRACER_v0.6.4/PUBLIC_RELEASE.md) and [Dot Trap audit](research/audits/DOT_TRAP_EVIDENCE_REMEDIATION_2026-12-12_PUBLIC.md).

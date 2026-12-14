@@ -1,0 +1,37 @@
+TEMPORAL NOTEPAD TRACER v0.6.13 - PAIRED INFERENCE CHECKPOINTS
+2026-12-14 / experimental main release / event format 0.6.13
+
+Pre-inference: begin automatically reads the immediately preceding finish or
+abort note into packet.previous_inference {closure_ref, note}, even with
+--no-feedback. Existing criterion history and selected source recovery remain.
+Post-inference: finish/abort always persists next_inference_note in the same
+transaction as the response or reason. The caller may supply a UTF-8 note file
+with --next-inference-note FILE; null means no note supplied (including legacy
+history), an empty file is an explicit empty note. The next packet carries
+only the immediately preceding closure note, not an accumulated narration.
+The note is participant-reported context, not a criterion, instruction or
+semantic state mutation. Replay checks the exact closure/packet relationship.
+
+Use the existing initialized private SQLite DB after making a separate backup.
+Run begin before the dependent inference; supply its emitted packet to that
+inference. Use the existing sequence and source recovery options when needed.
+At the end, run finish or abort with the actual response or reason and any
+material note to the next inference.
+
+  python notepad.py --db PATH begin --context REQUEST.json --criterion CRITERION
+  python notepad.py --db PATH finish --turn TURN --response REPLY.txt --next-inference-note NOTE.txt
+
+For Dot's host message readbacks, use ../TRACER_CHAT_FEEDBACK_v0.3/README.md.
+This is a Tracer boundary change, not a native host interception mechanism.
+No extra log, controller, mandatory evaluation, or kernel/gate change.
+
+Existing CLI, local action observations and participant imports, evidence
+binding, sequences, academic retrieval and read-only graph are retained.
+v0.6.12 and earlier history replays using its original recorded shape; its
+local execution observations remain eligible for the current boundary.
+The previous writer is retained intact at ../TEMPORAL_NOTEPAD_TRACER_v0.6.12/.
+See that predecessor's README.txt for the unchanged CLI operations and source
+recovery examples; its candidate status and earlier verification records
+are historical. Use CHECKPOINT_RECONSTRUCTION.json for exact source delta.
+Keep live data and notes private. Recover a pending turn or explicitly abort
+it; do not fabricate closure to migrate.
