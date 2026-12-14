@@ -673,14 +673,14 @@ class Notepad:
                         expected['history_review'] = history_review(events[:expected_seq-1], prepared, completed, closed, closure, packet['context'], links)
                         check(same_record(packet.get('history_review'), expected['history_review']),
                               'required history review evidence missing or altered')
-                    elif version == VERSION:
+                    elif version in ('0.6.7', '0.6.8', VERSION):
                         expected['history_review'] = compact_history_review(events[:expected_seq-1], prepared, completed, closed, closure, links)
                         check(same_record(packet.get('history_review'), expected['history_review']),
                               'required compact history review missing or altered')
                     if version in ('0.6.3', '0.6.4', '0.6.6'):
                         expected['evidence_history'] = evidence_history(events[:expected_seq-1])
                         check(same_record(packet.get('evidence_history'), expected['evidence_history']), 'required evidence history missing or altered')
-                    elif version == VERSION:
+                    elif version in ('0.6.7', '0.6.8', VERSION):
                         expected['evidence_history'] = compact_evidence_history(events[:expected_seq-1])
                         check(same_record(packet.get('evidence_history'), expected['evidence_history']), 'required compact evidence history missing or altered')
                     if version in ('0.6.6', '0.6.7', '0.6.8', VERSION):

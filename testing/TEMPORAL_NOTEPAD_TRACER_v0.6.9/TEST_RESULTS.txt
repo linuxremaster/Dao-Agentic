@@ -11,3 +11,13 @@ Verified shared repair:
 
 The public Environment v0.1.34, Temporal Notepad v0.1.16 and combined context paste
 remain unchanged.
+
+Replay repair 1: shared implementation validation before distribution.
+Original reader reproduced four packet/event mismatch errors on genuine
+v0.6.7/v0.6.8 completed and pending predecessor databases. Repaired suite:
+122/122 PASS; candidate package checksums: 44/44 PASS. Actual predecessor
+writers, continuation, exact historical event preservation and corrupt compact
+field rejection were verified. The previous 120/120 result is historical.
+Shared runtime and regression sources are distributed unchanged. Public
+packaging retains its own documentation and checksums; private validation
+coordination and run identifiers are omitted. No independent public CI run.
