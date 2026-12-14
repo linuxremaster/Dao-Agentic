@@ -1,0 +1,7 @@
+v0.6.9 public distribution, 2026-12-13
+
+The shared v0.6.9 gate, runtime, lean source-reference semantics and regression files
+are byte-identical to the accepted private source that was mechanically validated
+118/118 before distribution.
+
+Public packaging intentionally omits private development/history provenance.
