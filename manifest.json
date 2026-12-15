@@ -77,6 +77,17 @@
         "executable_sha256": "bfc108f7e57be00289ff807f43d6975b8f7be28433f29b9e1de1aa10b3100dc2",
         "llm": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/integrations/recovery_checkpoint/AGENTS.md",
         "human": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/integrations/recovery_checkpoint/README.md"
+      },
+      "offline_installation": {
+        "version": "0.6.13-r5",
+        "archive": "testing/TEMPORAL_NOTEPAD_TRACER_INSTALLATION_v0.6.13-r5/Dao-Temporal-Notepad-Tracer-v0.6.13-r5-installation.zip",
+        "sha256": "cade1881b1d3409607079cfc11dcd4f2258181fc16f81a7a2be073a4044b7382",
+        "installer": "install.py inside archive",
+        "instructions": "testing/TEMPORAL_NOTEPAD_TRACER_INSTALLATION_v0.6.13-r5/README.md",
+        "inventory": "BUNDLE_SHA256SUMS.txt inside archive",
+        "distribution": "testing/TEMPORAL_NOTEPAD_TRACER_INSTALLATION_v0.6.13-r5/DISTRIBUTION.json",
+        "license": "MPL-2.0",
+        "seed": "clean initialized SQLite only"
       }
     },
     "environment": {
@@ -379,6 +390,12 @@
       "mutation": "append dated corrections; preserve originals",
       "autoload": "relevant recovery; entry point keeps formula and research links visible",
       "authority": "research evidence and existing operator direction; no new evaluator"
+    },
+    "testing/TEMPORAL_NOTEPAD_TRACER_INSTALLATION_v0.6.13-r5/": {
+      "role": "complete offline installation including clean SQLite seed and source",
+      "mutation": "retain pinned artifact; version successor separately",
+      "autoload": "on installation or recovery",
+      "authority": "distribution only"
     }
   },
   "retrieval_policy": [
