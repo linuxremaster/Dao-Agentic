@@ -35,7 +35,9 @@ material note to the next inference.
   python notepad.py --db PATH finish --turn TURN --response REPLY.txt --next-inference-note NOTE.txt
 
 For Dot's host message readbacks, use integrations/chat_feedback/README.md.
-Packaging revision 4: bridge v0.3, shared research and delta handoff reminder;
+Ten-recorded-turn recovery: integrations/recovery_checkpoint/AGENTS.md (LLM)
+and integrations/recovery_checkpoint/README.md (human).
+Packaging revision 5: bridge v0.3, shared research, delta handoffs and recovery checkpoints;
 core executable and event format remain v0.6.13. See CONSOLIDATION_PLAN.md.
 This is a Tracer boundary change, not a native host interception mechanism.
 No extra log, controller, mandatory evaluation, or kernel/gate change.

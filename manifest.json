@@ -39,7 +39,7 @@
     },
     "temporal_notepad_tracer": {
       "name": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/README.txt",
-      "sha256": "a2b03ff28ed93d45e15cb17587597b50aaf0bab0ea480bd16d86e39362ff5ed0",
+      "sha256": "5f26b3328bce27255d1eadef66ad863eae2d2be09d46a97889c6f0802cd9bdd9",
       "role": "current experimental ordinary-work Tracer; paired inference checkpoints in existing preparation/closure; retained action recording and source recovery",
       "status": "v0.6.13 experimental main release",
       "report": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/README.txt",
@@ -59,7 +59,7 @@
       "executable": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/notepad.py",
       "executable_sha256": "922b05bbe41adb73f6926b1059f28c60f6982d3d9edce03117ab788507aa565d",
       "checkpoint_reconstruction": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/CHECKPOINT_RECONSTRUCTION.json",
-      "package_revision": 4,
+      "package_revision": 5,
       "chat_feedback": {
         "version": "0.3",
         "name": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/integrations/chat_feedback/README.md",
@@ -67,10 +67,17 @@
         "executable_sha256": "3d45ba6eab3748f548f2fc81c67a86c737ef35c28a3538b32f054da917640610"
       },
       "consolidation_plan": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/CONSOLIDATION_PLAN.md",
-      "packaging_reconstruction": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/PACKAGING_REVISION_4.json",
-      "prior_packaging_reconstruction": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/PACKAGING_REVISION_3.json",
+      "packaging_reconstruction": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/PACKAGING_REVISION_5.json",
+      "prior_packaging_reconstruction": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/PACKAGING_REVISION_4.json",
       "persistent_research": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/research/MEMORY_PRUNING_AND_ABLATION_2026-12-14.md",
-      "operational_memory": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/research/OPERATIONAL_MEMORY.md"
+      "operational_memory": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/research/OPERATIONAL_MEMORY.md",
+      "recovery_checkpoint": {
+        "version": "0.1",
+        "executable": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/integrations/recovery_checkpoint/checkpoint.py",
+        "executable_sha256": "bfc108f7e57be00289ff807f43d6975b8f7be28433f29b9e1de1aa10b3100dc2",
+        "llm": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/integrations/recovery_checkpoint/AGENTS.md",
+        "human": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/integrations/recovery_checkpoint/README.md"
+      }
     },
     "environment": {
       "name": "policy/environment.md",
