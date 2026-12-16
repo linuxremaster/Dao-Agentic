@@ -1,0 +1,105 @@
+{
+  "mode": "MANUAL_PRE_SEND_FIRST_USE",
+  "turn": 6,
+  "preparation": {
+    "event_ref": 55,
+    "kind": "begin",
+    "utc": "2026-12-16T12:18:42.835705+00:00",
+    "sha256": "2e6bcd5154069abffa5ab0a7beb54bef42629c33c624d0cf87e1d58e065704b5"
+  },
+  "draft_start": {
+    "event_ref": 64,
+    "kind": "action_start",
+    "utc": "2026-12-16T12:20:03.386086+00:00",
+    "sha256": "3273a6a897ce430b34b06cc27d9867b0a06a07fa14c3582520665b3f0ab6d505"
+  },
+  "draft_result": {
+    "event_ref": 65,
+    "kind": "action_result",
+    "utc": "2026-12-16T12:20:03.398520+00:00",
+    "sha256": "9744a7acb897a50dcc9df5150dec17985c073b15a21a3ed0a752fb09ad85e6d8"
+  },
+  "review_read_start": {
+    "event_ref": 66,
+    "kind": "action_start",
+    "utc": "2026-12-16T12:20:06.947642+00:00",
+    "sha256": "c64a93cb21cfb577257ee413de7fbe50574486868e28db289a0ff2afddd1d07b"
+  },
+  "review_read_result": {
+    "event_ref": 67,
+    "kind": "action_result",
+    "utc": "2026-12-16T12:20:07.021869+00:00",
+    "sha256": "32449ebebb513e6c258ec929d02e2b69f6649796b083f80c5fb13d390af65c21"
+  },
+  "review_result_start": {
+    "event_ref": 68,
+    "kind": "action_start",
+    "utc": "2026-12-16T12:20:17.644891+00:00",
+    "sha256": "d7eef61a008077bca1a7c1ae4c29d54cb3cd693045d787ff0f89f07bd8070c75"
+  },
+  "review_result": {
+    "event_ref": 69,
+    "kind": "action_result",
+    "utc": "2026-12-16T12:20:17.659186+00:00",
+    "sha256": "66f4b67827e75648ec66d9383033c39172f604a2f397d530ff328c9ed559f4c9"
+  },
+  "emission_report_start": {
+    "event_ref": 70,
+    "kind": "action_start",
+    "utc": "2026-12-16T12:20:29.626383+00:00",
+    "sha256": "5f12f99868e5a9e65295cbc1776d896f6fb25b53633db304e8746ce2a24674a2"
+  },
+  "emission_report_result": {
+    "event_ref": 71,
+    "kind": "action_result",
+    "utc": "2026-12-16T12:20:29.761241+00:00",
+    "sha256": "9611a9ce382652ea856e1130cb40ecbecc39c4f0b473d737d31e773d9e0bd23d"
+  },
+  "comparison_result": {
+    "event_ref": 73,
+    "kind": "action_result",
+    "utc": "2026-12-16T12:20:41.569548+00:00",
+    "sha256": "ac180e0fe650305138ce4468f3fb6931788eb55d60a52241a41a1bd43dba1e1b"
+  },
+  "closure": {
+    "event_ref": 74,
+    "kind": "finish",
+    "utc": "2026-12-16T12:20:59.155017+00:00",
+    "sha256": "4741750552ecb23d962ddb6395db9c079c745bd66626b59321c7f4fe1d561b5c"
+  },
+  "pre_action_ledger_revision": {
+    "through_event_ref": 63,
+    "sha256": "0f8aa05a28209641f65657b5079d27c2dd52622ca57f5b3d12df3f33e998d44c"
+  },
+  "review_read_ledger_revision": {
+    "through_event_ref": 66,
+    "sha256": "bbd4d309e8bfaa455c2893e83ae1dc8e560b854bb787fcaeeccb169b120c3f89"
+  },
+  "request_sha256": "ae7da72ba99d07d731f45dab7ceddadfa07441fe78a269e894d3fef57c495741",
+  "review_read_exact_stdout_sha256": "bc3cad08f834b1c43abb5cbecddd593a092b668920a9c97cf093c424efaf7cbc",
+  "draft_sha256": "43c6917c3a928172b6e6696681010af42799665152e1c9af915f8145de2c0e8b",
+  "review_outcome": "NO_CONCRETE_CONFLICT_FOUND",
+  "changed_reply": false,
+  "emitted_sha256": "43c6917c3a928172b6e6696681010af42799665152e1c9af915f8145de2c0e8b",
+  "emission_report_capture_time_utc": "2026-12-16T12:20:29.525079+00:00",
+  "not_established": [
+    "native send hook",
+    "provider delivery",
+    "authenticated host readback",
+    "host turn/message ID",
+    "independently observed separate inference boundary"
+  ],
+  "missing_capture": [
+    "initial status and help inspection not individually captured; no backfill",
+    "native host send/result receipt missing"
+  ],
+  "scope": "Substantive partial final only; delivery appendix not covered. Actual reply was participant-reported after emission, not independently host-observed.",
+  "private_omission": "Exact request, draft, emitted text, connector outputs, full receipt and operational ledger are private. Their hashes and event locators are retained here; independent public recovery of those private bytes is not available.",
+  "private_receipt_canonical_sha256": "c85a4a4531b71ab2d60881f4cf310e7cbde312d742316446c7c6ff3e48181e6c",
+  "draft_and_participant_reported_emission_exact": true,
+  "source_predecessor_sha256": "d60e74ca56efcc982572e206eae0b97153d8de5773a3e99a67a90c4b2ba5b3c9",
+  "source_successor_sha256": "eb95a5eb0b11baad434dc506ac4e67b657b63d48e9206944636a48b8d82ead34",
+  "forward_reverse_reconstruction": "Verified against exact endpoints",
+  "status_continuity": "Existing wrapper status output identical",
+  "version": "capture revision 1; Tracer event format 0.6.13"
+}

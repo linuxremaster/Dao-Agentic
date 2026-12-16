@@ -52,3 +52,8 @@ recovery examples; its candidate status and earlier verification records
 are historical. Use CHECKPOINT_RECONSTRUCTION.json for exact source delta.
 Keep live data and notes private. Recover a pending turn or explicitly abort
 it; do not fabricate closure to migrate.
+
+Manual pre-send review: LOCAL_CAPTURE_PROCEDURE.md and local_capture.py review-read.
+Shared capture revision 1 (offline distribution r7); event format and kernel remain v0.6.13.
+Prior capture/installation versions retained. PRE_SEND_FIRST_USE_PUBLIC.json records the
+public-safe observed first use; exact private source records are retained separately.
