@@ -1,6 +1,7 @@
 # Tracer dependency and migration inventory v0.1
 
 Date: 2026-12-16.
+Revision: disposition correction; prior source remains recoverable in Git history.
 Status: BOUNDED SOURCE INVENTORY / CONDITIONAL MIGRATION MAP.
 Scope: the Tracer as the current operational machinery for ordinary work and development.
 This is documentation for subsequent decisions, not a new semantic owner, migration mandate,
@@ -61,7 +62,7 @@ The core Python API already accepts ordinary objects and strings:
 begin(blocks, ...), finish(turn, response, ..., next_inference_note=...), and
 abort(turn, reason, ...). Context/reply/note transport files are therefore a CLI
 transport choice, not an intrinsic requirement of those core calls. This does
-not establish that any particular host exposes the callbacks needed to use them.
+not grant native host-hook access or establish a currently executable native replacement.
 
 ## 3. Source owners, extensions and history
 
@@ -91,7 +92,7 @@ bindings. No destination layout is selected by this document.
 | --- | --- | --- | --- |
 | Make the convenience wrapper the sole entry point | Abort, historical/raw recovery, feedback, sequences and optional core arguments | An explicit complete route map or verified equivalent interfaces | UNVERIFIED replacement equivalence; RETAIN access to the full core |
 | Relocate or flatten runtime/integrations | Root discovery, checkpoint RUNTIME calculation, subprocess paths and --tracer-dir | Installed and repository-layout invocation checks; current deployed consumer inventory | RETAIN current paths until those consumers and calculations are resolved |
-| Remove transport JSON/TXT files | Exact context, response and note content; source/turn binding | Available host callbacks and an adapter preserving the existing core inputs/outputs | Evaluate the native-capture candidate below; no implementation here |
+| Reduce transport JSON/TXT files through an actually available caller route | Exact context, response and note content; source/turn binding | A demonstrably accessible implementation preserving the existing core inputs/outputs | Native host hooks are outside the current migration path; evaluate only feasible alternatives |
 | Change package contents or omit an import module | Startup, historical receipt replay, strict inventory, offline verification | Import/replay checks, exact fileset accounting, regenerated pins and retained predecessor | RETAIN required functions; omission is not justified by low ordinary-use frequency |
 | Change kernel/gate representation | Source ownership, packet compatibility, historical replay and direct inspection | Byte/consumer mapping plus a discriminating check of any claimed behavior change | Consolidated maintenance may be explored; exposure-removal equivalence is UNVERIFIED |
 | Replace snapshot/receipt mechanisms | Exact DB/evidence/runtime recovery and covered-prefix provenance | Restored event/evidence comparison and an explicit independent durability route | RETAIN current recovery functions; local equality does not authenticate remote storage |
@@ -103,20 +104,32 @@ verify the affected behavior and immediate forward/reverse reconstruction, and
 reconcile shared distributions. Those are the existing stewardship requirements;
 this inventory adds no standing evaluator or recurring inventory duty.
 
-## 5. Native pre-send/post-response capture candidate
+## 5. Historical native-capture proposal: outside current implementation scope
 
 Origin: an operator-relayed suggestion attributed to Muse during this inventory,
 2026-12-16. It is a proposal, not independently observed native functionality or
 authorization to implement a new substrate adapter. Collaborator permissions
 remain outside this artifact.
 
-The proposed benefit is less manual transport while retaining criterion, state
-and delta. The phrase pre-send needs an explicit boundary: preparing a model input
+Correction to the prior working disposition: the operator supplied further evidence
+that the suggesting agent acknowledged having no host hooks and characterized the
+proposal as provider-substrate work. No accessible native implementation route
+within this workflow has been established. The earlier framing as a migration
+candidate, including a next step of host selection, is withdrawn for current work.
+
+Disposition: EXTERNAL DEPENDENCY / NOT ACTIONABLE IN THE CURRENT WORKFLOW.
+Retain the idea as historical provenance, not a development task. This is scoped to
+current capabilities, not a permanent claim about every provider or future host.
+Supporting screenshots remain private; public readers cannot reconstruct them from
+this inventory.
+
+In the historical proposal, the intended benefit was less manual transport while
+retaining criterion, state and delta. The phrase pre-send needs an explicit boundary: preparing a model input
 before dependent inference and reviewing an assistant draft before emission are
 different events. Post-generation, actual emission, provider acknowledgment and
 host readback likewise carry different evidence.
 
-| Boundary | Existing function that a native adapter must preserve if replacing it | Limit to retain |
+| Boundary | Existing function identified in the earlier comparison | Evidence boundary |
 | --- | --- | --- |
 | Input preparation before dependent work | Actual supplied context, criterion declaration, purpose/source refs, packet and prior-note association | Do not infer a missing criterion or claim complete hidden model context |
 | Draft/pre-emission capture or review, when applicable | Exact draft and selected source/directive records; a real opportunity to apply any required hold | Capturing a draft does not perform review or prove that a hold was enforced |
@@ -125,13 +138,15 @@ host readback likewise carry different evidence.
 | Action/source evidence used by the work | Existing local-observed versus participant-imported distinction and recoverable source references | A host callback must not promote imported claims into independently observed execution |
 | Restart and portability | Retained event history, matching runtime/kernel and private recovery route | Removing temporary transport files must not erase durable source or recovery material |
 
-The smallest candidate would pass available host objects directly to the existing
-core API and preserve its current evidence/status distinctions. It would not need
-a new semantic owner merely to replace file transport. The actual host/substrate,
-callback availability, event ordering, delivery/readback semantics and privacy
-controls have not been established. Equivalence and claimed burden reduction are
-UNVERIFIED. No native interception, universal pre-response gate or feature shipping
-is implied by the proposal.
+The core's object/string API is an observed property; it supplies no provider
+pre-send/post-response hook access. No native adapter implementation or host-selection
+task follows from that API property. Keep the current recording route unless an
+actually available alternative is shown to preserve the required functions.
+
+Absence of native access does not establish that every manual file, wrapper step
+or associated burden is necessary. Assess individual steps against implementable
+alternatives and their consequences. Do not substitute an inaccessible counterfactual
+for that assessment.
 
 ## 6. Verification, limits and next decision
 
@@ -161,8 +176,8 @@ Unperformed: production consumer discovery, native hook capability verification,
 implementation/prototype of the native adapter, new model experiments, full
 historical replay suite, production migration and full transitive consumer audit.
 
-Next admissible decision: select an actual host boundary and representative
-ordinary-work consumer if native transport replacement is to be investigated.
-Otherwise retain the current Tracer layout and use this map when concrete
-friction makes a migration decision material. No component move or removal
-follows merely from having completed an inventory.
+Next work remains ordinary Tracer use and development with capabilities the
+project can actually execute. Native provider hooks are not the next development
+step. Reopen that external dependency only if concrete, authorized access changes
+the condition. Retain this map for material decisions about feasible improvements;
+no component move, removal or new machinery follows from completing an inventory.

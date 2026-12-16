@@ -255,16 +255,17 @@
     },
     "tracer_dependency_and_migration_inventory_v0_1": {
       "name": "testing/TRACER_DEPENDENCY_AND_MIGRATION_INVENTORY_v0.1.md",
-      "sha256": "e51930ab3de9c30116edfd5ade9c64d8e6fca5617c84ad705d10b8195ef673c5",
-      "status": "BOUNDED SOURCE INVENTORY / CONDITIONAL MIGRATION MAP",
-      "role": "Tracer required-function, dependency, entry-point and known-consumer map; operator-relayed native transport replacement candidate",
+      "sha256": "c1773cc52fdb9471cd0adb9f98c9e303fc596fb0eeda87eda516fe87a558425b",
+      "status": "BOUNDED SOURCE INVENTORY / CONDITIONAL MIGRATION MAP; NATIVE CAPTURE OUTSIDE CURRENT IMPLEMENTATION SCOPE",
+      "role": "Tracer required-function, dependency, entry-point and known-consumer map; historical external native-capture proposal",
       "implementation": "documentation only; no component move/removal or native adapter implementation",
       "authority": "no semantic ownership or implementation authorization",
       "source_baselines": {
         "private": "b31c9b9a007c3a91336c93830b017b897f1199f2",
         "public": "a1b5089c84cff9c218727db8654a0a66a8e49d67"
       },
-      "limits": "Deployed consumer closure, native hook availability and replacement equivalence remain UNVERIFIED."
+      "limits": "No accessible native host-hook route established in this workflow. Native capture is not a current development task; this does not prove every manual step necessary. Deployed consumer closure and feasible replacement equivalence remain UNVERIFIED.",
+      "disposition_correction": "2026-12-16: operator-supplied evidence corrected the prior operational standing of the native-capture suggestion; prior proposal preserved as provenance."
     }
   },
   "source_selection_note": "v2.5 remains the verified baseline package for the unified repository. Current repo-local owners are Environment v0.1.34 and Temporal Notepad v0.1.16; the current combined context is regenerated from those self-contained/current owner artifacts, while historical diffs remain under verification/.",
