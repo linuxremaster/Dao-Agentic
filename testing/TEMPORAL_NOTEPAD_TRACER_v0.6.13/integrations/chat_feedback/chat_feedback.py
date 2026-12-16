@@ -6,6 +6,8 @@ import os
 from pathlib import Path
 import sqlite3
 import sys
+# Bridge v0.3.1: suppress cache writes before importing the selected runtime.
+sys.dont_write_bytecode = True
 import tempfile
 
 # Select the actual installed Tracer explicitly; no implicit version promotion.

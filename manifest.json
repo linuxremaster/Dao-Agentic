@@ -39,7 +39,7 @@
     },
     "temporal_notepad_tracer": {
       "name": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/README.txt",
-      "sha256": "fcc3a771d1f7b6c9b8e7b991caf8602238fe460f6235af7466afe1bef3f1b655",
+      "sha256": "ffd25a5536a5eb2fda1d7b1859bcc59feba2ba68509470d65b5d939435dce427",
       "role": "current experimental ordinary-work Tracer; paired inference checkpoints in existing preparation/closure; retained action recording and source recovery",
       "status": "v0.6.13 experimental main release",
       "report": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/README.txt",
@@ -57,14 +57,14 @@
       "semantic_reconstruction": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.10/SEMANTIC_RECONSTRUCTION_v0.6.9_TO_v0.6.10.json",
       "verification": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/CHECKPOINT_RECONSTRUCTION.json",
       "executable": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/notepad.py",
-      "executable_sha256": "922b05bbe41adb73f6926b1059f28c60f6982d3d9edce03117ab788507aa565d",
+      "executable_sha256": "c35264949304d24cebddd6a662763f6bc29a0bb4d20ef33f6b697fa58d57331a",
       "checkpoint_reconstruction": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/CHECKPOINT_RECONSTRUCTION.json",
-      "package_revision": 5,
+      "package_revision": 8,
       "chat_feedback": {
-        "version": "0.3",
+        "version": "0.3.1",
         "name": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/integrations/chat_feedback/README.md",
         "executable": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/integrations/chat_feedback/chat_feedback.py",
-        "executable_sha256": "3d45ba6eab3748f548f2fc81c67a86c737ef35c28a3538b32f054da917640610"
+        "executable_sha256": "09f7a991a29bc852104e40bee5ef07a4f198148fcfa5e0b058ee2edadd3fa195"
       },
       "consolidation_plan": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/CONSOLIDATION_PLAN.md",
       "packaging_reconstruction": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/PACKAGING_REVISION_5.json",
@@ -79,13 +79,13 @@
         "human": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/integrations/recovery_checkpoint/README.md"
       },
       "offline_installation": {
-        "version": "0.6.13-r7",
-        "archive": "testing/TEMPORAL_NOTEPAD_TRACER_INSTALLATION_v0.6.13-r7/Dao-Temporal-Notepad-Tracer-v0.6.13-r7-installation.zip",
-        "sha256": "2e02c6fa34980ddd605fd63882ce0eb5737b66c9f4c5c7db096020a1d8f3417f",
+        "version": "0.6.13-r8",
+        "archive": "testing/TEMPORAL_NOTEPAD_TRACER_INSTALLATION_v0.6.13-r8/Dao-Temporal-Notepad-Tracer-v0.6.13-r8-installation.zip",
+        "sha256": "e504526eee121f68c0c7d71af7c7011c5a86842f70898dea4963c21ae9f0d808",
         "installer": "install.py inside archive",
-        "instructions": "testing/TEMPORAL_NOTEPAD_TRACER_INSTALLATION_v0.6.13-r7/README.md",
+        "instructions": "testing/TEMPORAL_NOTEPAD_TRACER_INSTALLATION_v0.6.13-r8/README.md",
         "inventory": "BUNDLE_SHA256SUMS.txt inside archive",
-        "distribution": "testing/TEMPORAL_NOTEPAD_TRACER_INSTALLATION_v0.6.13-r7/DISTRIBUTION.json",
+        "distribution": "testing/TEMPORAL_NOTEPAD_TRACER_INSTALLATION_v0.6.13-r8/DISTRIBUTION.json",
         "license": "MPL-2.0",
         "seed": "clean initialized SQLite only"
       },
@@ -107,6 +107,25 @@
         "distribution": "testing/TEMPORAL_NOTEPAD_TRACER_INSTALLATION_v0.6.13-r5/DISTRIBUTION.json",
         "license": "MPL-2.0",
         "seed": "clean initialized SQLite only"
+      },
+      "preserved_r7_offline_installation": {
+        "version": "0.6.13-r7",
+        "archive": "testing/TEMPORAL_NOTEPAD_TRACER_INSTALLATION_v0.6.13-r7/Dao-Temporal-Notepad-Tracer-v0.6.13-r7-installation.zip",
+        "sha256": "2e02c6fa34980ddd605fd63882ce0eb5737b66c9f4c5c7db096020a1d8f3417f",
+        "installer": "install.py inside archive",
+        "instructions": "testing/TEMPORAL_NOTEPAD_TRACER_INSTALLATION_v0.6.13-r7/README.md",
+        "inventory": "BUNDLE_SHA256SUMS.txt inside archive",
+        "distribution": "testing/TEMPORAL_NOTEPAD_TRACER_INSTALLATION_v0.6.13-r7/DISTRIBUTION.json",
+        "license": "MPL-2.0",
+        "seed": "clean initialized SQLite only"
+      },
+      "source_repair_revision": "r8",
+      "bounded_repair_verification": "verification/BOUNDED_REPAIRS_2026-12-16.md",
+      "operational_handoff": {
+        "version": "0.2",
+        "executable": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/operational_handoff.py",
+        "executable_sha256": "700462dc1cbe7e31a659cb00a298c65a90c917264207adcf6c0ef326453bd60c",
+        "tests": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/test_operational_handoff.py"
       }
     },
     "environment": {
@@ -227,9 +246,9 @@
     "tracer_chat_feedback_v0_3": {
       "name": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/integrations/chat_feedback/README.md",
       "executable": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/integrations/chat_feedback/chat_feedback.py",
-      "sha256": "074d5b495e5d45e656d2dc0a5159eef9465c23186c030a73e79820b7876310eb",
-      "executable_sha256": "3d45ba6eab3748f548f2fc81c67a86c737ef35c28a3538b32f054da917640610",
-      "status": "CURRENT BUNDLED IN TEMPORAL NOTEPAD TRACER",
+      "sha256": "96beadd25239adc492d0e70c8fef5ba8ee8e2a0f96757b8faaed81a1d8f3f02e",
+      "executable_sha256": "09f7a991a29bc852104e40bee5ef07a4f198148fcfa5e0b058ee2edadd3fa195",
+      "status": "CURRENT BUNDLED SOURCE REVISION v0.3.1; standalone v0.3 remains historical",
       "role": "host-read message binding and v0.6.13 note handoff",
       "reconstruction": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/integrations/chat_feedback/BRIDGE_RECONSTRUCTION.json",
       "predecessor": "testing/TRACER_CHAT_FEEDBACK_v0.3/"

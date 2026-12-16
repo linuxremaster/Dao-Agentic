@@ -5,6 +5,9 @@ from contextlib import closing
 import hashlib
 import json
 import sqlite3
+import sys
+
+sys.dont_write_bytecode = True
 
 from notepad import Notepad, VERSION, decode_json, positive_int, time_status
 

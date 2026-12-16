@@ -6,6 +6,8 @@ import json
 import math
 import os
 import sys
+# Source repair r8: imports must not add unverified bytecode to the runtime fileset.
+sys.dont_write_bytecode = True
 import sqlite3
 from contextlib import closing, contextmanager
 from datetime import datetime, timezone
