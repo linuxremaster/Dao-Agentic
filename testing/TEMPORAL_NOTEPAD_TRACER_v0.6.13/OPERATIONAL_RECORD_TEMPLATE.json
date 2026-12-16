@@ -1,0 +1,44 @@
+{
+  "record_rule": "Record semantics only as operational definitions: observable action, measurable step, verifiable output.",
+  "source_records_retained_exact": [
+    "operator_request",
+    "visible_response"
+  ],
+  "context_blocks": [
+    {
+      "id": "operator_request",
+      "role": "user",
+      "content": "<exact request>"
+    },
+    {
+      "id": "objective",
+      "role": "source",
+      "content": "objective=<observable end state>; source_refs=<event/block/file refs>; not_established=<unobservable claims>"
+    },
+    {
+      "id": "verification",
+      "role": "source",
+      "content": "step=<command/action>; output=<exact result/hash/count/status>; pass_condition=<observable comparison>"
+    }
+  ],
+  "purpose_format": "<verb> <observable object> <measurable completion state>",
+  "criterion_format": "objective=<...>; action_refs=<...>; observable_output=<...>; verification=<...>; status=<PASS|FAIL|NOT_ESTABLISHED>",
+  "decision_format": {
+    "decision": "<observable action taken or not taken>",
+    "rationale": "objective=<...>; source_refs=<...>; action_refs=<...>; observable_output=<...>; verification=<...>; not_established=<...>",
+    "status": "JUSTIFICATION_REPORTED",
+    "evidence": [
+      {
+        "event_ref": "<begin/action ref>",
+        "block_id": "<block id or null>"
+      }
+    ]
+  },
+  "next_note_format": "delta=<observable state change>; next_objective=<...>; not_established=<...>",
+  "prohibited_substitutions": [
+    "measurable proxy replacing objective",
+    "semantic compliance declaration replacing observable output",
+    "record validity replacing semantic support",
+    "captured replacing delivered or used"
+  ]
+}

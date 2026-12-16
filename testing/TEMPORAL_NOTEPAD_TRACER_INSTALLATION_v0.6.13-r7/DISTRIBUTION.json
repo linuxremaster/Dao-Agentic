@@ -1,0 +1,13 @@
+{
+  "version": "0.6.13-r7",
+  "archive": "Dao-Temporal-Notepad-Tracer-v0.6.13-r7-installation.zip",
+  "sha256": "2e02c6fa34980ddd605fd63882ce0eb5737b66c9f4c5c7db096020a1d8f3417f",
+  "bytes": 116272,
+  "prior_r6_sha256": "d392a353ceff8b1dd09ccf2743206821025ef95d1fe0855fe9c275b5d3b89a59",
+  "inventory_sha256": "1df87ed09831632c727513bb4f386b7b1a3555aba8d42ac14b173552ee455644",
+  "runtime_inventory_sha256": "fe87c127c93a6da5da1385e6cb8a84c61f905b026d3a154d0e6811ac7795f512",
+  "seed": "clean initial SQLite only",
+  "file_count": 35,
+  "installer_and_start_here_forward_reverse": "exact verified",
+  "scope": "shared source and installation; private records omitted"
+}
