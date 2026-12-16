@@ -47,3 +47,9 @@ In an installed bundle use runtime/local_capture.py in both positions. Optional 
 Review the returned exact request, selected directives and draft in a subsequent manual inference pass before sending. Record the review outcome, any concrete conflicting directive and draft excerpt, and whether the reply changed using the existing action mechanism. Hash/store the exact draft and selected final. A hold means do not perform the held action. Without a conflict, do not invent a revision. Record the actual emitted reply or tool action, and use the existing closure and evidence binding.
 
 The review-read action returns exact selected records and local UTC capture time, draft/result event hashes and framed ledger prefix hashes. It does not intercept sending or interpret the draft. Participant reports, provider delivery, host message IDs, host readback and the independent inference boundary remain separate. Mark missing captures missing; do not backdate or manufacture an original receipt. Private chat text and live ledgers are not public package contents.
+
+## Handoff source repair r8
+
+`python -B operational_handoff.py state --db PATH` uses the core lifecycle view. CSV and emergency modes distinguish the latest finish/abort closure from the last successful finish. Null, empty and nonempty notes remain distinct; note text is not stripped. Installed paths use `runtime/operational_handoff.py`.
+
+No bus restriction is inferred. Optional `--constraints FILE` accepts a JSON list of objects with nonempty `text` and `source_ref` strings, supplied for this invocation. These are participant reports, not verified authorization. Without the flag, constraint status is NOT_SUPPLIED; this does not cancel any applicable restriction. TRACER_ROOT/TRACER_DB overrides are supported.

@@ -31,13 +31,13 @@ inference. Use the existing sequence and source recovery options when needed.
 At the end, run finish or abort with the actual response or reason and any
 material note to the next inference.
 
-  python notepad.py --db PATH begin --context REQUEST.json --criterion CRITERION
-  python notepad.py --db PATH finish --turn TURN --response REPLY.txt --next-inference-note NOTE.txt
+  python -B notepad.py --db PATH begin --context REQUEST.json --criterion CRITERION
+  python -B notepad.py --db PATH finish --turn TURN --response REPLY.txt --next-inference-note NOTE.txt
 
 For Dot's host message readbacks, use integrations/chat_feedback/README.md.
 Ten-recorded-turn recovery: integrations/recovery_checkpoint/AGENTS.md (LLM)
 and integrations/recovery_checkpoint/README.md (human).
-Packaging revision 5: bridge v0.3, shared research, delta handoffs and recovery checkpoints;
+Historical packaging revision 5 introduced bridge v0.3, shared research, delta handoffs and recovery checkpoints;
 core executable and event format remain v0.6.13. See CONSOLIDATION_PLAN.md.
 This is a Tracer boundary change, not a native host interception mechanism.
 No extra log, controller, mandatory evaluation, or kernel/gate change.
@@ -54,6 +54,9 @@ Keep live data and notes private. Recover a pending turn or explicitly abort
 it; do not fabricate closure to migrate.
 
 Manual pre-send review: LOCAL_CAPTURE_PROCEDURE.md and local_capture.py review-read.
-Shared capture revision 1 (offline distribution r7); event format and kernel remain v0.6.13.
+Shared capture revision 1 (first offline distribution r7; current distribution r8); event format and kernel remain v0.6.13.
 Prior capture/installation versions retained. PRE_SEND_FIRST_USE_PUBLIC.json records the
 public-safe observed first use; exact private source records are retained separately.
+
+Current packaging revision 8: operational handoff v0.2, bridge v0.3.1, and cache-safe entry points.
+Core event format, kernel and historical replay remain v0.6.13. See BOUNDED_REPAIR_NOTES.md.

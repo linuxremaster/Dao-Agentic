@@ -1,0 +1,14 @@
+{
+  "version": "0.6.13-r8",
+  "archive": "Dao-Temporal-Notepad-Tracer-v0.6.13-r8-installation.zip",
+  "sha256": "e504526eee121f68c0c7d71af7c7011c5a86842f70898dea4963c21ae9f0d808",
+  "bytes": 131173,
+  "predecessor": "v0.6.13-r7",
+  "predecessor_sha256": "2e02c6fa34980ddd605fd63882ce0eb5737b66c9f4c5c7db096020a1d8f3417f",
+  "runtime_inventory_sha256": "bb17fadaa600035c2e067a540ea894ae5331a86a6375a6ef0534eba9ec912ff1",
+  "inventory_sha256": "e2e20585458fe3c51dff3037adf2145493428a59b5fbf0c1c1e9510c7dedfc42",
+  "file_count": 38,
+  "seed": "unchanged clean initialization from r7; no live ledger",
+  "source_reconstruction": "history/R7_TO_R8_SOURCE.patch inside archive",
+  "verification": "verification/BOUNDED_REPAIRS_2026-12-16.md"
+}
