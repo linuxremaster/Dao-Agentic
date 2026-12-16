@@ -55,6 +55,8 @@ Hot routing surface derived from the SOC-THREAD-089 sandbox. Keep small, current
 - Accepted shared changes: **PRIVATE → PUBLIC**; do not treat private-only completion as finished distribution.
 - Intentional public omissions may cover private-only provenance / coordination surfaces; shared semantic/runtime sources should remain aligned.
 
+Tracer dependency and migration inventory: [v0.1](testing/TRACER_DEPENDENCY_AND_MIGRATION_INVENTORY_v0.1.md) - current-source map and conditional migration questions; no implementation mandate.
+
 Bounded repairs and verification: [verification/BOUNDED_REPAIRS_2026-12-16.md](verification/BOUNDED_REPAIRS_2026-12-16.md).
 
 ## Testing candidates
