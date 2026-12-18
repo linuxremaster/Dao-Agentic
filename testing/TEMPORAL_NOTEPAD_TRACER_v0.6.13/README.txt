@@ -58,5 +58,7 @@ Shared capture revision 1 (first offline distribution r7; current distribution r
 Prior capture/installation versions retained. PRE_SEND_FIRST_USE_PUBLIC.json records the
 public-safe observed first use; exact private source records are retained separately.
 
-Current packaging revision 8: operational handoff v0.2, bridge v0.3.1, and cache-safe entry points.
+Preserved packaging revision 8: operational handoff v0.2, bridge v0.3.1, and cache-safe entry points.
 Core event format, kernel and historical replay remain v0.6.13. See BOUNDED_REPAIR_NOTES.md.
+
+Current packaging revision 9: capture wrapper revision 2 forwards checkpoint stderr on successful calls and refuses an occupied derived readback before backup. The actual copy uses exclusive creation to reject a destination appearing after that check. Existing event format, kernel, gate, notes and core APIs remain v0.6.13. r8 is preserved unchanged.

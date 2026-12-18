@@ -9,6 +9,8 @@ import argparse, base64, hashlib, json, os, shutil, sqlite3, subprocess, sys, te
 from pathlib import Path
 from datetime import datetime, timezone
 
+CAPTURE_REVISION = 2
+
 def _root():
     if os.environ.get('TRACER_ROOT'): return Path(os.environ['TRACER_ROOT']).resolve()
     here=Path(__file__).resolve().parent
@@ -31,10 +33,23 @@ def run(argv, *, capture=True):
 
 def checked(argv):
     r = run(argv)
-    if r.returncode:
+    if r.stderr:
         sys.stderr.write(r.stderr)
+    if r.returncode:
         raise SystemExit(r.returncode)
     return r
+
+def copy_readback(source, destination):
+    """Copy exact bytes privately; never replace an existing readback."""
+    fd = os.open(destination, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    try:
+        with os.fdopen(fd, 'wb') as dst, Path(source).open('rb') as src:
+            shutil.copyfileobj(src, dst)
+            dst.flush()
+            os.fsync(dst.fileno())
+    except BaseException:
+        Path(destination).unlink(missing_ok=True)
+        raise
 
 def last_event():
     with sqlite3.connect(DB.resolve().as_uri() + '?mode=ro', uri=True) as c:
@@ -176,10 +191,12 @@ def main():
         print(json.dumps(review_read(a.target_ref, a.draft_ref, a.source_ref), ensure_ascii=True))
     elif a.cmd == 'snapshot':
         output = Path(a.output).resolve()
+        readback = output.with_suffix('.readback.zip') if output.suffix == '.zip' else Path(str(output) + '.readback')
+        if readback.exists() or readback.is_symlink():
+            p.error('readback destination already exists; choose a new output path')
         r = checked([sys.executable, '-B', str(ROOT / 'install.py'), 'backup', '--installation', str(ROOT), '--output', str(output)])
         result = json.loads(r.stdout)
-        readback = output.with_suffix('.readback.zip') if output.suffix == '.zip' else Path(str(output) + '.readback')
-        shutil.copy2(output, readback)
+        copy_readback(output, readback)
         h = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
         result.update({'readback': str(readback), 'readback_sha256': h(readback), 'exact_readback': h(output) == h(readback)})
         if a.restore_to:

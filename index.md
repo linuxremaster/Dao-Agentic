@@ -57,11 +57,13 @@ Hot routing surface derived from the SOC-THREAD-089 sandbox. Keep small, current
 
 Tracer dependency and migration inventory: [v0.1](testing/TRACER_DEPENDENCY_AND_MIGRATION_INVENTORY_v0.1.md) - current-source map and conditional migration questions; no implementation mandate.
 
-Bounded repairs and verification: [verification/BOUNDED_REPAIRS_2026-12-16.md](verification/BOUNDED_REPAIRS_2026-12-16.md).
+Bounded repairs and verification: [verification/BOUNDED_REPAIRS_2026-12-17.md](verification/BOUNDED_REPAIRS_2026-12-17.md).
+Prior bounded repairs: [verification/BOUNDED_REPAIRS_2026-12-16.md](verification/BOUNDED_REPAIRS_2026-12-16.md).
 
 ## Testing candidates
 - [Temporal Notepad Tracer v0.6.13](testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/README.txt) — **CURRENT PUBLIC EXPERIMENTAL ORDINARY-WORK TRACER**. Paired inference note checkpoints using existing preparation/closure boundaries.
-- [Current offline Tracer installation (v0.6.13-r8 ZIP)](testing/TEMPORAL_NOTEPAD_TRACER_INSTALLATION_v0.6.13-r8/Dao-Temporal-Notepad-Tracer-v0.6.13-r8-installation.zip) | [Installation instructions](testing/TEMPORAL_NOTEPAD_TRACER_INSTALLATION_v0.6.13-r8/README.md) | [Manual pre-send capture](testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/LOCAL_CAPTURE_PROCEDURE.md) | [Public first-use receipt](testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/PRE_SEND_FIRST_USE_PUBLIC.json)
+- [Current offline Tracer installation (v0.6.13-r9 ZIP)](testing/TEMPORAL_NOTEPAD_TRACER_INSTALLATION_v0.6.13-r9/Dao-Temporal-Notepad-Tracer-v0.6.13-r9-installation.zip) | [Installation instructions](testing/TEMPORAL_NOTEPAD_TRACER_INSTALLATION_v0.6.13-r9/README.md) | [Manual pre-send capture](testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/LOCAL_CAPTURE_PROCEDURE.md) | [Public first-use receipt](testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/PRE_SEND_FIRST_USE_PUBLIC.json)
+- [Preserved offline Tracer installation (v0.6.13-r8 ZIP)](testing/TEMPORAL_NOTEPAD_TRACER_INSTALLATION_v0.6.13-r8/README.md) - exact immediate predecessor to r9.
 - [Preserved offline Tracer installation (v0.6.13-r7 ZIP)](testing/TEMPORAL_NOTEPAD_TRACER_INSTALLATION_v0.6.13-r7/README.md) - exact predecessor to r8.
 - [Preserved offline Tracer installation (v0.6.13-r5 ZIP)](testing/TEMPORAL_NOTEPAD_TRACER_INSTALLATION_v0.6.13-r5/Dao-Temporal-Notepad-Tracer-v0.6.13-r5-installation.zip) | [Installation instructions](testing/TEMPORAL_NOTEPAD_TRACER_INSTALLATION_v0.6.13-r5/README.md) | [LLM recovery entry](testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/integrations/recovery_checkpoint/AGENTS.md)
 - [Recorded SQLite recovery, 2026-12-14](verification/TRACER_v0.6.13-r5_RECOVERY_2026-12-14.md) — ordinary-work restoration, scope and privacy boundary.

@@ -9,7 +9,7 @@ This handoff orients recipients to Dao Agentic's experimental Cognitive Architec
 4. Retrieve `notepad.md`, `events.jsonl`, `contradictions.jsonl` only as needed.
 5. For ordinary-use testing of the frozen minimal-toolkit candidate, read `testing/CANDIDATE_MINIMAL_TOOLKIT_v0.1.md` only when that testing surface is relevant.
 
-For the current ordinary-work Tracer and offline installation, follow `index.md`; current verification is in `verification/BOUNDED_REPAIRS_2026-12-16.md`.
+For the current ordinary-work Tracer and offline installation, follow `index.md`; current verification is in `verification/BOUNDED_REPAIRS_2026-12-17.md`.
 
 ## Identity
 `SOC-THREAD-089` is package provenance/origin only. This package does not establish the recipient's thread handle, UUID, role, authority, or successor relation.
