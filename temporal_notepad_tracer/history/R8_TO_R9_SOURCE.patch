@@ -1,0 +1,263 @@
+diff --git a/START_HERE.md b/START_HERE.md
+index 896ebe2a43e6489f6eb553909e356c1c19a867d5..224148fbecb41e630dcb38bb28e6f97b4a22dbf2 100644
+--- a/START_HERE.md
++++ b/START_HERE.md
+@@ -2,7 +2,7 @@
+ 
+ r_t = P(X_t, B_t) = W_t
+ 
+-Pinned release: v0.6.13-r8, manual pre-send capture revision 1, integrated chat feedback v0.3.1.
++Pinned release: v0.6.13-r9, capture wrapper revision 2, integrated chat feedback v0.3.1.
+ Historical core source pins: public cd514da2c8ee0d5c454da36b85c4ec9b1b03b771; private f8a444c82972bcd1133fbad3e045630c6cda817a. Immediate shared capture baseline: r6; see runtime/PRE_SEND_CAPTURE_RECONSTRUCTION.patch.
+ 
+ ## Install in a new sandbox
+@@ -51,3 +51,7 @@ LLM entry point: `runtime/integrations/recovery_checkpoint/AGENTS.md`. Human com
+ Manual pre-send review: see runtime/LOCAL_CAPTURE_PROCEDURE.md. Use runtime/local_capture.py review-read through the existing action wrapper; no native send hook.
+ 
+ Bounded source repairs: runtime/BOUNDED_REPAIR_NOTES.md. Handoff: python -B runtime/operational_handoff.py state --db state/operational.sqlite.
++
++## r9 recovery wrapper repair
++
++Immediate predecessor: r8, retained unchanged in Git. Successful checkpoint status is visible on stderr. Snapshot readback uses exclusive private-file creation and rejects occupied paths before backup. Local readback still establishes only local byte correspondence. Portable source reconstruction: history/R8_TO_R9_SOURCE.patch. Core event format, kernel/gate and clean seed are unchanged. Existing live ledgers are not upgraded or replaced by this clean installer.
+diff --git a/install.py b/install.py
+index 377eff7d76c612739fb812b10bbebb86be3d8cc9..0ce9fb41456be6df9bd6a569ecc06386c7ec9785 100644
+--- a/install.py
++++ b/install.py
+@@ -14,7 +14,7 @@ import zipfile
+ from datetime import datetime, timezone
+ 
+ ROOT = Path(__file__).resolve().parent
+-PIN = 'bb17fadaa600035c2e067a540ea894ae5331a86a6375a6ef0534eba9ec912ff1'
++PIN = '3d3b075cde6de5ba9e531e7303fcfe675ca05b1dd271136fed4f1c1e847786a6'
+ INVENTORY = 'BUNDLE_SHA256SUMS.txt'
+ BASE = ('runtime', 'seed', 'history', 'install.py', 'START_HERE.md', 'LICENSE')
+ 
+@@ -146,7 +146,7 @@ def backup(installation, output):
+         result = status(stage, snap / 'state.sqlite')
+         require(receipt['last_event'] == result['last_event'], 'backup receipt disagrees with snapshot')
+         (snap / 'metadata.json').write_text(json.dumps({'captured_utc': datetime.now(timezone.utc).isoformat(),
+-            'source_database': str(source), 'format': '0.6.13', 'package_revision': 8,
++            'source_database': str(source), 'format': '0.6.13', 'package_revision': 9,
+             'scope': 'single-writer snapshot; evidence files must not be edited during backup', **result}, indent=2)+'\n')
+         write_inventory(stage)
+         verify(stage, INVENTORY, exact=True)
+diff --git a/runtime/BOUNDED_REPAIR_NOTES.md b/runtime/BOUNDED_REPAIR_NOTES.md
+index 4fd03854beee950918a08414977a8866b453503b..5cc8205f3a21295a981e7fadd7e2624af6b871c0 100644
+--- a/runtime/BOUNDED_REPAIR_NOTES.md
++++ b/runtime/BOUNDED_REPAIR_NOTES.md
+@@ -24,3 +24,7 @@ The clean r8 seed is for a new installation. Preserve existing live databases,
+ captures and matching runtimes with their established recovery procedure. Do
+ not replace lost history with the clean seed or infer a completed live upgrade.
+ No semantic owner, recording quota, review schedule or authorization is added.
++
++Capture repair r9 - 2026-12-17
++
++Capture wrapper revision 2 exposes successful checkpoint stderr and creates readback copies exclusively, with an occupied-path preflight before backup. The core event format, pinned kernel, active gate, review cadence and previously retained history are unchanged. r8 remains recoverable as the immediate predecessor. The portable r8-to-r9 source patch is retained inside the r9 archive.
+diff --git a/runtime/LOCAL_CAPTURE_PROCEDURE.md b/runtime/LOCAL_CAPTURE_PROCEDURE.md
+index e93da8f97a277359fb75dde4d3c381b652a0d037..5769da1c3cee0a0ed6727da66c9cede7f44d6491 100644
+--- a/runtime/LOCAL_CAPTURE_PROCEDURE.md
++++ b/runtime/LOCAL_CAPTURE_PROCEDURE.md
+@@ -53,3 +53,7 @@ The review-read action returns exact selected records and local UTC capture time
+ `python -B operational_handoff.py state --db PATH` uses the core lifecycle view. CSV and emergency modes distinguish the latest finish/abort closure from the last successful finish. Null, empty and nonempty notes remain distinct; note text is not stripped. Installed paths use `runtime/operational_handoff.py`.
+ 
+ No bus restriction is inferred. Optional `--constraints FILE` accepts a JSON list of objects with nonempty `text` and `source_ref` strings, supplied for this invocation. These are participant reports, not verified authorization. Without the flag, constraint status is NOT_SUPPLIED; this does not cancel any applicable restriction. TRACER_ROOT/TRACER_DB overrides are supported.
++
++## Capture wrapper revision 2 / installation r9
++
++Successful wrapper calls forward checkpoint/status stderr while keeping JSON stdout separate. Snapshot refuses an existing derived readback (including a symlink) before creating the backup; the copy itself uses exclusive private-file creation. Choose a fresh output/readback pair. A local readback copy establishes byte correspondence, not independently retrieved remote durability. Core object/string calls remain available when temporary CLI transport is unnecessary; retain source captures and recovery evidence.
+diff --git a/runtime/README.txt b/runtime/README.txt
+index f96cc41722aabbd1e4650e14d03303540640c92c..82f39ac6677997994df40c394f1c3bb1ab0e6f43 100644
+--- a/runtime/README.txt
++++ b/runtime/README.txt
+@@ -58,5 +58,7 @@ Shared capture revision 1 (first offline distribution r7; current distribution r
+ Prior capture/installation versions retained. PRE_SEND_FIRST_USE_PUBLIC.json records the
+ public-safe observed first use; exact private source records are retained separately.
+ 
+-Current packaging revision 8: operational handoff v0.2, bridge v0.3.1, and cache-safe entry points.
++Preserved packaging revision 8: operational handoff v0.2, bridge v0.3.1, and cache-safe entry points.
+ Core event format, kernel and historical replay remain v0.6.13. See BOUNDED_REPAIR_NOTES.md.
++
++Current packaging revision 9: capture wrapper revision 2 forwards checkpoint stderr on successful calls and refuses an occupied derived readback before backup. The actual copy uses exclusive creation to reject a destination appearing after that check. Existing event format, kernel, gate, notes and core APIs remain v0.6.13. r8 is preserved unchanged.
+diff --git a/runtime/SHA256SUMS.txt b/runtime/SHA256SUMS.txt
+index d043d3b9681863859f88ff507ceaf10c1aa98acd..f28e9c42bd5e61400bb266ce4c82e68bbb623873 100644
+--- a/runtime/SHA256SUMS.txt
++++ b/runtime/SHA256SUMS.txt
+@@ -1,10 +1,10 @@
+ 0944b9474ca803311044742bb68ffb057ad2fb1f7328ac3d340fc137d42b59f0  .gitignore
+ 3b303a606d7cae16ab8d486072969b57f3c2d7fcd345e93c1d2d97f22d97de92  ACTIVE_GATE.txt
+-b447964d8e5a63511100f03d3b9d5bd0ebbbd09f979b77aac7a9173f94aeafc9  BOUNDED_REPAIR_NOTES.md
++76cce20c8b5831b2c5e85c9231ccc4fad20b8bd7d659a9f994d47db2c05cf748  BOUNDED_REPAIR_NOTES.md
+ 7ce66a7e60d402eede8a22ef5c465859afb924314803e97d1a5e81c72052f356  CHECKPOINT_RECONSTRUCTION.json
+ ea5a194c9ca0608adcee7d5d3e39e5674e107dd7d175bf211cd9acaef62d8434  CONSOLIDATION_PLAN.md
+ b0cf08e3c114baaf0d45c1365b6d82ab33abc872a65cac8b39b496343598d9d4  DAO_ENVIRONMENT_PLUS_NOTEPAD.md
+-054271c9b0472630689730a59ee40cc98cf5162a14b0e50faa0161ec971a29f5  LOCAL_CAPTURE_PROCEDURE.md
++a291e74adf43241f9a5a4ed784bb2c2aae68240e518febed10047c2f2de519c4  LOCAL_CAPTURE_PROCEDURE.md
+ b10dc5fa94948e437c2dfdbaeaedea931fce40670309db7c155af9d5c3152e83  OPERATIONAL_RECORD_TEMPLATE.json
+ f5c0c79dee1d02a45c34b8f2c3b0e6f7a234d9af868b6014723a9c41a4644d60  PACKAGING_REVISION_2.json
+ 7fde0c6f679519d8e975e802f0dc04d0742834dc054b2097d2998c61b809741e  PACKAGING_REVISION_3.json
+@@ -12,7 +12,7 @@ f5c0c79dee1d02a45c34b8f2c3b0e6f7a234d9af868b6014723a9c41a4644d60  PACKAGING_REVI
+ f4f051cc277c1727de7a1cede657445c5fa92e7525219001a0250ff61addfe74  PACKAGING_REVISION_5.json
+ 60e34f7e129e7c1a3a299c590a017583df24c90111dd668b7db47797b19307a0  PRE_SEND_CAPTURE_RECONSTRUCTION.patch
+ 947d0a3d736a687544dec50ba740512552a35f16943d2521dd5034a98f1821eb  PRE_SEND_FIRST_USE_PUBLIC.json
+-ffd25a5536a5eb2fda1d7b1859bcc59feba2ba68509470d65b5d939435dce427  README.txt
++0b2d9cc2efc18c82238925ce1fce1cb8acb292198a20abb57f1cca3476cd6e55  README.txt
+ f8d6bb42baa4b3be1192bb44f42d410dbd7f4ae8837c2927405ff716b8f24911  SOURCE_REFERENCES.md
+ 35aaf08c8be6e0be9df0bc2ff5386227c8e638e9860fbfba3058afc25b9f323d  academic_evidence.py
+ 296d6397a8a9bf9c4db59f4740b76e07682b0a331d80f1933175050d46559060  integrations/chat_feedback/BRIDGE_RECONSTRUCTION.json
+@@ -21,10 +21,11 @@ f8d6bb42baa4b3be1192bb44f42d410dbd7f4ae8837c2927405ff716b8f24911  SOURCE_REFEREN
+ 8f67071dd67eb180879ef32b6a76dba606fa03d528b8195dd8cd28cec3b49d16  integrations/recovery_checkpoint/AGENTS.md
+ 48f4651ff2217ccda2067da8fc03b5e2ed0d89622373fa891591e036f7af41e1  integrations/recovery_checkpoint/README.md
+ bfc108f7e57be00289ff807f43d6975b8f7be28433f29b9e1de1aa10b3100dc2  integrations/recovery_checkpoint/checkpoint.py
+-eb95a5eb0b11baad434dc506ac4e67b657b63d48e9206944636a48b8d82ead34  local_capture.py
++4bf5f4713885b899ee22e52a74072dc98e803df406c0eff13d26f3a11ba7b173  local_capture.py
+ c35264949304d24cebddd6a662763f6bc29a0bb4d20ef33f6b697fa58d57331a  notepad.py
+ 700462dc1cbe7e31a659cb00a298c65a90c917264207adcf6c0ef326453bd60c  operational_handoff.py
+ 5cdc2656e7dc16590fb7a2253bce3ea3b33edb67fec211175a4c30e6276afc9e  research/MEMORY_PRUNING_AND_ABLATION_2026-12-14.md
+ 9e4466bfbede43f9d09c5ad1fb2be7bf8b11f8130c791523a8498bcae2f4d8f0  research/OPERATIONAL_MEMORY.md
++afb5fc0f678aea6adc124ecf67979bd4431012d1d661f7162a9b9ebf0048a351  test_local_capture.py
+ c32f9c44289ab4838e9448982ab75a25367e1cf620ca94bcac2f1ff89f87874b  test_operational_handoff.py
+ 3eb151ff7af4f738f23a99834ecb3d06cbd8bca7e9e6fe14ce5eb4542a8fadde  trace_graph.py
+diff --git a/runtime/local_capture.py b/runtime/local_capture.py
+index 1d599edb5e5e021840ef3388d3bc2c1fd63ce9c3..56896aff7ce5aa144648e3c1d7ac14ee37556084 100644
+--- a/runtime/local_capture.py
++++ b/runtime/local_capture.py
+@@ -9,6 +9,8 @@ import argparse, base64, hashlib, json, os, shutil, sqlite3, subprocess, sys, te
+ from pathlib import Path
+ from datetime import datetime, timezone
+ 
++CAPTURE_REVISION = 2
++
+ def _root():
+     if os.environ.get('TRACER_ROOT'): return Path(os.environ['TRACER_ROOT']).resolve()
+     here=Path(__file__).resolve().parent
+@@ -31,11 +33,24 @@ def run(argv, *, capture=True):
+ 
+ def checked(argv):
+     r = run(argv)
+-    if r.returncode:
++    if r.stderr:
+         sys.stderr.write(r.stderr)
++    if r.returncode:
+         raise SystemExit(r.returncode)
+     return r
+ 
++def copy_readback(source, destination):
++    """Copy exact bytes privately; never replace an existing readback."""
++    fd = os.open(destination, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
++    try:
++        with os.fdopen(fd, 'wb') as dst, Path(source).open('rb') as src:
++            shutil.copyfileobj(src, dst)
++            dst.flush()
++            os.fsync(dst.fileno())
++    except BaseException:
++        Path(destination).unlink(missing_ok=True)
++        raise
++
+ def last_event():
+     with sqlite3.connect(DB.resolve().as_uri() + '?mode=ro', uri=True) as c:
+         return c.execute('select max(seq) from events').fetchone()[0]
+@@ -176,10 +191,12 @@ def main():
+         print(json.dumps(review_read(a.target_ref, a.draft_ref, a.source_ref), ensure_ascii=True))
+     elif a.cmd == 'snapshot':
+         output = Path(a.output).resolve()
++        readback = output.with_suffix('.readback.zip') if output.suffix == '.zip' else Path(str(output) + '.readback')
++        if readback.exists() or readback.is_symlink():
++            p.error('readback destination already exists; choose a new output path')
+         r = checked([sys.executable, '-B', str(ROOT / 'install.py'), 'backup', '--installation', str(ROOT), '--output', str(output)])
+         result = json.loads(r.stdout)
+-        readback = output.with_suffix('.readback.zip') if output.suffix == '.zip' else Path(str(output) + '.readback')
+-        shutil.copy2(output, readback)
++        copy_readback(output, readback)
+         h = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
+         result.update({'readback': str(readback), 'readback_sha256': h(readback), 'exact_readback': h(output) == h(readback)})
+         if a.restore_to:
+diff --git a/runtime/test_local_capture.py b/runtime/test_local_capture.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..bb2c3693f5909705294dc32f568c9e45f71693fc
+--- /dev/null
++++ b/runtime/test_local_capture.py
+@@ -0,0 +1,84 @@
++"""Regression checks for capture status and readback preservation."""
++import contextlib
++import io
++import json
++import os
++from pathlib import Path
++import tempfile
++import unittest
++from unittest import mock
++from types import SimpleNamespace
++import local_capture as capture
++
++
++class CaptureTests(unittest.TestCase):
++    def test_checked_preserves_stdout_and_forwards_stderr_once(self):
++        for code in (0, 7):
++            result = SimpleNamespace(returncode=code, stdout='{"packet":true}\n', stderr='{"due_milestone":10}\n')
++            err = io.StringIO()
++            with mock.patch.object(capture, "run", return_value=result), contextlib.redirect_stderr(err):
++                if code:
++                    with self.assertRaises(SystemExit) as raised:
++                        capture.checked(["fixture"])
++                    self.assertEqual(raised.exception.code, code)
++                else:
++                    self.assertIs(capture.checked(["fixture"]), result)
++            self.assertEqual(err.getvalue(), result.stderr)
++
++    def test_begin_and_finish_expose_checkpoint_status(self):
++        with tempfile.TemporaryDirectory() as td:
++            packet = Path(td) / "packet.json"
++            cases = [
++                (["begin", "--context", "request", "--purpose", "purpose", "--criterion", "criterion",
++                  "--packet-out", str(packet)], '{"turn":1}\n'),
++                (["finish", "--turn", "1", "--target-ref", "2", "--response", "reply",
++                  "--next-inference-note", "note"], '{"pending":false}\n'),
++            ]
++            for args, stdout in cases:
++                err, out = io.StringIO(), io.StringIO()
++                result = SimpleNamespace(returncode=0, stdout=stdout, stderr='{"due_milestone":10}\n')
++                with mock.patch.object(capture, "run", return_value=result), mock.patch.object(capture, "claims", return_value=[]), mock.patch.object(capture, "last_event", return_value=2), mock.patch("sys.argv", ["local_capture.py"] + args), contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
++                    capture.main()
++                json.loads(out.getvalue())
++                self.assertEqual(err.getvalue(), result.stderr)
++            self.assertEqual(json.loads(packet.read_text()), {"turn": 1})
++
++    def test_readback_copy_is_exact_private_and_exclusive(self):
++        with tempfile.TemporaryDirectory() as td:
++            source, dest = Path(td) / "source", Path(td) / "readback"
++            source.write_bytes(bytes(range(256)) * 20)
++            capture.copy_readback(source, dest)
++            self.assertEqual(dest.read_bytes(), source.read_bytes())
++            self.assertEqual(dest.stat().st_mode & 0o777, 0o600)
++            source.write_bytes(b"changed")
++            with self.assertRaises(FileExistsError):
++                capture.copy_readback(source, dest)
++            self.assertEqual(dest.read_bytes(), bytes(range(256)) * 20)
++
++    def test_snapshot_refuses_occupied_readback_before_backup(self):
++        with tempfile.TemporaryDirectory() as td:
++            output = Path(td) / "snapshot.zip"
++            readback = Path(td) / "snapshot.readback.zip"
++            readback.write_bytes(b"retained recovery")
++            with mock.patch.object(capture, "checked") as checked, mock.patch("sys.argv", ["local_capture.py", "snapshot", "--output", str(output)]), contextlib.redirect_stderr(io.StringIO()):
++                with self.assertRaises(SystemExit) as raised:
++                    capture.main()
++            self.assertEqual(raised.exception.code, 2)
++            checked.assert_not_called()
++            self.assertEqual(readback.read_bytes(), b"retained recovery")
++            self.assertFalse(output.exists())
++
++    def test_snapshot_refuses_dangling_readback_symlink(self):
++        with tempfile.TemporaryDirectory() as td:
++            output = Path(td) / "snapshot.zip"
++            readback = Path(td) / "snapshot.readback.zip"
++            readback.symlink_to(Path(td) / "missing")
++            with mock.patch.object(capture, "checked") as checked, mock.patch("sys.argv", ["local_capture.py", "snapshot", "--output", str(output)]), contextlib.redirect_stderr(io.StringIO()):
++                with self.assertRaises(SystemExit):
++                    capture.main()
++            checked.assert_not_called()
++            self.assertTrue(readback.is_symlink())
++
++
++if __name__ == "__main__":
++    unittest.main()
