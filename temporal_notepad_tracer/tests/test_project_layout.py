@@ -45,7 +45,7 @@ class ProjectLayoutTests(unittest.TestCase):
                   'policy/temporal_notepad.md','policy/repository_stewardship.md']:
             self.assertTrue((PROJECT/p).is_file(),p)
 
-    def test_r9_base_and_distribution_are_byte_identical_and_install_from_folder(self):
+    def test_current_base_and_distribution_are_byte_identical_and_install_from_folder(self):
         dist=json.loads((PROJECT/'dist/DISTRIBUTION.json').read_text())
         archive=PROJECT/'dist'/dist['archive']
         self.assertEqual(hashlib.sha256(archive.read_bytes()).hexdigest(),dist['sha256'])
