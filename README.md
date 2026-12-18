@@ -1,6 +1,6 @@
 # Dao Agentic
 
-[Complete offline Tracer installation (v0.6.13-r8 ZIP)](testing/TEMPORAL_NOTEPAD_TRACER_INSTALLATION_v0.6.13-r8/Dao-Temporal-Notepad-Tracer-v0.6.13-r8-installation.zip) | [Installation instructions](testing/TEMPORAL_NOTEPAD_TRACER_INSTALLATION_v0.6.13-r8/README.md) | [LLM recovery entry](testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/integrations/recovery_checkpoint/AGENTS.md)
+[Complete offline Tracer installation (v0.6.13-r9 ZIP)](testing/TEMPORAL_NOTEPAD_TRACER_INSTALLATION_v0.6.13-r9/Dao-Temporal-Notepad-Tracer-v0.6.13-r9-installation.zip) | [Installation instructions](testing/TEMPORAL_NOTEPAD_TRACER_INSTALLATION_v0.6.13-r9/README.md) | [LLM recovery entry](testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/integrations/recovery_checkpoint/AGENTS.md)
 
 **Status:** TESTING / NO NEW AUTHORIZATION  
 **Architecture:** Cognitive Architecture (experimental)  

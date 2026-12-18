@@ -53,3 +53,7 @@ The review-read action returns exact selected records and local UTC capture time
 `python -B operational_handoff.py state --db PATH` uses the core lifecycle view. CSV and emergency modes distinguish the latest finish/abort closure from the last successful finish. Null, empty and nonempty notes remain distinct; note text is not stripped. Installed paths use `runtime/operational_handoff.py`.
 
 No bus restriction is inferred. Optional `--constraints FILE` accepts a JSON list of objects with nonempty `text` and `source_ref` strings, supplied for this invocation. These are participant reports, not verified authorization. Without the flag, constraint status is NOT_SUPPLIED; this does not cancel any applicable restriction. TRACER_ROOT/TRACER_DB overrides are supported.
+
+## Capture wrapper revision 2 / installation r9
+
+Successful wrapper calls forward checkpoint/status stderr while keeping JSON stdout separate. Snapshot refuses an existing derived readback (including a symlink) before creating the backup; the copy itself uses exclusive private-file creation. Choose a fresh output/readback pair. A local readback copy establishes byte correspondence, not independently retrieved remote durability. Core object/string calls remain available when temporary CLI transport is unnecessary; retain source captures and recovery evidence.

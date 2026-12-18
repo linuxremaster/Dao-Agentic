@@ -24,3 +24,7 @@ The clean r8 seed is for a new installation. Preserve existing live databases,
 captures and matching runtimes with their established recovery procedure. Do
 not replace lost history with the clean seed or infer a completed live upgrade.
 No semantic owner, recording quota, review schedule or authorization is added.
+
+Capture repair r9 - 2026-12-17
+
+Capture wrapper revision 2 exposes successful checkpoint stderr and creates readback copies exclusively, with an occupied-path preflight before backup. The core event format, pinned kernel, active gate, review cadence and previously retained history are unchanged. r8 remains recoverable as the immediate predecessor. The portable r8-to-r9 source patch is retained inside the r9 archive.

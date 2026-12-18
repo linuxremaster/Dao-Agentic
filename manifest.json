@@ -39,7 +39,7 @@
     },
     "temporal_notepad_tracer": {
       "name": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/README.txt",
-      "sha256": "ffd25a5536a5eb2fda1d7b1859bcc59feba2ba68509470d65b5d939435dce427",
+      "sha256": "0b2d9cc2efc18c82238925ce1fce1cb8acb292198a20abb57f1cca3476cd6e55",
       "role": "current experimental ordinary-work Tracer; paired inference checkpoints in existing preparation/closure; retained action recording and source recovery",
       "status": "v0.6.13 experimental main release",
       "report": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/README.txt",
@@ -59,7 +59,7 @@
       "executable": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/notepad.py",
       "executable_sha256": "c35264949304d24cebddd6a662763f6bc29a0bb4d20ef33f6b697fa58d57331a",
       "checkpoint_reconstruction": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/CHECKPOINT_RECONSTRUCTION.json",
-      "package_revision": 8,
+      "package_revision": 9,
       "chat_feedback": {
         "version": "0.3.1",
         "name": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/integrations/chat_feedback/README.md",
@@ -79,23 +79,25 @@
         "human": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/integrations/recovery_checkpoint/README.md"
       },
       "offline_installation": {
-        "version": "0.6.13-r8",
-        "archive": "testing/TEMPORAL_NOTEPAD_TRACER_INSTALLATION_v0.6.13-r8/Dao-Temporal-Notepad-Tracer-v0.6.13-r8-installation.zip",
-        "sha256": "e504526eee121f68c0c7d71af7c7011c5a86842f70898dea4963c21ae9f0d808",
+        "version": "0.6.13-r9",
+        "archive": "testing/TEMPORAL_NOTEPAD_TRACER_INSTALLATION_v0.6.13-r9/Dao-Temporal-Notepad-Tracer-v0.6.13-r9-installation.zip",
+        "sha256": "cf4fb7027a623e79211c6d91e57e604c22e932da1e405624de0cb01120beb10b",
         "installer": "install.py inside archive",
-        "instructions": "testing/TEMPORAL_NOTEPAD_TRACER_INSTALLATION_v0.6.13-r8/README.md",
+        "instructions": "testing/TEMPORAL_NOTEPAD_TRACER_INSTALLATION_v0.6.13-r9/README.md",
         "inventory": "BUNDLE_SHA256SUMS.txt inside archive",
-        "distribution": "testing/TEMPORAL_NOTEPAD_TRACER_INSTALLATION_v0.6.13-r8/DISTRIBUTION.json",
+        "distribution": "testing/TEMPORAL_NOTEPAD_TRACER_INSTALLATION_v0.6.13-r9/DISTRIBUTION.json",
         "license": "MPL-2.0",
         "seed": "clean initialized SQLite only"
       },
       "capture_revision": {
-        "version": "1",
+        "version": "2",
         "executable": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/local_capture.py",
-        "sha256": "eb95a5eb0b11baad434dc506ac4e67b657b63d48e9206944636a48b8d82ead34",
+        "sha256": "4bf5f4713885b899ee22e52a74072dc98e803df406c0eff13d26f3a11ba7b173",
         "procedure": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/LOCAL_CAPTURE_PROCEDURE.md",
-        "reconstruction": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/PRE_SEND_CAPTURE_RECONSTRUCTION.patch",
-        "public_first_use": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/PRE_SEND_FIRST_USE_PUBLIC.json"
+        "reconstruction": "testing/TEMPORAL_NOTEPAD_TRACER_INSTALLATION_v0.6.13-r9/Dao-Temporal-Notepad-Tracer-v0.6.13-r9-installation.zip",
+        "public_first_use": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/PRE_SEND_FIRST_USE_PUBLIC.json",
+        "prior_reconstruction": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/PRE_SEND_CAPTURE_RECONSTRUCTION.patch",
+        "reconstruction_member": "history/R8_TO_R9_SOURCE.patch"
       },
       "prior_offline_installation": {
         "version": "0.6.13-r5",
@@ -119,13 +121,24 @@
         "license": "MPL-2.0",
         "seed": "clean initialized SQLite only"
       },
-      "source_repair_revision": "r8",
-      "bounded_repair_verification": "verification/BOUNDED_REPAIRS_2026-12-16.md",
+      "source_repair_revision": "r9",
+      "bounded_repair_verification": "verification/BOUNDED_REPAIRS_2026-12-17.md",
       "operational_handoff": {
         "version": "0.2",
         "executable": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/operational_handoff.py",
         "executable_sha256": "700462dc1cbe7e31a659cb00a298c65a90c917264207adcf6c0ef326453bd60c",
         "tests": "testing/TEMPORAL_NOTEPAD_TRACER_v0.6.13/test_operational_handoff.py"
+      },
+      "preserved_r8_offline_installation": {
+        "version": "0.6.13-r8",
+        "archive": "testing/TEMPORAL_NOTEPAD_TRACER_INSTALLATION_v0.6.13-r8/Dao-Temporal-Notepad-Tracer-v0.6.13-r8-installation.zip",
+        "sha256": "e504526eee121f68c0c7d71af7c7011c5a86842f70898dea4963c21ae9f0d808",
+        "installer": "install.py inside archive",
+        "instructions": "testing/TEMPORAL_NOTEPAD_TRACER_INSTALLATION_v0.6.13-r8/README.md",
+        "inventory": "BUNDLE_SHA256SUMS.txt inside archive",
+        "distribution": "testing/TEMPORAL_NOTEPAD_TRACER_INSTALLATION_v0.6.13-r8/DISTRIBUTION.json",
+        "license": "MPL-2.0",
+        "seed": "clean initialized SQLite only"
       }
     },
     "environment": {
