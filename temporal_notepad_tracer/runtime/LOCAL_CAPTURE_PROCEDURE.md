@@ -57,3 +57,7 @@ No bus restriction is inferred. Optional `--constraints FILE` accepts a JSON lis
 ## Capture wrapper revision 2 / installation r9
 
 Successful wrapper calls forward checkpoint/status stderr while keeping JSON stdout separate. Snapshot refuses an existing derived readback (including a symlink) before creating the backup; the copy itself uses exclusive private-file creation. Choose a fresh output/readback pair. A local readback copy establishes byte correspondence, not independently retrieved remote durability. Core object/string calls remain available when temporary CLI transport is unnecessary; retain source captures and recovery evidence.
+
+## Capture wrapper revision 3 / installation r10
+
+Snapshot compares the resolved capture database with the resolved installation database before checking the output or invoking backup. On mismatch it refuses with no backup or readback. Use the matching installation root; custom backup database selection is not supported. A matching path alone does not establish recovery: restore and compare the captured ledger as needed.

@@ -2,7 +2,7 @@
 
 r_t = P(X_t, B_t) = W_t
 
-Pinned release: v0.6.13-r9, capture wrapper revision 2, integrated chat feedback v0.3.1.
+Pinned release: v0.6.13-r10, capture wrapper revision 3, integrated chat feedback v0.3.1.
 Historical core source pins: public cd514da2c8ee0d5c454da36b85c4ec9b1b03b771; private f8a444c82972bcd1133fbad3e045630c6cda817a. Immediate shared capture baseline: r6; see runtime/PRE_SEND_CAPTURE_RECONSTRUCTION.patch.
 
 ## Install in a new sandbox
@@ -55,3 +55,7 @@ Bounded source repairs: runtime/BOUNDED_REPAIR_NOTES.md. Handoff: python -B runt
 ## r9 recovery wrapper repair
 
 Immediate predecessor: r8, retained unchanged in Git. Successful checkpoint status is visible on stderr. Snapshot readback uses exclusive private-file creation and rejects occupied paths before backup. Local readback still establishes only local byte correspondence. Portable source reconstruction: history/R8_TO_R9_SOURCE.patch. Core event format, kernel/gate and clean seed are unchanged. Existing live ledgers are not upgraded or replaced by this clean installer.
+
+## r10 snapshot database binding
+
+Use the normal snapshot command from the installation whose ledger you intend to back up. If the capture database resolves elsewhere, the wrapper refuses before writing either archive. This does not add custom database support or change the ledger, seed, core, kernel, or gate. r9 remains preserved unchanged.

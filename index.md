@@ -2,7 +2,7 @@
 
 Start with the current task and [temporal_notepad_tracer/README.md](temporal_notepad_tracer/README.md). This is navigation, not a semantic owner or action authority.
 
-Current project: `temporal_notepad_tracer/`; release v0.6.13-r9.
+Current project: `temporal_notepad_tracer/`; release v0.6.13-r10.
 Dependencies and exposed interfaces: [temporal_notepad_tracer/DEPENDENCIES.md](temporal_notepad_tracer/DEPENDENCIES.md).
 
 Current owners (exact bytes and stated scope retained):

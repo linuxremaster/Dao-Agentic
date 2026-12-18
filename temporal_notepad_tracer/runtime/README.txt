@@ -61,4 +61,6 @@ public-safe observed first use; exact private source records are retained separa
 Preserved packaging revision 8: operational handoff v0.2, bridge v0.3.1, and cache-safe entry points.
 Core event format, kernel and historical replay remain v0.6.13. See BOUNDED_REPAIR_NOTES.md.
 
-Current packaging revision 9: capture wrapper revision 2 forwards checkpoint stderr on successful calls and refuses an occupied derived readback before backup. The actual copy uses exclusive creation to reject a destination appearing after that check. Existing event format, kernel, gate, notes and core APIs remain v0.6.13. r8 is preserved unchanged.
+Historical packaging revision 9: capture wrapper revision 2 forwards checkpoint stderr on successful calls and refuses an occupied derived readback before backup. The actual copy uses exclusive creation to reject a destination appearing after that check. Existing event format, kernel, gate, notes and core APIs remain v0.6.13. r8 is preserved unchanged.
+
+Packaging revision 10: capture wrapper revision 3 refuses snapshot when its resolved database differs from the installation database. Custom paths still work for capture/status; snapshot does not back up a different database.

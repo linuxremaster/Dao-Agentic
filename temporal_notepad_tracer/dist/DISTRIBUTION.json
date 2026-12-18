@@ -1,14 +1,14 @@
 {
-  "version": "0.6.13-r9",
-  "archive": "Dao-Temporal-Notepad-Tracer-v0.6.13-r9-installation.zip",
-  "sha256": "cf4fb7027a623e79211c6d91e57e604c22e932da1e405624de0cb01120beb10b",
-  "bytes": 140901,
-  "predecessor": "v0.6.13-r8",
-  "predecessor_sha256": "e504526eee121f68c0c7d71af7c7011c5a86842f70898dea4963c21ae9f0d808",
-  "runtime_inventory_sha256": "3d3b075cde6de5ba9e531e7303fcfe675ca05b1dd271136fed4f1c1e847786a6",
-  "inventory_sha256": "f7fd9684aa2ef9c80a76984168c26b0fc79769c925ab790cca9d529d7195dd62",
+  "version": "0.6.13-r10",
+  "archive": "Dao-Temporal-Notepad-Tracer-v0.6.13-r10-installation.zip",
+  "sha256": "817df5833b936f3862647d1062a71a36620670a5f9cce12b7f63f7761b93d10e",
+  "bytes": 141126,
+  "predecessor": "v0.6.13-r9",
+  "predecessor_sha256": "cf4fb7027a623e79211c6d91e57e604c22e932da1e405624de0cb01120beb10b",
+  "runtime_inventory_sha256": "193499f1f3bda507eb30bffdcf0b337acbd2eb9db792c4942f0a702eb593883b",
+  "inventory_sha256": "a703b76ab1c88cb692cdcfb2e9521d63480a846531b7975ea764f1b92fc6a307",
   "file_count": 40,
   "seed": "unchanged clean r8 initialization; no live ledger",
-  "source_reconstruction": "history/R8_TO_R9_SOURCE.patch inside archive",
-  "verification": "temporal_notepad_tracer/verification/LAYOUT_2026-12-18.md"
+  "source_reconstruction": "../verification/R9_TO_R10_SOURCE.patch (payload paths relative to extracted ZIP)",
+  "verification": "temporal_notepad_tracer/verification/SNAPSHOT_BINDING_R10.md"
 }

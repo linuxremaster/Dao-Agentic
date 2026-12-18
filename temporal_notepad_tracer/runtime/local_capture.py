@@ -9,7 +9,7 @@ import argparse, base64, hashlib, json, os, shutil, sqlite3, subprocess, sys, te
 from pathlib import Path
 from datetime import datetime, timezone
 
-CAPTURE_REVISION = 2
+CAPTURE_REVISION = 3
 
 def _root():
     if os.environ.get('TRACER_ROOT'): return Path(os.environ['TRACER_ROOT']).resolve()
@@ -190,6 +190,9 @@ def main():
     elif a.cmd == "review-read":
         print(json.dumps(review_read(a.target_ref, a.draft_ref, a.source_ref), ensure_ascii=True))
     elif a.cmd == 'snapshot':
+        install_db = (ROOT / 'state' / 'operational.sqlite').resolve()
+        if DB.resolve() != install_db:
+            p.error('snapshot database differs from installation database; no backup written')
         output = Path(a.output).resolve()
         readback = output.with_suffix('.readback.zip') if output.suffix == '.zip' else Path(str(output) + '.readback')
         if readback.exists() or readback.is_symlink():

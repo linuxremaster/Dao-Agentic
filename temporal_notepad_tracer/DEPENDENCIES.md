@@ -1,6 +1,6 @@
 # Current dependency and operation map
 
-Release: v0.6.13-r9. All standalone installation inputs are below this project root.
+Release: v0.6.13-r10. All standalone installation inputs are below this project root.
 Python 3.11+, its standard library and SQLite are the system requirements.
 
 runtime/notepad.py imports runtime/academic_evidence.py plus the standard library.
@@ -18,7 +18,7 @@ Notepad contract's testing designation does not classify the primary Tracer proj
 
 install.py, seed/initial.sqlite, history/, START_HERE.md and LICENSE are required
 offline installation/recovery inputs. BUNDLE_SHA256SUMS.txt and runtime/SHA256SUMS.txt
-are the unchanged r9 installation inventories. dist/ contains the unchanged ZIP.
+are the r10 installation inventories. dist/ contains r10 and the unchanged r9 ZIP.
 Bundled historical replay/reconstruction resources serve current recovery and are
 retained inside this installation; superseded repository releases are in archive/.
 
