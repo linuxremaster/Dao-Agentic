@@ -1,0 +1,41 @@
+# Temporal Notepad Tracer
+
+This is the primary project for normal operational work, development and chat.
+The current release is v0.6.13-r9, with core/event format 0.6.13 and capture revision 2.
+The purpose is improved judgment and reasoning continuity through environmental
+feedback in coupled human-LLM work. Efficacy remains an empirical question.
+
+Everything needed for the standalone runtime and offline installation is in this
+folder. Python 3.11+ with standard-library SQLite is required; no third-party Python
+packages are required. See [DEPENDENCIES.md](DEPENDENCIES.md) for exact roles.
+
+- `runtime/`: current core, source recovery, actions, graph, handoff, capture and bridge/checkpoint integrations.
+- `install.py`, `seed/`, `BUNDLE_SHA256SUMS.txt`: verified r9 installation source.
+- `dist/`: the same byte-identical r9 ZIP and its distribution metadata.
+- `policy/`: current governing sources, with their original bytes and scope.
+- `reference/`: current method/archival guidance and explicitly labeled source provenance.
+- `tests/`: installation and layout verification; private retrieval tests where present.
+- `history/`: recovery documentation and reconstruction required by the current r9 package.
+- `retrieval_live/`, when present: optional private retrieval/currentness extension, not a core import or mandatory controller.
+
+From this folder, install into a NEW destination outside the source tree:
+
+    python -B install.py install --destination /chosen/path/tracer-run
+
+For an existing run, preserve and restore its matching snapshot; never replace
+missing history with seed/initial.sqlite. Read START_HERE.md and the installed
+runtime/integrations/recovery_checkpoint/AGENTS.md. The complete core API remains
+available. Capture remains explicit; no native host interception is introduced.
+
+The r9 base is unchanged and its inventory covers the installation payload. The
+repository-root SHA256SUMS.txt covers the full project, optional material and archive.
+The current r9 inventory/installer does not copy optional repository extensions.
+Canonical source ownership is distinct from the bundled pinned kernel representation.
+The separate full Temporal Notepad state contract retains its own testing status;
+that status does not designate the Tracer project as an ablation candidate.
+
+The complete predecessor repository is retained under ../archive/ with an exact
+path map. Old source paths, candidates and prior versions are historical routes.
+Existing external installations are not relocated or upgraded by this repository
+change. Migration of a live run requires its own matching runtime/database/evidence
+recovery, not directory-name inference. No cognitive-effect claim follows from this layout.
