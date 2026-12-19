@@ -19,7 +19,8 @@ Notepad contract's testing designation does not classify the primary Tracer proj
 
 install.py, seed/initial.sqlite, history/, START_HERE.md and LICENSE are required
 offline installation/recovery inputs. BUNDLE_SHA256SUMS.txt and runtime/SHA256SUMS.txt
-are the r11 installation inventories. dist/ contains r11 and the unchanged r9 and r10 ZIPs.
+are the r11 installation inventories. dist/ indexes checksum-pinned r11, r10 and r9
+ZIPs on the distribution branch; an ordinary source checkout needs none of them.
 Bundled historical replay/reconstruction resources serve current recovery and are
 retained inside this installation; superseded repository releases are in archive/.
 

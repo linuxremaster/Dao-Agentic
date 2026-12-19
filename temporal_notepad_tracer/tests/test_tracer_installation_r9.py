@@ -10,7 +10,9 @@ import unittest
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-ARCHIVE = ROOT / 'dist/Dao-Temporal-Notepad-Tracer-v0.6.13-r9-installation.zip'
+ARCHIVE = (ROOT.parent / 'archive/before-tracer-root-2026-12-18/testing'
+           / 'TEMPORAL_NOTEPAD_TRACER_INSTALLATION_v0.6.13-r9'
+           / 'Dao-Temporal-Notepad-Tracer-v0.6.13-r9-installation.zip')
 
 
 class InstallationR9Tests(unittest.TestCase):
