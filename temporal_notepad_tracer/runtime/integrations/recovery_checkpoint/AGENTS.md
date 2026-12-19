@@ -1,9 +1,0 @@
-# LLM recovery entry point - MPL-2.0
-
-r_t = P(X_t, B_t) = W_t
-
-Restore the newest private snapshot in a fresh directory. Read START_HERE.md and the latest handoff; recover pending packet or previous closure before dependent work. Preserve source; expose only material deltas. Use the actual recorded criterion, current evidence and operator authorization. Do not infer a missing event or host ID.
-
-Use checkpoint.py run for begin/finish/abort (or run --bridge for host readback); it emits the derived count and due milestone to stderr before and after invocation. For direct CLI use, invoke status after closure and before next work. Every 10 recorded finish/abort events, perform a full current-purpose, criterion, evidence/currentness and context review under the existing kernel; recalibrate only at a material trigger. Save concrete changes or no-change findings and outstanding gaps in a dated handoff in evidence/. Back up the whole installation with SQLite online backup, publish the private archive to operator-approved durable storage, retrieve it independently, compare bytes and acknowledge with its exact locator and handoff path. Publish only shared operational content to both repositories. A due milestone stays due until an archive covering it has a matching receipt; missing receipts can be recovered separately. Off-cycle handoffs are allowed and do not reset the next multiple of ten. Do not interrupt an actual pending inference to manufacture a closure. Resume overdue work at next available entry.
-
-Host invocations and remote receipt delivery are explicit. Counter measures recorded closures, not unseen host turns. Do not treat count, hash, note, or checkpoint as evidence of judgment quality. Retain the original database and captures; do not replace a lost run with a seed under the same identity. No new evaluator or kernel change.

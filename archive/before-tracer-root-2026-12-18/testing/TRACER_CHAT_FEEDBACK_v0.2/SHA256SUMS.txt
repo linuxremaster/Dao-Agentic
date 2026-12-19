@@ -1,3 +1,0 @@
-43c68d55aad20c8efac7345319d88f6f2293de84b0cc474d00cbabf7283530dd  chat_feedback.py
-44d0e0fa345b55b057ad036cd5c6f2e1c71b9c745bd4ace0fd5e6f52ad066185  DOT_TO_v0.2.diff
-8ffc667b133cab3c23f04b3f441d8450c8dab775a190b40acb0b7bceb74eb3f9  README.md
