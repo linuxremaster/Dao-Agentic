@@ -61,10 +61,11 @@
       "kernel_sha256": "b0cf08e3c114baaf0d45c1365b6d82ab33abc872a65cac8b39b496343598d9d4",
       "offline_installation": {
         "version": "0.6.13-r11",
-        "archive": "temporal_notepad_tracer/dist/Dao-Temporal-Notepad-Tracer-v0.6.13-r11-installation.zip",
+        "archive": "https://github.com/linuxremaster/Dao-Agentic/blob/b1d0fa28498f3ca1d6053e6b5712aeef0bc54fe3/Dao-Temporal-Notepad-Tracer-v0.6.13-r11-installation.zip",
         "sha256": "7e0b8907e4c82052b6dcab711fb095c3085d8b651c3e34712e3872934d454b89",
         "installer": "temporal_notepad_tracer/install.py",
-        "instructions": "temporal_notepad_tracer/START_HERE.md"
+        "instructions": "temporal_notepad_tracer/START_HERE.md",
+        "archive_filename": "Dao-Temporal-Notepad-Tracer-v0.6.13-r11-installation.zip"
       },
       "dependencies": "temporal_notepad_tracer/DEPENDENCIES.md",
       "verification": "temporal_notepad_tracer/verification/PACKAGING_R11.md"

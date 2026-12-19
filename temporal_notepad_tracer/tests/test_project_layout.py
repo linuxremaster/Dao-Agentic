@@ -45,12 +45,24 @@ class ProjectLayoutTests(unittest.TestCase):
                   'policy/temporal_notepad.md','policy/repository_stewardship.md']:
             self.assertTrue((PROJECT/p).is_file(),p)
 
-    def test_current_base_and_distribution_are_byte_identical_and_install_from_folder(self):
+    def test_downloaded_distribution_matches_source(self):
+        downloads=os.environ.get('TRACER_ARCHIVE_DIR')
+        if not downloads:
+            self.skipTest('set TRACER_ARCHIVE_DIR to compare the independently downloaded ZIP')
         dist=json.loads((PROJECT/'dist/DISTRIBUTION.json').read_text())
-        archive=PROJECT/'dist'/dist['archive']
+        archive=Path(downloads)/dist['archive']
         self.assertEqual(hashlib.sha256(archive.read_bytes()).hexdigest(),dist['sha256'])
+        expected={line.split('  ',1)[1] for line in (PROJECT/'BUNDLE_SHA256SUMS.txt').read_text().splitlines()}
+        expected.add('BUNDLE_SHA256SUMS.txt')
         with zipfile.ZipFile(archive) as z:
+            self.assertEqual(len(z.namelist()),dist['file_count'])
+            self.assertEqual(set(z.namelist()),expected)
             for name in z.namelist():self.assertEqual((PROJECT/name).read_bytes(),z.read(name),name)
+
+    def test_current_base_installs_offline_without_distribution_zip(self):
+        dist=json.loads((PROJECT/'dist/DISTRIBUTION.json').read_text())
+        self.assertFalse(list((PROJECT/'dist').glob('*.zip')))
+        self.assertEqual(dist['download_url'],dist['storage']['installers'][0]['file_url'])
         spec=importlib.util.spec_from_file_location('layout_installer',PROJECT/'install.py')
         installer=importlib.util.module_from_spec(spec);spec.loader.exec_module(installer)
         self.assertEqual(installer.verify(PROJECT,'BUNDLE_SHA256SUMS.txt'),dist['file_count']-1)

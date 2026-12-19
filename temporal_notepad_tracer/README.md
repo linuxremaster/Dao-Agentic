@@ -11,7 +11,7 @@ packages are required. See [DEPENDENCIES.md](DEPENDENCIES.md) for exact roles.
 
 - `runtime/`: current core, source recovery, actions, graph, handoff, capture and bridge/checkpoint integrations.
 - `install.py`, `seed/`, `BUNDLE_SHA256SUMS.txt`: verified r11 installation source.
-- `dist/`: the current r11 ZIP, preserved r9 and r10 ZIPs, and distribution metadata.
+- [`dist/`](dist/README.md): checksum-pinned downloads for r11, r10, and r9. Installer ZIPs are kept on the separate distribution branch, not in the main checkout.
 - `policy/`: current governing sources, with their original bytes and scope.
 - `reference/`: current method/archival guidance and explicitly labeled source provenance.
 - `tests/`: installation and layout verification; private retrieval tests where present.

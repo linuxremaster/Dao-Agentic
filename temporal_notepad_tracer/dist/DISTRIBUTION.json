@@ -10,5 +10,35 @@
   "file_count": 37,
   "seed": "unchanged clean r8 initialization; no live ledger",
   "source_reconstruction": "../verification/R10_TO_R11_SOURCE.patch (payload paths relative to extracted ZIP)",
-  "verification": "temporal_notepad_tracer/verification/PACKAGING_R11.md"
+  "verification": "temporal_notepad_tracer/verification/PACKAGING_R11.md",
+  "storage": {
+    "kind": "git_distribution_branch",
+    "branch": "distribution/tracer-installers",
+    "commit": "b1d0fa28498f3ca1d6053e6b5712aeef0bc54fe3",
+    "archive_paths": "ZIPs are not part of the source checkout",
+    "installers": [
+      {
+        "version": "0.6.13-r11",
+        "name": "Dao-Temporal-Notepad-Tracer-v0.6.13-r11-installation.zip",
+        "sha256": "7e0b8907e4c82052b6dcab711fb095c3085d8b651c3e34712e3872934d454b89",
+        "file_url": "https://github.com/linuxremaster/Dao-Agentic/blob/b1d0fa28498f3ca1d6053e6b5712aeef0bc54fe3/Dao-Temporal-Notepad-Tracer-v0.6.13-r11-installation.zip",
+        "raw_url": "https://raw.githubusercontent.com/linuxremaster/Dao-Agentic/b1d0fa28498f3ca1d6053e6b5712aeef0bc54fe3/Dao-Temporal-Notepad-Tracer-v0.6.13-r11-installation.zip"
+      },
+      {
+        "version": "0.6.13-r10",
+        "name": "Dao-Temporal-Notepad-Tracer-v0.6.13-r10-installation.zip",
+        "sha256": "817df5833b936f3862647d1062a71a36620670a5f9cce12b7f63f7761b93d10e",
+        "file_url": "https://github.com/linuxremaster/Dao-Agentic/blob/b1d0fa28498f3ca1d6053e6b5712aeef0bc54fe3/Dao-Temporal-Notepad-Tracer-v0.6.13-r10-installation.zip",
+        "raw_url": "https://raw.githubusercontent.com/linuxremaster/Dao-Agentic/b1d0fa28498f3ca1d6053e6b5712aeef0bc54fe3/Dao-Temporal-Notepad-Tracer-v0.6.13-r10-installation.zip"
+      },
+      {
+        "version": "0.6.13-r9",
+        "name": "Dao-Temporal-Notepad-Tracer-v0.6.13-r9-installation.zip",
+        "sha256": "cf4fb7027a623e79211c6d91e57e604c22e932da1e405624de0cb01120beb10b",
+        "file_url": "https://github.com/linuxremaster/Dao-Agentic/blob/b1d0fa28498f3ca1d6053e6b5712aeef0bc54fe3/Dao-Temporal-Notepad-Tracer-v0.6.13-r9-installation.zip",
+        "raw_url": "https://raw.githubusercontent.com/linuxremaster/Dao-Agentic/b1d0fa28498f3ca1d6053e6b5712aeef0bc54fe3/Dao-Temporal-Notepad-Tracer-v0.6.13-r9-installation.zip"
+      }
+    ]
+  },
+  "download_url": "https://github.com/linuxremaster/Dao-Agentic/blob/b1d0fa28498f3ca1d6053e6b5712aeef0bc54fe3/Dao-Temporal-Notepad-Tracer-v0.6.13-r11-installation.zip"
 }
