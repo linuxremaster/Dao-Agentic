@@ -53,8 +53,8 @@ class ProjectLayoutTests(unittest.TestCase):
             for name in z.namelist():self.assertEqual((PROJECT/name).read_bytes(),z.read(name),name)
         spec=importlib.util.spec_from_file_location('layout_installer',PROJECT/'install.py')
         installer=importlib.util.module_from_spec(spec);spec.loader.exec_module(installer)
-        self.assertEqual(installer.verify(PROJECT,'BUNDLE_SHA256SUMS.txt'),39)
-        self.assertEqual(installer.verify_runtime(PROJECT),31)
+        self.assertEqual(installer.verify(PROJECT,'BUNDLE_SHA256SUMS.txt'),dist['file_count']-1)
+        self.assertEqual(installer.verify_runtime(PROJECT),17)
         with tempfile.TemporaryDirectory() as temp:
             destination=Path(temp)/'run'
             p=subprocess.run([sys.executable,'-B',str(PROJECT/'install.py'),'install','--destination',str(destination)],capture_output=True,text=True,check=True)

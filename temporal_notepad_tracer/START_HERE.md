@@ -1,61 +1,98 @@
-# Temporal Notepad Tracer - offline installation / recovery
+# Temporal Notepad Tracer: operations and recovery
 
-r_t = P(X_t, B_t) = W_t
+**Package v0.6.13-r11.** Core/event format 0.6.13, capture wrapper revision 3, chat feedback v0.3.1. This packaging revision changes navigation and file placement, not the core, kernel, gate, seed, or capture behavior. All commands below run from the extracted package or installation root.
 
-Pinned release: v0.6.13-r10, capture wrapper revision 3, integrated chat feedback v0.3.1.
-Historical core source pins: public cd514da2c8ee0d5c454da36b85c4ec9b1b03b771; private f8a444c82972bcd1133fbad3e045630c6cda817a. Immediate shared capture baseline: r6; see runtime/PRE_SEND_CAPTURE_RECONSTRUCTION.patch.
+## Install or resume
 
-## Install in a new sandbox
+Requires Python 3.11+ with standard-library SQLite. Offline installation needs no network or third-party packages; optional external evidence retrieval needs network access.
 
-Requires Python 3.11+ with its sqlite3 module and standard library; no pip dependencies. Actual recovery performed on Python 3.13.5 / SQLite 3.46.1. External web/connector access is a host capability, not an installable Python dependency. The current package's HTTPS scholarly retrieval needs network access; the offline installation does not.
+```sh
+python -B install.py install --destination /new/tracer
+cd /new/tracer
+python -B install.py inspect --installation .
+python -B runtime/notepad.py --db state/operational.sqlite resume
+```
 
-Extract ZIP into a new directory. From that directory:
+The seed is for a new run, not a replacement for lost history. For an existing run, use its matching snapshot and installer to restore into a new directory. Recover a pending packet or explicitly abort it; never manufacture closure to migrate.
 
-    python -B install.py install --destination /path/to/new/tracer
-    cd /path/to/new/tracer
-    python -B install.py inspect --installation .
+## Record ordinary work
 
-`seed/initial.sqlite` contains only the initialization event and exact pinned kernel. Each install copies it into `state/operational.sqlite`. Preserve existing live runs; never use seed as a substitute for missing live history. See `runtime/README.txt` and `runtime/research/OPERATIONAL_MEMORY.md`.
+`r_t = P(X_t, B_t)`: select a working view under the actual criterion; it may equal the source. Prune the view, not the source. Put the exact request, current state, and material source blocks in REQUEST.json. Supply the preparation packet before dependent work.
 
-## Work and recovery
+```sh
+python -B runtime/notepad.py --db state/operational.sqlite begin --context REQUEST.json --criterion CRITERION
+python -B runtime/notepad.py --db state/operational.sqlite finish --turn TURN --response REPLY.txt --next-inference-note NOTE.txt
+python -B runtime/notepad.py --db state/operational.sqlite abort --turn TURN --reason REASON --next-inference-note NOTE.txt
+```
 
-    python -B runtime/notepad.py --db state/operational.sqlite resume
-    python -B runtime/notepad.py --db state/operational.sqlite begin --context REQUEST.json --criterion CRITERION
-    python -B runtime/notepad.py --db state/operational.sqlite finish --turn TURN --response REPLY.txt --next-inference-note NOTE.txt
+Finish or abort once, using the actual reply or reason. A note records only a change in criterion, evidence, decision, action, or blocker that matters next. Omit the flag for null; an empty file records explicit no-change. The next packet carries the immediately preceding closure note even with `--no-feedback`; it remains participant-reported context, not a new criterion. The template at [runtime/OPERATIONAL_RECORD_TEMPLATE.json](runtime/OPERATIONAL_RECORD_TEMPLATE.json) is optional, not a runtime schema.
 
-Supply the emitted packet before dependent work. Retain only material deltas in NOTE.txt; empty is valid. Use the bridge for actual host-read message objects, see runtime/integrations/chat_feedback/README.md. For a pending turn, recover the existing packet; do not manufacture a reply. Store raw captures under `evidence/` with recoverable references; record any external reference that cannot be relocated. Host invocation remains explicit.
+Use `runtime/local_capture.py` for status, begin, action, claims, finish and snapshot. `TRACER_ROOT` and `TRACER_DB` select an installation and ledger when needed. The action wrapper commits the start before execution and records return code plus exact stdout/stderr or launch error. Use the core's `import-action-start` before an external operation when possible and `import-action-result` afterward; those records are participant imports, not local execution or proof of original timing. Bind material decisions to actual source/action records and external effects to actual receipts. Preserve exact emitted replies even if evidence binding is missing.
 
-## Snapshot the whole installation
+```sh
+python -B runtime/operational_handoff.py state --db state/operational.sqlite
+python -B runtime/operational_handoff.py csv --db state/operational.sqlite
+python -B runtime/operational_handoff.py emergency --db state/operational.sqlite
+```
 
-Pause concurrent writes and capture-file edits. Use a new output path outside the live installation:
+Handoff separates latest closure from last successful finish and preserves null, empty, and nonempty notes. Optional `--constraints FILE` supplies a JSON array of objects with nonempty `text` and `source_ref`; these are participant reports. Omission means NOT_SUPPLIED, not the absence of restrictions. Core source recovery, sequences, academic retrieval and read-only graph remain available through their CLI help.
 
-    python -B install.py backup --installation . --output /separate/storage/tracer-private-snapshot.zip
+## Capture a host-message pair
 
-The snapshot contains the exact runtime, clean seed, current SQLite snapshot and local evidence directory, with a byte inventory. Save it outside the disposable sandbox (private durable storage). Keep old snapshots until a newer snapshot is recovered. The ZIP is not encrypted; store it privately or encrypt it using a separate key and trusted storage. Do not publish live database snapshots to the public repository.
+Use actual host-read JSON with `channel`, `author` (user or aeon), `message_id`, and `content.text`. Files or stdin (`-`) are accepted. Before-dependent-work capture and retrospective capture are not equivalent.
 
-## Restore a private snapshot
+```sh
+python -B runtime/integrations/chat_feedback/chat_feedback.py --tracer-dir runtime --db state/operational.sqlite chat-begin --request REQUEST.json --criterion CRITERION
+python -B runtime/integrations/chat_feedback/chat_feedback.py --tracer-dir runtime --db state/operational.sqlite chat-finish --turn TURN --request-id ID --reply REPLY.json --next-inference-note NOTE.txt
+python -B runtime/integrations/chat_feedback/chat_feedback.py --tracer-dir runtime --db state/operational.sqlite chat-readback --reply REPLY.json
+python -B runtime/integrations/chat_feedback/chat_feedback.py --tracer-dir runtime --db state/operational.sqlite backup --output NEW_DB_PATH
+```
 
-Extract the snapshot ZIP into a fresh directory and run:
+Repeat `--recover FINISH_EVENT` or `--recover-sequence EVENT` when that earlier record matters. Conflicting repeated closure notes are rejected. Readback matches the supplied object against the stored binding.
 
-    python -B install.py install --destination /path/to/recovered/tracer --resume-snapshot
-    python -B /path/to/recovered/tracer/install.py inspect --installation /path/to/recovered/tracer
+## Manual pre-send review
 
-This copies the recorded database and evidence to a new installation. No source rewriting, no missing-event backfill. The default install without --resume-snapshot deliberately uses the clean seed instead.
+When requested or warranted, save an exact UTF-8 draft before checking it. Use optional repeatable `--source-ref` for applicable recorded source events.
 
-The historical predecessor README is in history/; full predecessors are retained in Git. New installer is a separate packaging layer, not a change to the pinned Tracer executable or kernel.
+```sh
+python -B runtime/local_capture.py action --target-ref BEGIN -- cat DRAFT.txt
+python -B runtime/local_capture.py action --target-ref BEGIN -- python -B runtime/local_capture.py review-read --target-ref BEGIN --draft-ref DRAFT_RESULT --source-ref SOURCE_EVENT
+```
 
-## Ten-turn recovery
+Use the returned request, source and draft in a subsequent manual review before sending. Record any concrete conflict, disposition and changed text through the existing action mechanism. Preserve draft, selected text and actual emitted result. A hold means do not perform the held action. Missing records stay missing; do not invent revisions or backdate receipts. The read returns exact local records and hashes; it neither interprets the draft, intercepts send, nor proves provider delivery or use in the decision. [ACTIVE_GATE.txt](runtime/ACTIVE_GATE.txt) is the readable copy generated from the versioned Python requirement, not runtime configuration.
 
-LLM entry point: `runtime/integrations/recovery_checkpoint/AGENTS.md`. Human commands: `runtime/integrations/recovery_checkpoint/README.md`. The counter derives from recorded finish/abort events. Each multiple of ten requires a recovery review, private backup and handoff. Use the checkpoint wrapper for subsequent recorded turns. Preserve the external archive receipt separately. No native host interception.
+## Ten recorded closures and recovery
 
-Manual pre-send review: see runtime/LOCAL_CAPTURE_PROCEDURE.md. Use runtime/local_capture.py review-read through the existing action wrapper; no native send hook.
+The [recovery agent entry point](runtime/integrations/recovery_checkpoint/AGENTS.md) remains separate. Every finish or abort counts once, not pending or unrecorded host turns. Use the existing checkpoint wrapper around begin, finish or abort (or `run --bridge chat-begin` / `run --bridge chat-finish`); direct core and bridge calls remain supported. The wrapper keeps checkpoint status on stderr and JSON results on stdout.
 
-Bounded source repairs: runtime/BOUNDED_REPAIR_NOTES.md. Handoff: python -B runtime/operational_handoff.py state --db state/operational.sqlite.
+```sh
+python -B runtime/integrations/recovery_checkpoint/checkpoint.py --db state/operational.sqlite --receipts evidence/checkpoint-receipts status
+python -B runtime/integrations/recovery_checkpoint/checkpoint.py --db state/operational.sqlite --receipts evidence/checkpoint-receipts run begin --context REQUEST.json --criterion CRITERION
+python -B runtime/integrations/recovery_checkpoint/checkpoint.py --db state/operational.sqlite --receipts evidence/checkpoint-receipts run finish --turn TURN --response REPLY.txt --next-inference-note NOTE.txt
+```
 
-## r9 recovery wrapper repair
+At each due milestone, review material purpose, criterion, evidence and context; save findings and recovery steps in `evidence/HANDOFF-*.md`. Do not close a pending turn to hit a quota. Pause writes and edits during backup. Use a new archive path outside the installation. Save the archive in approved private durable storage, retrieve it separately, and record the locator only with matched bytes:
 
-Immediate predecessor: r8, retained unchanged in Git. Successful checkpoint status is visible on stderr. Snapshot readback uses exclusive private-file creation and rejects occupied paths before backup. Local readback still establishes only local byte correspondence. Portable source reconstruction: history/R8_TO_R9_SOURCE.patch. Core event format, kernel/gate and clean seed are unchanged. Existing live ledgers are not upgraded or replaced by this clean installer.
+```sh
+python -B install.py backup --installation . --output /separate/storage/tracer-private-snapshot.zip
+python -B runtime/integrations/recovery_checkpoint/checkpoint.py --db state/operational.sqlite --receipts evidence/checkpoint-receipts ack --archive /path/snapshot.zip --readback /other/readback.zip --external-ref PRIVATE_FILE_LOCATOR --handoff HANDOFF-DATE.md
+```
 
-## r10 snapshot database binding
+Ack checks inventory, readback bytes, archived ledger prefix, and included handoff; it does not upload or verify the supplied locator externally. Keep the receipt alongside the archive and restore it into `evidence/checkpoint-receipts/`. A checkpoint stays due without a valid receipt. An off-cycle backup does not reset the milestone count.
 
-Use the normal snapshot command from the installation whose ledger you intend to back up. If the capture database resolves elsewhere, the wrapper refuses before writing either archive. This does not add custom database support or change the ledger, seed, core, kernel, or gate. r9 remains preserved unchanged.
+For `local_capture.py snapshot`, the capture database must resolve to the installation database; a mismatch writes neither backup nor readback. Use a new output/readback pair. Optional `--restore-to` compares the restored ledger and evidence. A local copy is not independently retrieved remote storage.
+
+Extract a **matching** private snapshot into a new directory; run its installer:
+
+```sh
+python -B install.py install --destination /new/recovered --resume-snapshot
+python -B /new/recovered/install.py inspect --installation /new/recovered
+```
+
+Snapshots include the runtime, current ledger and evidence; they are not encrypted by this package. Keep them private, and keep older snapshots until the new one is independently recovered. Do not publish private ledgers, evidence or captures.
+
+## Where older material went
+
+- [History and exact recovery paths](history/README.md), including the public-safe first-use receipt and precise reconstruction records.
+- [Source references](runtime/research/SOURCE_REFERENCES.md), [operational definitions](runtime/research/OPERATIONAL_MEMORY.md), and [memory research](runtime/research/MEMORY_PRUNING_AND_ABLATION_2026-12-14.md). These are sources, not operating requirements.
+- The immutable r10 ZIP in the project distribution retains all original guides and paths. This r11 guide does not assert host delivery, automatic capture, judgment improvement or migration of any live installation.

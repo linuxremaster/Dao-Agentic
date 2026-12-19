@@ -1,6 +1,6 @@
 # Current dependency and operation map
 
-Release: v0.6.13-r10. All standalone installation inputs are below this project root.
+Release: v0.6.13-r11. All standalone installation inputs are below this project root.
 Python 3.11+, its standard library and SQLite are the system requirements.
 
 runtime/notepad.py imports runtime/academic_evidence.py plus the standard library.
@@ -10,15 +10,16 @@ runtime/integrations/chat_feedback/ is bridge v0.3.1 with explicit host objects.
 runtime/integrations/recovery_checkpoint/ counts recorded closures and preserves
 matching archive receipts. No core module imports the optional retrieval extension.
 
-runtime/DAO_ENVIRONMENT_PLUS_NOTEPAD.md and ACTIVE_GATE.txt retain the exact pinned
-kernel/gate used for replay and packet exposure. policy/ contains the exact current
+runtime/DAO_ENVIRONMENT_PLUS_NOTEPAD.md retains the pinned kernel.
+runtime/notepad.py owns the versioned gate for replay and packets;
+runtime/ACTIVE_GATE.txt is its generated readable copy, not runtime configuration. policy/ contains the exact current
 Environment, Temporal Notepad, combined context, changelog and stewardship sources.
 No semantic version or authorization changes through relocation. The separate full
 Notepad contract's testing designation does not classify the primary Tracer project.
 
 install.py, seed/initial.sqlite, history/, START_HERE.md and LICENSE are required
 offline installation/recovery inputs. BUNDLE_SHA256SUMS.txt and runtime/SHA256SUMS.txt
-are the r10 installation inventories. dist/ contains r10 and the unchanged r9 ZIP.
+are the r11 installation inventories. dist/ contains r11 and the unchanged r9 and r10 ZIPs.
 Bundled historical replay/reconstruction resources serve current recovery and are
 retained inside this installation; superseded repository releases are in archive/.
 

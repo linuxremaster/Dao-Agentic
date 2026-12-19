@@ -14,7 +14,7 @@ import zipfile
 from datetime import datetime, timezone
 
 ROOT = Path(__file__).resolve().parent
-PIN = '193499f1f3bda507eb30bffdcf0b337acbd2eb9db792c4942f0a702eb593883b'
+PIN = '1397afc78e2d5b80376f935669cf14b332d7bafa8730b1a32a246879ad17842a'
 INVENTORY = 'BUNDLE_SHA256SUMS.txt'
 BASE = ('runtime', 'seed', 'history', 'install.py', 'START_HERE.md', 'LICENSE')
 
@@ -146,7 +146,7 @@ def backup(installation, output):
         result = status(stage, snap / 'state.sqlite')
         require(receipt['last_event'] == result['last_event'], 'backup receipt disagrees with snapshot')
         (snap / 'metadata.json').write_text(json.dumps({'captured_utc': datetime.now(timezone.utc).isoformat(),
-            'source_database': str(source), 'format': '0.6.13', 'package_revision': 10,
+            'source_database': str(source), 'format': '0.6.13', 'package_revision': 11,
             'scope': 'single-writer snapshot; evidence files must not be edited during backup', **result}, indent=2)+'\n')
         write_inventory(stage)
         verify(stage, INVENTORY, exact=True)
