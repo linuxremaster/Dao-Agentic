@@ -5,6 +5,7 @@ The primary project for operational work, development and chat is [temporal_note
 - [Current runtime, offline installation and operation](temporal_notepad_tracer/README.md)
 - [Dependencies and source boundaries](temporal_notepad_tracer/DEPENDENCIES.md)
 - [Current source index](index.md)
+- [Reciprocal alignment specification v0.1](Dao-Reciprocal-Alignment-Specification.md) (candidate; not validated)
 - [One archive for all predecessor material](archive/README.md)
 
 Current release: v0.6.13-r11; core/event format 0.6.13; capture revision 3.
