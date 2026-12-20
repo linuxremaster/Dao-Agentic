@@ -2,6 +2,8 @@
 
 Start with the current task and [temporal_notepad_tracer/README.md](temporal_notepad_tracer/README.md). This is navigation, not a semantic owner or action authority.
 
+Candidate [Dao Agentic Constitution v0.1](Dao-Agentic-Constitution.md) and [retrospective audit](Dao-Constitution-Retrospective-Audit.md) (orientation and evidence; not runtime policy).
+
 Candidate alignment requirements for humans and AI: [Reciprocal alignment specification v0.1](Dao-Reciprocal-Alignment-Specification.md) (not runtime policy or a validation claim).
 
 Current project: `temporal_notepad_tracer/`; release v0.6.13-r11.
