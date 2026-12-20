@@ -5,6 +5,7 @@ The primary project for operational work, development and chat is [temporal_note
 - [Current runtime, offline installation and operation](temporal_notepad_tracer/README.md)
 - [Dependencies and source boundaries](temporal_notepad_tracer/DEPENDENCIES.md)
 - [Current source index](index.md)
+- [Dao Agentic Constitution v0.1](Dao-Agentic-Constitution.md) and [retrospective audit](Dao-Constitution-Retrospective-Audit.md) (candidate; not runtime policy)
 - [Reciprocal alignment specification v0.1](Dao-Reciprocal-Alignment-Specification.md) (candidate; not validated)
 - [One archive for all predecessor material](archive/README.md)
 
