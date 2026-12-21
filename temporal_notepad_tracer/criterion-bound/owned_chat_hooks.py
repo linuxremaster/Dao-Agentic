@@ -1,0 +1,169 @@
+"""Opt-in hooks for a serial, application-owned chat handler."""
+from dataclasses import dataclass
+import json
+import os
+from pathlib import Path
+import sqlite3
+import subprocess
+import tempfile
+
+from runtime.integrations.capture_baseline import baseline
+
+ROOT = Path(__file__).resolve().parent
+
+
+@dataclass(frozen=True)
+class VisibleReply:
+    request_id: str
+    reply_id: str
+    text: str
+    sent_at: str | None = None
+
+
+class ChatHooks:
+    """A dedicated ledger and witness per serial handler. No network of its own."""
+
+    def __init__(self, ledger, witness, *, run, enabled):
+        self.ledger = Path(ledger).resolve()
+        self.witness = Path(witness).resolve()
+        if not isinstance(enabled, bool) or not isinstance(run, str) or not run:
+            raise ValueError("explicit Boolean capture setting and run name required")
+        self.run, self.enabled = run, enabled
+
+    def initialize_witness(self):
+        if not self.enabled:
+            raise ValueError("capture is off")
+        self.witness.mkdir(mode=0o700, exist_ok=False)
+        baseline.initialize(self.witness / "host.db", self.run, baseline.HOST)
+
+    def report(self):
+        return baseline.reconcile(self.witness, self.run, self.ledger)
+
+    def _host_write(self, statement, args=()):
+        host = self.witness / "host.db"
+        identity, _ = baseline.read(host, [])
+        if identity != self.run:
+            raise ValueError("witness run mismatch")
+        baseline.write(host, statement, args)
+
+    def _cli(self, *args):
+        if not self.ledger.is_file():
+            raise ValueError("dedicated ledger must already be initialized")
+        result = subprocess.run(
+            [str(ROOT / "tracer"), *map(str, args)], cwd=ROOT,
+            env={**os.environ, "TRACER_DB": str(self.ledger)},
+            capture_output=True, text=True, timeout=20, check=True)
+        return json.loads(result.stdout)
+
+    @staticmethod
+    def _message(path, role, message_id, text, sent_at=None):
+        # Shape required by the existing chat bridge. Use a dedicated ledger:
+        # its legacy event names do not identify the external host.
+        path.write_text(json.dumps({"channel": "chatgpt", "author": role,
+                                   "message_id": message_id, "content": {"text": text},
+                                   "sent_at": sent_at}), encoding="utf-8")
+
+    def handle(self, request_id, text, *, generate, send, read_visible,
+               criterion=None, continue_ref=None, catalog=None, key=None,
+               require_correction=False):
+        """Call only after host idempotency; send once, then independently read."""
+        if not isinstance(request_id, str) or not request_id or not isinstance(text, str):
+            raise ValueError("verified host ID and text required")
+        if (criterion is not None and continue_ref is not None
+                or (catalog is None) != (key is None)
+                or (require_correction and catalog is None)):
+            raise ValueError("invalid criterion or correction selection")
+        if not self.enabled:
+            if require_correction:
+                return {"status": "HELD", "pre_reply": "CAPTURE_OFF"}
+            return {"status": "OFF", "reply_id": send(generate(text, None))}
+        observed = False
+        prep = None
+        pre_reply = "NOT_REQUESTED" if catalog is None else "NOT_VERIFIED"
+        try:
+            # This operation is independent of Tracer preparation/closure.
+            self._host_write("INSERT INTO seen(id,epoch) SELECT ?,max(seq) FROM mode",
+                             (request_id,))
+            observed = True
+        except sqlite3.IntegrityError as exc:
+            # A repeated turn is owned by the application's idempotency handler.
+            raise ValueError("host request already witnessed; do not resend") from exc
+        except (sqlite3.Error, ValueError, OSError):
+            if require_correction:
+                return {"status": "HELD", "pre_reply": "UNKNOWN_WITNESS"}
+            return {"status": "UNKNOWN_WITNESS", "reply_id": send(generate(text, None))}
+
+        def abort_pending(reason):
+            if prep is None:
+                return
+            try:
+                self._cli("abort", "--turn", prep["turn"], "--reason", reason)
+            except (subprocess.SubprocessError, OSError, ValueError):
+                # Do not close a failed or uncertain action as successful.
+                pass
+
+        def settle():
+            if not observed:
+                return False
+            try:
+                self._host_write("UPDATE seen SET settled=1 WHERE id=?", (request_id,))
+            except (sqlite3.Error, ValueError, OSError):
+                return False
+            return True
+
+        with tempfile.TemporaryDirectory(prefix="tracer-hook-") as tmp:
+            req, reply = Path(tmp) / "request.json", Path(tmp) / "reply.json"
+            self._message(req, "user", request_id, text)
+            scope = (["--criterion", criterion] if criterion is not None else
+                     ["--continue-criterion", continue_ref] if continue_ref is not None else
+                     ["--capture-only"])
+            options = [] if catalog is None else ["--correction-catalog", catalog,
+                                                   "--correction-key", key]
+            try:
+                prep = self._cli("chat-begin", "--request", req, *scope, *options)
+            except (subprocess.SubprocessError, OSError, ValueError):
+                pass
+            correction = None if prep is None else prep["criterion_projection"].get("correction")
+            if correction is not None:
+                pre_reply = "SOURCE_VERIFIED"
+            if require_correction and correction is None:
+                abort_pending("Required correction was not verified")
+                settle()
+                return {"status": "HELD", "pre_reply": pre_reply}
+
+            try:
+                draft = generate(text, correction)
+                if not isinstance(draft, str):
+                    raise TypeError("generate must return text")
+                reply_id = send(draft)
+            except Exception:
+                abort_pending("Host generation or send did not return a verifiable result")
+                # A send may have succeeded before the host raised. Do not retry or settle.
+                raise
+
+            try:
+                actual = read_visible(reply_id)
+            except Exception:
+                actual = None
+            if (not isinstance(reply_id, str) or not reply_id or
+                    not isinstance(actual, VisibleReply) or actual.request_id != request_id
+                    or actual.reply_id != reply_id or not isinstance(actual.text, str)):
+                abort_pending("No independent matching visible reply")
+                return {"status": "READBACK_UNKNOWN", "pre_reply": pre_reply,
+                        "reply_id": reply_id}
+
+            result = None
+            if prep is not None:
+                self._message(reply, "aeon", reply_id, actual.text, actual.sent_at)
+                try:
+                    saved = self._cli("chat-finish", "--request-id", request_id,
+                                      "--turn", prep["turn"], "--reply", reply)
+                    checked = self._cli("chat-readback", "--reply", reply)
+                    if saved == checked and checked.get("status") == "MATCH":
+                        result = checked
+                except (subprocess.SubprocessError, OSError, ValueError):
+                    abort_pending("Observed reply could not be verified against ledger")
+            settled = settle()
+            return {"status": "CAPTURED" if result is not None else "CAPTURE_UNVERIFIED",
+                    "pre_reply": pre_reply, "reply_id": reply_id, "capture": result,
+                    "draft_matches_visible": draft == actual.text, "witness_settled": settled}
