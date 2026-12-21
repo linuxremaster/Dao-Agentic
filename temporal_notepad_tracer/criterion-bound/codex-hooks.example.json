@@ -1,0 +1,7 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [{"hooks": [{"type": "command", "command": "python3 '/ABSOLUTE/PATH/codex_feedback_hook.py'"}]}],
+    "Stop": [{"hooks": [{"type": "command", "command": "python3 '/ABSOLUTE/PATH/codex_feedback_hook.py'"}]}],
+    "Interrupt": [{"hooks": [{"type": "command", "command": "python3 '/ABSOLUTE/PATH/codex_feedback_hook.py'"}]}]
+  }
+}
