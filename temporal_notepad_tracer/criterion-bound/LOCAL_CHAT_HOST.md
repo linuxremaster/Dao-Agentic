@@ -41,3 +41,41 @@ python3 -B -m unittest -v test_local_chat_host
 ```
 
 The test uses separate handler processes and two deterministic backend programs. The second gets an exact source-linked correction before generation despite receiving only a fresh request. It commits the corrected answer to the actual host database; an independent CLI read confirms the visible reply and the Tracer receipt matches. The test also checks an invalid correction is held, duplicate submission does not call the backend again, and capture-off creates no witness ID. This verifies the local path, not reasoning quality across real models or performance at swarm scale. This is one local, authorized workspace, not a shared service or a design for thousands of direct SQLite writers.
+
+## Per-turn ACTIVE GATE acknowledgment
+
+Every local backend invocation receives a short pre-reply `gate_check` reminder.
+It asks whether the proposed reply or action still answers the current request
+under the governing criterion. New requests do not inherit old gate criteria
+by default. Use the existing explicit criterion or continuation options to
+supply a specific one. A continuation that cannot be verified does not publish.
+
+Use `--backend-output ack-v1` before `--backend` for a JSON-capable adapter.
+The adapter returns one JSON object such as
+`{"text":"The proposed substantive reply","gate_ack":"NOT_NEEDED"}`.
+It should evaluate the **final draft** within the same call. Only the
+`text` field is published. Plain-text adapters still work; the host reports
+`MISSING` rather than assuming they made the check. An omitted or invalid
+acknowledgment in an otherwise valid JSON reply also counts as `MISSING`.
+
+- `NOT_NEEDED`: publish normally. This is the backend's report, not proof of judgment.
+- `NEEDED`: withhold that draft for the caller to review through ACTIVE GATE.
+  This wrapper **never runs ACTIVE GATE**. It does not execute backend actions
+  or certify a review happened. The caller must use its own authorized review
+  path and submit a new request ID for a new attempt; no automatic resend.
+- `MISSING`: allow ordinary replies and show that the check was missing. Add
+  `--consequential` for an explicitly sensitive turn to hold on missing ack.
+  This flag does not authorize an action or guarantee semantic correctness.
+
+With capture on and a valid witness, the host records the reported ack before
+publication, tied to the request ID and exact draft digest, without duplicating
+the draft text. Use `gate-status --id REQUEST` to compare the current visible
+reply to the checked draft. An edited reply reports `MISMATCH`; it needs its
+own acknowledgment before a new publication. The receipt lives in the existing
+workspace witness store, included when you back up the owned workspace.
+With capture off, the check can still run but no receipt is saved. Historical
+turns without a receipt stay `NOT_RECORDED`. A readback match proves which
+draft was checked, not that the check was correct.
+
+This hook operates in the **local chat host** only. It does not intercept native
+Dot/ChatGPT replies or external actions a backend takes before returning.
