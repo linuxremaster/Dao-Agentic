@@ -25,6 +25,8 @@ def require(condition, reason):
 def message(path, author, *, with_timestamp=False):
     raw = sys.stdin.buffer.read() if path == '-' else Path(path).read_bytes()
     m = json.loads(raw)
+    if isinstance(m, dict) and isinstance(m.get('message'), dict):
+        m = m['message']
     require(isinstance(m, dict) and m.get('channel') == 'chatgpt'
             and m.get('author') == author and isinstance(m.get('message_id'), str)
             and bool(m['message_id']) and isinstance(m.get('content'), dict)

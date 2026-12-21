@@ -13,6 +13,8 @@ import uuid
 
 from owned_chat_hooks import ChatHooks, ROOT, VisibleReply
 
+from turn_collector import snapshot
+
 RUN = 'local-chat-host'
 
 HOST_SCHEMA = """CREATE TABLE reply (
@@ -156,10 +158,20 @@ def submit(space, args):
                     # Never turn a published reply into a retry because restoration failed.
                     if result is not None:
                         result['mode_restore'] = 'UNVERIFIED'
+        persisted = None
         if result.get('reply_id'):
             persisted = read_visible(space,result['reply_id'])
             if persisted is not None:
                 result['text'] = persisted.text
+        if should_enable:
+            try:
+                host=space/'witness'/'host.db'
+                with db(host,mode='ro') as con:
+                    witnessed=con.execute('SELECT 1 FROM seen WHERE id=?',(args.id,)).fetchone() is not None
+                result['evidence_index']=snapshot(space/'ledger.sqlite',args.id,
+                                                  local_reply=persisted,witnessed=witnessed)
+            except (OSError, ValueError, KeyError, TypeError, sqlite3.Error):
+                result['evidence_index']={'status':'UNAVAILABLE'}
         return result
 
 

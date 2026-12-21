@@ -1,0 +1,177 @@
+"""Read-only index of separately sourced turn evidence; never repairs a ledger."""
+import argparse
+import json
+from pathlib import Path
+from types import SimpleNamespace
+
+from chat_feedback import Notepad, PROPOSAL, bindings, message, readback, require, timestamp
+
+SCHEMA = 'turn-evidence-index/v3'
+PARK_REASON = 'Manual wrapper parked unresolved reply for later host readback'
+RECOVERY_ACTION = 'chatgpt_retrospective_reply_v1'
+
+
+def item(status, *refs, **details):
+    return {'status': status, 'event_refs': [x['seq'] for x in refs if x], **details}
+
+
+def host_record(path):
+    payload=json.loads(Path(path).read_text(encoding='utf-8'))
+    require(isinstance(payload,dict),'invalid host record')
+    if isinstance(payload.get('message'),dict):
+        return payload['message'],payload.get('room_id')
+    return payload,None
+
+
+def host_pairing(path, request_id, expected_room):
+    record, room=host_record(path)
+    parent=record.get('reply_to_id')
+    if not isinstance(parent,str) or not parent:
+        return 'PARENT_UNVERIFIED'
+    if room and expected_room and room!=expected_room:
+        return 'PARENT_CONFLICT'
+    if not room or not expected_room:
+        return 'PARENT_SCOPE_UNVERIFIED'
+    accepted={request_id,f'{room}~{room}~CalpicoMessage~{request_id}'}
+    return 'HOST_PARENT_MATCH' if parent in accepted else 'PARENT_CONFLICT'
+
+
+def collect(n, request_id, *, request=None, sent=None, visible=None, local_reply=None, witnessed=False, expected_room=None):
+    events = n.history()
+    n._replay(events)
+    steps = {k:item('NOT_RECORDED') for k in
+             ('request','preparation','correction','proposal','review','send','readback','closure','recovery')}
+    out = {'schema': SCHEMA,'request_id':request_id,'through_event':events[-1]['seq'],
+           'steps':steps,'local_actions':[]}
+    preps = [e for e in events if e['kind']=='begin'
+             and (e['packet']['context'] or [{}])[0].get('id')==request_id
+             and (e['packet']['context'] or [{}])[0].get('role')=='user']
+    if witnessed:
+        steps['request']=item('LOCAL_WITNESS_OBSERVED')
+    if request:
+        rid, text = message(request, 'user')
+        expected_room=expected_room or host_record(request)[1]
+        require(rid == request_id, 'supplied request ID differs')
+        steps['request'] = item('HOST_SOURCE_SUPPLIED', message_id=rid)
+    if len(preps)>1:
+        steps['preparation']=item('AMBIGUOUS', *preps)
+        return out
+    prep = next(iter(preps), None)
+    if prep:
+        out['turn']=prep['turn']
+        if request:
+            steps['request']['status']=('HOST_SOURCE_MATCH' if text == prep['packet']['context'][0]['content']
+                                        else 'HOST_SOURCE_CONFLICT')
+        elif not witnessed:
+            steps['request']=item('LEDGER_ONLY',prep)
+        proj=prep.get('criterion_projection', {})
+        steps['preparation']=item('RECORDED',prep,criterion=proj.get('criterion_identity'),
+                                  history_selection=proj.get('history_selection'))
+        card=proj.get('correction')
+        steps['correction']=(item('SOURCE_PAIR_RECORDED',prep,source_refs=[
+            card[x]['finish_event'] for x in ('mistake','correction')])
+            if card else item('NO_CARD_RECORDED',prep))
+        ends=[e for e in events if e.get('turn')==prep['turn'] and e['kind'] in ('finish','abort')]
+        require(len(ends)<=1, 'ambiguous closure')
+        end=next(iter(ends),None)
+        parked=end and end['kind']=='abort' and end.get('reason')==PARK_REASON
+        steps['closure']=item('PARKED' if parked else 'FINISHED' if end and end['kind']=='finish' else
+                              'ABORTED' if end else 'OPEN',end)
+    start, received = None,None
+    if prep:
+        pairs=[(a,b) for a,b in bindings(events) if a['action']['target_preparation_ref']==prep['seq']]
+        require(len(pairs)<=1, 'ambiguous visible reply binding')
+        start,received=next(iter(pairs),(None,None))
+        if start:
+            require(start['action']['arguments'].get('request_id')==request_id, 'receipt request conflict')
+        results={e['action']['start_ref']:e for e in events if e['kind']=='action_result'}
+        for e in events:
+            if e['kind']!='action_start' or e['action']['target_preparation_ref']!=prep['seq']:
+                continue
+            action=e['action']
+            result=results.get(e['seq'])
+            if action['name']==PROPOSAL:
+                steps['proposal']=item('RECORDED',e)
+                steps['review']=item('RECORDED' if result else 'UNREVIEWED',result)
+            if action['name']==RECOVERY_ACTION:
+                steps['recovery']=item('RECOVERED_RETROSPECTIVELY'
+                    if result and result['action']['status']=='RETURNED' else 'RECOVERY_OPEN',
+                    e,result,reply_id=action['arguments'].get('reply_id'),park_ref=action['arguments'].get('park_ref'))
+            if action['origin']=='LOCAL_EXECUTION':
+                out['local_actions'].append(item(result['action']['status'] if result else 'OPEN',e,result,
+                     returncode=(result['action'].get('result') or {}).get('returncode') if result else None))
+    bound = start['action']['arguments']['reply_id'] if start else None
+    if sent:
+        try:
+            ack=json.loads(Path(sent).read_text(encoding='utf-8'))
+            sid=ack.get('message_id')
+            require(ack.get('channel')=='chatgpt' and isinstance(sid,str) and sid, 'invalid send receipt')
+            raw=ack.get('status')
+            normalized=raw.lower() if isinstance(raw,str) else ''
+            outcome=('ACCEPTED_REPORTED' if normalized in ('accepted','sent','success') else
+                     'FAILED_REPORTED' if normalized in ('failed','error','rejected','denied') else
+                     'OUTCOME_UNKNOWN')
+            steps['send']=item(outcome,start,reply_id=sid,
+                               id_binding='MATCH' if bound==sid else 'CONFLICT' if bound else 'UNBOUND',
+                               host_status=raw if isinstance(raw,str) else None)
+        except (OSError, ValueError, TypeError, AttributeError):
+            steps['send']=item('INVALID_AUXILIARY_RECEIPT',start)
+    elif local_reply:
+        steps['send']=item('LOCAL_PUBLISHED',start,reply_id=local_reply.reply_id,
+                           id_binding='MATCH' if bound==local_reply.reply_id else 'UNBOUND' if not bound else 'CONFLICT')
+    elif start:
+        steps['send']=item('OUTCOME_UNKNOWN',start,reply_id=bound,id_binding='LEDGER_ONLY')
+    if received:
+        steps['readback']=item('LEDGER_RECEIPT_ONLY',start,received)
+    if visible or local_reply:
+        if local_reply:
+            require(local_reply.request_id==request_id, 'local visible reply belongs to another request')
+            observed=(local_reply.reply_id,local_reply.text,timestamp(local_reply.sent_at))
+        else:
+            observed=message(visible,'aeon',with_timestamp=True)
+        vid=observed[0]
+        pairing='HOST_PARENT_MATCH' if local_reply else host_pairing(visible,request_id,expected_room)
+        if pairing=='PARENT_CONFLICT':
+            steps['readback']=item('VISIBLE_CONFLICT',start,received,reply_id=vid,request_pairing=pairing)
+            return out
+        if not bound:
+            steps['readback']=item('VISIBLE_UNBOUND',reply_id=vid)
+        elif bound!=vid:
+            steps['readback']=item('VISIBLE_CONFLICT',start,received,reply_id=vid)
+        else:
+            try:
+                check=readback(n,SimpleNamespace(reply=visible),observed=observed)
+            except ValueError:
+                steps['readback']=item('VISIBLE_CONFLICT',start,received,reply_id=vid)
+            else:
+                steps['readback']=item(check['status'],start,received,reply_id=vid)
+                if check['status']=='MATCH':
+                    steps['review'].update(text_match=check['criterion_review'],timing=check['review_timing'],
+                                           reported_comparison=check['applied_criterion']['relationship'])
+        steps['readback']['request_pairing']=pairing
+    return out
+
+
+def snapshot(db, request_id, **evidence):
+    n=Notepad(db,readonly=True)
+    try:
+        n.db.execute('BEGIN')
+        return collect(n,request_id,**evidence)
+    finally:
+        n.close()
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--db',type=Path,required=True)
+    p.add_argument('--request-id',required=True)
+    p.add_argument('--request')
+    p.add_argument('--send-receipt')
+    p.add_argument('--visible-reply')
+    a=p.parse_args()
+    print(json.dumps(snapshot(a.db,a.request_id,request=a.request,sent=a.send_receipt,
+                              visible=a.visible_reply),ensure_ascii=False))
+
+
+if __name__=='__main__':
+    main()
