@@ -25,7 +25,7 @@ class ProjectionTest(unittest.TestCase):
         self.assertEqual(v['criterion']['event_ref'], 2)
         self.assertEqual(v['criterion_identity'], self.n.packet(1)['criterion_identity'])
         self.assertEqual(v['history_through_event'], 3)
-        self.assertEqual(v['current_inputs'], [projection_ref('4:next')])
+        self.assertEqual(v['supplied_inputs'], [projection_ref('4:next')])
         self.assertEqual([e['source']['content'] for e in v['selected_history']], ['Private review only'])
         self.assertEqual(v['provider_use'], 'UNKNOWN')
         self.assertEqual(v['semantic_relevance'], 'NOT_EVALUATED')
@@ -56,7 +56,7 @@ class ProjectionTest(unittest.TestCase):
     def test_release_does_not_fabricate_a_selection(self):
         p = self.n.begin([block('unscoped','Release')], None)
         self.assertEqual(p['criterion_projection']['status'], 'NO_DECLARED_CRITERION')
-        self.assertEqual(p['criterion_projection']['current_inputs'], [])
+        self.assertEqual(p['criterion_projection']['supplied_inputs'], [])
         self.n.abort(2, 'did not proceed')
         self.assertEqual(self.n.event(5)['criterion_projection_ref'], 4)
 

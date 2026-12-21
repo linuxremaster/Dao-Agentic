@@ -116,7 +116,7 @@ def finish(n, args):
     if result is None:
         n.import_action_result(start['seq'], 'RETURNED', expected)
     else:
-        require(result['action']['status'] == 'RETURNED' and result['action']['result'] == expected,
+        require(result['action']['status'] == 'RETURNED' and {k: v for k, v in result['action']['result'].items() if k != 'host_sent_at'} == expected,
                 'stored result conflicts with supplied reply')
     completed = [e for e in n.history() if e['kind'] == 'finish' and e['turn'] == args.turn]
     if not completed:
@@ -141,7 +141,7 @@ def readback(n, args, observed=None):
         return {'reply_id': ident, 'status': 'INCOMPLETE'}
     require(len(ends) == 1 and start['action']['arguments']['body_sha256'] == sha(body)
             and result['action']['status'] == 'RETURNED'
-            and result['action']['result'] == {'message_id': ident, 'body_sha256': sha(body)}
+            and {k: v for k, v in result['action']['result'].items() if k != 'host_sent_at'} == {'message_id': ident, 'body_sha256': sha(body)}
             and ends[0]['response'] == body, 'record differs from supplied reply')
     return {'reply_id': ident, 'request_id': start['action']['arguments']['request_id'],
             'finish_event': ends[0]['seq'], 'status': 'MATCH'}

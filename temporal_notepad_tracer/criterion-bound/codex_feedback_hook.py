@@ -80,7 +80,10 @@ def main():
     p.add_argument('--revise-criterion-ref', type=int)
     p.add_argument('--candidate')
     p.add_argument('--selected')
-    p.add_argument('--disposition', choices=['keep','restore','revise'])
+    p.add_argument('--disposition', choices=['keep','restore','revise','hold'])
+    for stage in ('proposed','selected'):
+        p.add_argument(f'--{stage}-criterion')
+        p.add_argument(f'--{stage}-relationship', choices=['same','different'])
     p.add_argument('--source-event', type=int)
     p.add_argument('--source-block')
     p.add_argument('--basis')

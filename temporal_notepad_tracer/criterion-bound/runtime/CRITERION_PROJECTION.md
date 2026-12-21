@@ -1,10 +1,7 @@
-# Prepared evidence
+# Prepare, compare, close
 
-Declare or continue the criterion before preparing a turn. The kernel resolves the exact governing declaration, then builds a view from current inputs and explicitly selected historical evidence. The default does not copy unrelated history into that view. Finish and abort reference the same preparation. A late criterion declaration governs only subsequent work.
+1. **Prepare.** Start from the actual request. Declare what warrants the next decision or carry forward its exact identified revision. Select prior evidence only if it can change that decision. Use `--projection-source SEQ[:BLOCK_ID]`; select a closure note explicitly with `SEQ:@note`. A correction catalog must match the criterion ID, revision, and exact source.
+2. **Compare before a consequential reply or action.** Record the criterion actually answered by the proposed and selected response, the source in the prepared view, and the disposition with its reason. If a material distinction remains unresolved, hold the dependent action and record why. Same/different is reviewer-reported, not a semantic verdict. Routine capture needs no new ceremony.
+3. **Close.** Preserve the actual reply or action. Read back capture, reviewed-text match, criterion comparison, and timing separately. A started action is not a verified result. Missing comparison stays unassessed; missing or late host timing is not proof of pre-send review. A criterion declared at closure cannot justify an earlier action.
 
-- `--projection-source SEQ[:BLOCK_ID]`: recover an exact historical source when it can change the next action. Repeat as needed.
-- `--correction-catalog FILE --correction-key NAME`: resolve a reviewed pair of exact excerpts. The card must name the governing ID, revision, and declaration event. A stale, wrong-scope, or unverifiable card is not exposed; retry without the card or with appropriate evidence.
-- `packet --turn N`: inspect the result. `projection-audit`: distinguish bound, unbound, and missing criteria without guessing.
-- Historic events replay unchanged. Historical prose is not emitted in a newly prepared view. Use `raw-event` to inspect the exact original body when auditing.
-
-Do not infer source absence from a partial view. Recover additional source if it would change the decision. A correct readback does not establish which evidence a model used.
+A prior note is recoverable, not automatically exposed. Supplied inputs are not relevance decisions. Preserve original source bytes and never infer source absence from a partial view. Capture does not need a criterion; it does not establish one.

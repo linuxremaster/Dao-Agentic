@@ -189,13 +189,20 @@ def projected_packet(events, prep):
     # Historical validation stays available through event/raw-event; don't surface old prompts.
     output.pop('epistemic_gate', None)
     output.pop('kernel', None)
+    # Discovery pointers are not permission to expose prior prose in the decision view.
+    previous = output.get('previous_inference')
+    if isinstance(previous, dict):
+        output['previous_inference'] = {'closure_ref': previous.get('closure_ref')}
     record = prep.get('criterion_projection')
     if record is None:
         output['criterion_projection'] = {'status': 'PREPARATION_NOT_BOUND'}
     else:
         output['criterion_projection'] = {k: v for k, v in record.items() if k != 'formula'}
         output['criterion_projection']['selected_history'] = [
-            cycle_source(events[:prep['seq']-1], ref) for ref in record['historical_sources']]
+            projection_source(events[:prep['seq']-1], ref) for ref in record['historical_sources']]
+        if record.get('correction') is not None:
+            output['criterion_projection']['history_selection'] = 'EXPLICIT'
+        output['criterion_projection']['supplied_inputs'] = output['criterion_projection'].pop('current_inputs')
     return output
 
 
@@ -460,6 +467,18 @@ def projection_ref(value):
     return {'event_ref': int(seq), 'block_id': block if sep else None}
 
 
+def projection_source(events, ref):
+    number = ref.get('event_ref') if isinstance(ref, dict) else None
+    if (type(number) is int and 0 < number <= len(events)
+            and ref.get('block_id') == '@note'
+            and events[number - 1]['kind'] in ('finish', 'abort')):
+        e = prior_event(events, number, ('finish', 'abort'))
+        check(set(ref) == {'event_ref','block_id'} and e.get('next_inference_note') is not None,
+              'selected event has no recorded next-inference note')
+        return {'reference': ref, 'kind': 'recorded_note', 'source': e['next_inference_note']}
+    return cycle_source(events, ref)
+
+
 def criterion_projection(prefix, prep, governing, refs, correction=None, *, schema=2):
     # Bind a prepared view; never invent a criterion, historical selection or use.
     check(isinstance(refs, list), 'projection sources must be a list')
@@ -467,7 +486,7 @@ def criterion_projection(prefix, prep, governing, refs, correction=None, *, sche
     declared = anchor is not None and anchor['status'] == 'DECLARED'
     check(declared or not refs, 'historical projection sources require a governing declaration')
     for index, ref in enumerate(refs):
-        cycle_source(prefix, ref)  # exact source at this prefix, never a future event
+        projection_source(prefix, ref) if schema == 2 else cycle_source(prefix, ref)
         check(ref not in refs[:index], 'duplicate projection source')
     current = ([{'event_ref': prep['seq'], 'block_id': b['id']}
                 for b in prep['packet']['context']] if declared else [])
@@ -611,7 +630,7 @@ def decision_binding(events, preparation, decisions, version=VERSION):
                 check(ref['block_id'] is None, 'init evidence requires null block_id')
                 source = {'reference': ref, 'kind': 'original_purpose', 'source': e['purpose']}
             else:
-                source = cycle_source(events, basic_ref)
+                source = projection_source(events, basic_ref)
             if version in ('0.6.6', '0.6.7', '0.6.8', '0.6.9', '0.6.10', '0.6.11', '0.6.12', VERSION):
                 matched = next((m for m in e.get('packet', {}).get('academic_sources', [])
                                 if m['block_id'] == ref['block_id']), None) if e['kind'] == 'begin' and e.get('format_version') in ('0.6.6', '0.6.7', '0.6.8', '0.6.9', '0.6.10', '0.6.11', '0.6.12', VERSION) else None
@@ -806,6 +825,21 @@ class Notepad:
                     expected = action_record(prefix, a['target_preparation_ref'], a['name'], a['arguments'], a['origin'])
                     if a['origin'] == 'LOCAL_EXECUTION':
                         check(pending and prepared['seq'] == a['target_preparation_ref'], 'local execution requires pending target')
+                    if a['name'] == 'local_criterion_observation_v1':
+                        check(pending and prepared['seq'] == a['target_preparation_ref']
+                              and a['origin'] == 'PARTICIPANT_IMPORTED', 'invalid local criterion observation target')
+                        observation = a['arguments']
+                        check(set(observation) == {'criterion','relationship','source','basis','criterion_identity','invocation'},
+                              'invalid local criterion observation fields')
+                        p = prepared.get('criterion_projection', {})
+                        check(p.get('criterion_identity') is not None
+                              and same_record(observation['criterion_identity'], p['criterion_identity']),
+                              'local observation criterion does not match')
+                        check(observation['relationship'] in ('SAME_REPORTED','DIFFERENT_REPORTED')
+                              and all(isinstance(observation[k], str) and observation[k].strip() for k in ('criterion','basis'))
+                              and observation['source'] in p['current_inputs'] + p['historical_sources'],
+                              'invalid observation comparison or source')
+                        projection_source(prefix, observation['source'])
                 else:
                     expected = action_result_record(prefix, a['start_ref'], a['status'], a['result'])
                 check(same_record(a, expected), 'invalid action record')
@@ -1017,7 +1051,24 @@ class Notepad:
                 # Declared at completion; never backdate it into the preparation.
                 rows.append({'turn': e['turn'], 'criterion_ref': e['seq'],
                              'status': 'DECLARED_AT_FINISH_NOT_PREPARATION'})
-        return {'through_event': events[-1]['seq'], 'rows': rows}
+        prior_checks = {}
+        actions = []
+        for e in events:
+            if e['kind'] != 'action_start':
+                continue
+            a = e['action']
+            if a['name'] == 'local_criterion_observation_v1':
+                prior_checks[e['seq']] = a
+            elif a['origin'] == 'LOCAL_EXECUTION':
+                args = a['arguments']
+                ref = e['seq'] - 1
+                c = prior_checks.get(ref)
+                matched = (c is not None and c['target_preparation_ref'] == a['target_preparation_ref']
+                           and same_record(c['arguments'].get('invocation'), args))
+                actions.append({'action_ref': e['seq'], 'preparation_ref': a['target_preparation_ref'],
+                                'observation_ref': ref if matched else None,
+                                'comparison': c['arguments']['relationship'] if matched else 'NOT_RECORDED'})
+        return {'through_event': events[-1]['seq'], 'rows': rows, 'local_actions': actions}
 
     def begin(self, blocks, current=KEEP, feedback=True, *, purpose=None, purpose_source=None, observations=None, recover=None, cycles=None, academic_urls=None, revise_criterion_ref=None, continue_criterion_ref=None, projection_sources=None, correction_card=None):
         manifest(blocks)
@@ -1142,11 +1193,35 @@ class Notepad:
     def import_action_result(self, start_ref, status, result):
         return self._action_result(start_ref, status, result, 'PARTICIPANT_IMPORTED')
 
-    def run_action(self, target_ref, argv):
+    def run_action(self, target_ref, argv, observation=None):
         check(isinstance(argv, list) and argv and all(isinstance(x, str) and chr(0) not in x for x in argv),
               'argv must be a nonempty list of strings')
-        start = self._action_start(target_ref, 'subprocess.run',
-                                   {'argv': argv, 'cwd': os.getcwd()}, 'LOCAL_EXECUTION')
+        invocation = {'argv': argv, 'cwd': os.getcwd()}
+        if observation is None:
+            start = self._action_start(target_ref, 'subprocess.run', invocation, 'LOCAL_EXECUTION')
+        else:
+            with self.atomic():
+                events = self.history()
+                prepared, _, _, _, pending, _ = self._replay(events)
+                check(pending and prepared['seq'] == target_ref, 'local execution requires pending target')
+                fields = {'criterion','relationship','source','basis'}
+                check(isinstance(observation, dict) and set(observation) == fields,
+                      'observation requires criterion, relationship, source, and basis')
+                for k in ('criterion','basis'):
+                    check(isinstance(observation[k], str) and observation[k].strip(), 'nonempty observation text required')
+                check(observation['relationship'] in ('SAME_REPORTED','DIFFERENT_REPORTED'),
+                      'unknown relationship')
+                p = prepared.get('criterion_projection', {})
+                check(p.get('criterion_identity') is not None, 'identified governing criterion required')
+                r = observation['source']
+                check(r in p['current_inputs'] + p['historical_sources'],
+                      'observation source is not part of this prepared view')
+                projection_source(events, r)
+                note = {**observation, 'criterion_identity': p['criterion_identity'], 'invocation': invocation}
+                self.append('action_start', {'action': action_record(events, target_ref,
+                    'local_criterion_observation_v1', note, 'PARTICIPANT_IMPORTED')})
+                start = self.append('action_start', {'action': action_record(events, target_ref,
+                    'subprocess.run', invocation, 'LOCAL_EXECUTION')})
         try:
             completed = subprocess.run(argv, capture_output=True, check=False)
         except BaseException as exc:
@@ -1242,7 +1317,7 @@ def main():
     a = sub.add_parser('feedback'); a.add_argument('--seq', required=True, type=int); a.add_argument('--index', required=True, type=int)
     a = sub.add_parser('record-sequence', aliases=['record-cycle']); a.add_argument('--target-ref', required=True, type=int); a.add_argument('--steps', required=True)
     a = sub.add_parser('sequence', aliases=['cycle']); a.add_argument('--seq', required=True, type=int)
-    a = sub.add_parser('run-action'); a.add_argument('--target-ref', type=int, required=True); a.add_argument('--argv', required=True)
+    a = sub.add_parser('run-action'); a.add_argument('--target-ref', type=int, required=True); a.add_argument('--argv', required=True); a.add_argument('--criterion-observation')
     a = sub.add_parser('import-action-start'); a.add_argument('--target-ref', type=int, required=True); a.add_argument('--name', required=True); a.add_argument('--arguments', required=True)
     a = sub.add_parser('import-action-result'); a.add_argument('--start-ref', type=int, required=True); a.add_argument('--status', required=True); a.add_argument('--result', required=True)
     a = sub.add_parser('actions'); a.add_argument('--target-ref', type=int, required=True)
@@ -1265,7 +1340,10 @@ def main():
                         correction_card=select_correction(a.correction_catalog, a.correction_key))
         elif a.cmd == 'finish': out=n.finish(a.turn,Path(a.response).read_bytes().decode('utf-8'),None if a.release else a.criterion, decisions=decode_json(Path(a.decisions).read_text(encoding='utf-8')) if a.decisions else None, operational_claims=decode_json(Path(a.operational_claims).read_text(encoding='utf-8')) if a.operational_claims else None, next_inference_note=Path(a.next_inference_note).read_bytes().decode('utf-8') if a.next_inference_note is not None else None, revise_criterion_ref=a.revise_criterion_ref)
         elif a.cmd == 'abort': n.abort(a.turn,a.reason, decisions=decode_json(Path(a.decisions).read_text(encoding='utf-8')) if a.decisions else None, operational_claims=decode_json(Path(a.operational_claims).read_text(encoding='utf-8')) if a.operational_claims else None, next_inference_note=Path(a.next_inference_note).read_bytes().decode('utf-8') if a.next_inference_note is not None else None); out=n.state()
-        elif a.cmd == 'run-action': out=n.run_action(a.target_ref, decode_json(Path(a.argv).read_text(encoding='utf-8')))
+        elif a.cmd == 'run-action':
+            out=n.run_action(a.target_ref, decode_json(Path(a.argv).read_text(encoding='utf-8')),
+                             decode_json(Path(a.criterion_observation).read_text(encoding='utf-8'))
+                             if a.criterion_observation else None)
         elif a.cmd == 'import-action-start': out={'start_ref': n.import_action_start(a.target_ref, a.name, decode_json(Path(a.arguments).read_text(encoding='utf-8')))}
         elif a.cmd == 'import-action-result': out={'result_ref': n.import_action_result(a.start_ref, a.status, decode_json(Path(a.result).read_text(encoding='utf-8')))}
         elif a.cmd == 'actions': out=n.actions(a.target_ref)

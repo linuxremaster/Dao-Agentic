@@ -134,7 +134,8 @@ def verified_ledger_receipts(path, witnessed):
         h = hashlib.sha256(f['response'].encode()).hexdigest()
         if (a['origin'] == r['origin'] == 'PARTICIPANT_IMPORTED' and r['status'] == 'RETURNED'
                 and a['arguments'].get('body_sha256') == h
-                and r['result'] == {'message_id': a['arguments'].get('reply_id'), 'body_sha256': h}):
+                and {k: v for k, v in r['result'].items() if k != 'host_sent_at'}
+                == {'message_id': a['arguments'].get('reply_id'), 'body_sha256': h}):
             eligible[req] = eligible.get(req, 0) + 1
     if any(n != 1 for n in eligible.values()):
         raise ValueError("ambiguous receipt")
