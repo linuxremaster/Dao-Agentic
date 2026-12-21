@@ -3,6 +3,7 @@ import argparse
 from contextlib import closing, contextmanager
 from datetime import datetime, timezone
 import fcntl
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -99,6 +100,60 @@ def read_visible(space, value, *, request=False):
     return None if row is None else VisibleReply(*row)
 
 
+ACK_PROMPT = (
+    "Before finalizing: does this proposed reply or action answer the current "
+    "request under its governing criterion? Return NOT_NEEDED if clear, "
+    "otherwise NEEDED. An explicit new request is not itself drift. "
+    "Report acknowledgment separately from reply text; do not claim a gate run."
+)
+ACKS = ("NOT_NEEDED", "NEEDED")
+ACK_SCHEMA = """CREATE TABLE IF NOT EXISTS gate_ack (
+    request_id TEXT PRIMARY KEY REFERENCES seen(id),
+    acknowledgment TEXT NOT NULL CHECK(acknowledgment IN ('NOT_NEEDED','NEEDED','MISSING')),
+    draft_sha256 TEXT NOT NULL,
+    hold_reason TEXT
+)"""
+
+
+def draft_hash(text):
+    return hashlib.sha256(text.encode('utf-8')).hexdigest()
+
+
+def record_gate_ack(space, request_id, ack, held, draft):
+    with db(space/'witness'/'host.db', mode='rw') as con, con:
+        con.execute('BEGIN IMMEDIATE')
+        _, active = state(con)
+        witnessed = con.execute('SELECT 1 FROM seen WHERE id=? AND epoch='
+                                '(SELECT max(seq) FROM mode)', (request_id,)).fetchone()
+        if not active or witnessed is None:
+            raise ValueError('no current capture witness for acknowledgment')
+        con.execute(ACK_SCHEMA)
+        con.execute('INSERT INTO gate_ack VALUES (?,?,?,?)',
+                    (request_id, ack, draft_hash(draft), held))
+
+
+def gate_status(space, request_id):
+    # No record (for example an old or capture-off turn) is not a negative verdict.
+    try:
+        with db(space/'witness'/'host.db', mode='ro') as con, con:
+            con.execute('BEGIN')
+            state(con)
+            exists = con.execute("SELECT 1 FROM sqlite_master WHERE type='table' "
+                                 "AND name='gate_ack'").fetchone()
+            row = (con.execute('SELECT acknowledgment,draft_sha256,hold_reason '
+                               'FROM gate_ack WHERE request_id=?', (request_id,)).fetchone()
+                   if exists else None)
+    except (OSError, sqlite3.Error, ValueError):
+        return {'receipt': 'UNAVAILABLE'}
+    if row is None:
+        return {'receipt': 'NOT_RECORDED'}
+    actual = read_visible(space, request_id, request=True)
+    return {'receipt': 'RECORDED', 'acknowledgment': row[0], 'hold_reason': row[2],
+            'gate_execution': 'NOT_RUN_BY_WRAPPER',
+            'published_draft': ('NOT_PUBLISHED' if actual is None else
+                                'MATCH' if draft_hash(actual.text) == row[1] else 'MISMATCH')}
+
+
 def submit(space, args):
     if not args.backend:
         raise ValueError('give a local backend command after --backend')
@@ -107,16 +162,53 @@ def submit(space, args):
         previous = read_visible(space, args.id, request=True)
         if previous is not None:
             return {'status':'ALREADY_PUBLISHED', 'reply_id':previous.reply_id,
-                    'text':previous.text, 'capture':'NOT_RECHECKED'}
+                    'text':previous.text, 'capture':'NOT_RECHECKED',
+                    'gate_check':gate_status(space,args.id)}
 
-        def generate(prompt, correction):
-            payload = {'text':prompt, 'correction':correction}
+        pending_ack = {}
+        observation = {'acknowledgment': 'NOT_REQUESTED', 'receipt': 'NOT_RECORDED',
+                       'gate_execution': 'NOT_RUN_BY_WRAPPER'}
+
+        def generate(prompt, correction, projection):
+            # Only an explicit declaration or continuation may pull a prior
+            # criterion into this acknowledgment. A new task starts with its request.
+            scoped = projection if args.criterion is not None or args.continue_ref is not None else None
+            criterion = scoped.get('criterion') if scoped else None
+            pending_ack.update(value='MISSING',
+                               unavailable=args.continue_ref is not None and criterion is None)
+            payload = {'text':prompt, 'correction':correction,
+                       'gate_check': {'instruction': ACK_PROMPT,
+                                      'criterion': criterion if criterion is not None else args.criterion,
+                                      'criterion_identity': scoped.get('criterion_identity') if scoped else None,
+                                      'criterion_unavailable': pending_ack['unavailable'],
+                                      'reply_format': args.backend_output}}
             result = subprocess.run(args.backend, input=json.dumps(payload), text=True,
                                     encoding='utf-8', stdout=subprocess.PIPE,
                                     stderr=subprocess.PIPE, check=True, timeout=60)
             if not result.stdout:
                 raise ValueError('backend returned no text')
-            return result.stdout
+            if args.backend_output == 'text':
+                return result.stdout
+            response = json.loads(result.stdout)
+            if not isinstance(response, dict) or not isinstance(response.get('text'), str) or not response['text'].strip():
+                raise ValueError('ack-v1 backend must return a reply text separate from the ack')
+            if response.get('gate_ack') in ACKS:
+                pending_ack['value'] = response['gate_ack']
+            return response['text']
+
+        def before_send(draft, witnessed):
+            ack = pending_ack['value']
+            reason = ('CRITERION_UNVERIFIED' if pending_ack['unavailable'] else
+                      'ACTIVE_GATE_NEEDED' if ack == 'NEEDED' else
+                      'ACK_MISSING' if args.consequential and ack == 'MISSING' else None)
+            observation.update(acknowledgment=ack, hold_reason=reason)
+            if witnessed:
+                try:
+                    record_gate_ack(space,args.id,ack,reason,draft)
+                    observation['receipt'] = 'RECORDED'
+                except (OSError, ValueError, sqlite3.Error):
+                    observation['receipt'] = 'UNAVAILABLE'
+            return reason is None
 
         def send(draft):
             rid = uuid.uuid4().hex
@@ -142,7 +234,9 @@ def submit(space, args):
                 args.id,text,generate=generate,send=send,
                 read_visible=lambda rid: read_visible(space,rid),
                 criterion=args.criterion,continue_ref=args.continue_ref,
-                catalog=args.catalog,key=args.key,require_correction=args.require_correction)
+                catalog=args.catalog,key=args.key,require_correction=args.require_correction,
+                with_projection=True,before_send=before_send)
+            result['gate_check'] = observation
             result['automation'] = ('on' if should_enable else 'off') if available else 'unknown'
             if not available:
                 if result['status'] == 'OFF':
@@ -186,6 +280,8 @@ def main():
     control.add_argument('setting', choices=['status','on','off'])
     read = commands.add_parser('read')
     read.add_argument('--id', required=True)
+    gate = commands.add_parser('gate-status', help='read the pre-send acknowledgment evidence')
+    gate.add_argument('--id', required=True)
     send = commands.add_parser('send')
     send.add_argument('--id', required=True)
     send.add_argument('--text', help='or read request from stdin')
@@ -199,6 +295,8 @@ def main():
     switch.add_argument('--automation', choices=['on','off'], help='override for this turn')
     switch.add_argument('--off', dest='automation', action='store_const', const='off',
                         help='alias for --automation off')
+    send.add_argument('--backend-output', choices=['text','ack-v1'], default='text')
+    send.add_argument('--consequential', action='store_true', help='hold when the required acknowledgment is missing')
     send.add_argument('--backend', nargs=argparse.REMAINDER)
     args=parser.parse_args()
     space=args.workspace.resolve()
@@ -214,6 +312,8 @@ def main():
                 default, effective = change_capture(space, default=chosen)
                 result={'default':'on' if default else 'off',
                         'last_recorded_mode':'on' if effective else 'off'}
+        elif args.cmd=='gate-status':
+            result=gate_status(space,args.id)
         elif args.cmd=='read':
             v=read_visible(space,args.id,request=True)
             result={'status':'NOT_PUBLISHED'} if v is None else {'status':'PUBLISHED', **vars(v)}

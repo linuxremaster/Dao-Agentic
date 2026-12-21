@@ -6,10 +6,12 @@
 
 | What you want | Use | What runs automatically |
 |---|---|---|
-| Try Tracer and verify your first turn | Local chat host | Request witness, optional correction lookup, publish, readback, and evidence index |
+| Try Tracer and verify your first turn | Local chat host | Request witness, gate acknowledgment prompt, optional correction lookup, publish, readback, and evidence index |
 | Capture a turn from an existing Dot chat | Manual Dot bridge | Preparation and readback checks **after you invoke the bridge**. It cannot fetch messages or intercept Dot turns itself. |
 | Trace a shell operation | Local command wrapper | Captures the command and result when you run it through the wrapper. See [local capture](runtime/LOCAL_CAPTURE_PROCEDURE.md). |
 | Use Codex lifecycle events | Codex adapter | Only where your Codex host is configured to emit the supported events. See [Codex hooks](CODEX_HOOKS.md). |
+
+The local host asks for an [ACTIVE GATE acknowledgment](LOCAL_CHAT_HOST.md#per-turn-active-gate-acknowledgment) before each backend reply. It does not run the gate itself.
 
 Tracer keeps the full record recoverable and selects evidence relevant to the decision at hand. It is not a controller by default. A matching receipt verifies recorded evidence, not the quality of the answer, whether a model used a correction, or whether every turn was captured.
 

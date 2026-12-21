@@ -65,7 +65,7 @@ class ChatHooks:
 
     def handle(self, request_id, text, *, generate, send, read_visible,
                criterion=None, continue_ref=None, catalog=None, key=None,
-               require_correction=False):
+               require_correction=False, with_projection=False, before_send=None):
         """Call only after host idempotency; send once, then independently read."""
         if not isinstance(request_id, str) or not request_id or not isinstance(text, str):
             raise ValueError("verified host ID and text required")
@@ -73,10 +73,26 @@ class ChatHooks:
                 or (catalog is None) != (key is None)
                 or (require_correction and catalog is None)):
             raise ValueError("invalid criterion or correction selection")
+        def produce(correction, projection):
+            draft = (generate(text, correction, projection) if with_projection
+                     else generate(text, correction))
+            if not isinstance(draft, str):
+                raise TypeError("generate must return text")
+            return draft
+
+        def admitted(draft, witnessed):
+            return before_send is None or before_send(draft, witnessed)
+
+        def untraced(status):
+            draft = produce(None, None)
+            if not admitted(draft, False):
+                return {"status": "HELD", "pre_reply": status}
+            return {"status": status, "reply_id": send(draft)}
+
         if not self.enabled:
             if require_correction:
                 return {"status": "HELD", "pre_reply": "CAPTURE_OFF"}
-            return {"status": "OFF", "reply_id": send(generate(text, None))}
+            return untraced("OFF")
         observed = False
         prep = None
         pre_reply = "NOT_REQUESTED" if catalog is None else "NOT_VERIFIED"
@@ -91,7 +107,7 @@ class ChatHooks:
         except (sqlite3.Error, ValueError, OSError):
             if require_correction:
                 return {"status": "HELD", "pre_reply": "UNKNOWN_WITNESS"}
-            return {"status": "UNKNOWN_WITNESS", "reply_id": send(generate(text, None))}
+            return untraced("UNKNOWN_WITNESS")
 
         def abort_pending(reason):
             if prep is None:
@@ -132,9 +148,11 @@ class ChatHooks:
                 return {"status": "HELD", "pre_reply": pre_reply}
 
             try:
-                draft = generate(text, correction)
-                if not isinstance(draft, str):
-                    raise TypeError("generate must return text")
+                draft = produce(correction, None if prep is None else prep["criterion_projection"])
+                if not admitted(draft, True):
+                    abort_pending("Pre-send acknowledgment requires review")
+                    settle()
+                    return {"status": "HELD", "pre_reply": pre_reply}
                 reply_id = send(draft)
             except Exception:
                 abort_pending("Host generation or send did not return a verifiable result")

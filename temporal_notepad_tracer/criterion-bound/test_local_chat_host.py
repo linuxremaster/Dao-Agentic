@@ -128,5 +128,69 @@ class HostTest(unittest.TestCase):
             self.assertFalse((space/'witness'/'host.db').exists())
 
 
+    def test_gate_ack_is_pre_send_and_separate_from_visible_reply(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            space = root/'host'
+            backend = root/'backend.py'
+            backend.write_text(
+                'import json, sys\n'
+                'p=json.load(sys.stdin)\n'
+                'g=p["gate_check"]\n'
+                'assert "current request" in g["instruction"]\n'
+                'ack=sys.argv[1]\n'
+                'if ack == "PLAIN": print("Plain reply", end="")\n'
+                'elif ack == "CHECK_FRESH":\n'
+                '    assert g["criterion"] is None and g["criterion_identity"] is None\n'
+                '    print(json.dumps({"text":"New topic","gate_ack":"NOT_NEEDED"}))\n'
+                'elif ack == "CHECK_SCOPE":\n'
+                '    assert g["criterion"]["value"] == "Verify the substantive reply"\n'
+                '    assert g["criterion_identity"]["declaration_event_ref"] == 2\n'
+                '    print(json.dumps({"text":"Scoped draft","gate_ack":"NOT_NEEDED"}))\n'
+                'else: print(json.dumps({"text":"Substantive draft","gate_ack":ack}))\n')
+            def cli(*args):
+                return json.loads(subprocess.check_output(
+                    [sys.executable,'-B',str(ROOT/'local_chat_host.py'),
+                     '--workspace',str(space),*map(str,args)],text=True))
+            def send(id, ack, *opts):
+                protocol = 'text' if ack == 'PLAIN' else 'ack-v1'
+                return cli('send','--id',id,'--text','Request without hidden state',*opts,
+                           '--backend-output',protocol,'--backend',sys.executable,backend,ack)
+
+            cli('init')
+            a = send('clean','NOT_NEEDED','--criterion','Verify the substantive reply')
+            self.assertEqual(a['text'],'Substantive draft')
+            self.assertEqual(a['gate_check']['gate_execution'],'NOT_RUN_BY_WRAPPER')
+            r = cli('gate-status','--id','clean')
+            self.assertEqual((r['receipt'],r['published_draft']),('RECORDED','MATCH'))
+            self.assertEqual(send('scoped','CHECK_SCOPE','--continue-ref','2')['status'],'CAPTURED')
+            self.assertEqual(send('fresh','CHECK_FRESH')['text'],'New topic')
+            held = send('swap','NEEDED')
+            self.assertEqual(held['status'],'HELD')
+            self.assertEqual(held['gate_check']['hold_reason'],'ACTIVE_GATE_NEEDED')
+            self.assertEqual(cli('read','--id','swap')['status'],'NOT_PUBLISHED')
+            self.assertEqual(cli('gate-status','--id','swap')['published_draft'],'NOT_PUBLISHED')
+            self.assertEqual(send('legacy','PLAIN')['gate_check']['acknowledgment'],'MISSING')
+            self.assertEqual(cli('read','--id','legacy')['text'],'Plain reply')
+            self.assertEqual(send('bad-label','not_needed')['gate_check']['acknowledgment'],'MISSING')
+            self.assertEqual(send('sensitive','PLAIN','--consequential')['status'],'HELD')
+            self.assertEqual(cli('read','--id','sensitive')['status'],'NOT_PUBLISHED')
+            self.assertEqual(send('after-hold','NOT_NEEDED')['status'],'CAPTURED')
+
+            before = (space/'ledger.sqlite').read_bytes()
+            off = send('gate-off','NOT_NEEDED','--off')
+            self.assertEqual((off['status'],off['gate_check']['receipt']),('OFF','NOT_RECORDED'))
+            self.assertEqual(cli('gate-status','--id','gate-off'),{'receipt':'NOT_RECORDED'})
+            self.assertEqual(before,(space/'ledger.sqlite').read_bytes())
+            self.assertNotIn(b'gate-off',(space/'witness'/'host.db').read_bytes())
+
+            with sqlite3.connect(space/'visible.sqlite') as con:
+                con.execute("UPDATE reply SET body=? WHERE request_id=?",('Edited later','clean'))
+            self.assertEqual(cli('gate-status','--id','clean')['published_draft'],'MISMATCH')
+            replay = cli('send','--id','clean','--backend','must-not-run')
+            self.assertEqual(replay['status'],'ALREADY_PUBLISHED')
+            self.assertEqual(replay['gate_check']['published_draft'],'MISMATCH')
+
+
 if __name__ == '__main__':
     unittest.main()
