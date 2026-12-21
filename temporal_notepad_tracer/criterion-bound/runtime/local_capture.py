@@ -139,7 +139,7 @@ def main():
     s = p.add_subparsers(dest='cmd', required=True)
     s.add_parser('status')
     q = s.add_parser('begin'); q.add_argument('--context', required=True); q.add_argument('--purpose', required=True); q.add_argument('--purpose-source', default='operator_request'); selection=q.add_mutually_exclusive_group(required=True); selection.add_argument('--criterion'); selection.add_argument('--continue-criterion', type=int); q.add_argument('--revise-criterion-ref', type=int); q.add_argument('--packet-out', required=True); q.add_argument('--projection-source', action='append', default=[]); q.add_argument('--correction-catalog'); q.add_argument('--correction-key')
-    q = s.add_parser('action'); q.add_argument('--target-ref', type=int, required=True); q.add_argument('argv', nargs=argparse.REMAINDER)
+    q = s.add_parser('action'); q.add_argument('--target-ref', type=int, required=True); q.add_argument('--criterion-observation'); q.add_argument('argv', nargs=argparse.REMAINDER)
     q = s.add_parser('claims'); q.add_argument('--target-ref', type=int, required=True); q.add_argument('--out')
     q = s.add_parser('finish'); q.add_argument('--turn', type=int, required=True); q.add_argument('--target-ref', type=int, required=True); q.add_argument('--response', required=True); q.add_argument('--decisions'); q.add_argument('--next-inference-note', required=True)
     q = s.add_parser("review-read"); q.add_argument("--target-ref", type=int, required=True); q.add_argument("--draft-ref", type=int, required=True); q.add_argument("--source-ref", type=int, action="append", default=[])
@@ -171,7 +171,8 @@ def main():
         with tempfile.NamedTemporaryFile('w', suffix='.json', delete=False, encoding='utf-8') as f:
             json.dump(argv, f); argv_path = f.name
         try:
-            r = checked([sys.executable, '-B', str(NOTEPAD), '--db', str(DB), 'run-action', '--target-ref', str(a.target_ref), '--argv', argv_path])
+            flags = ['--criterion-observation', a.criterion_observation] if a.criterion_observation else []
+            r = checked([sys.executable, '-B', str(NOTEPAD), '--db', str(DB), 'run-action', '--target-ref', str(a.target_ref), '--argv', argv_path, *flags])
         finally:
             os.unlink(argv_path)
         result = json.loads(r.stdout)

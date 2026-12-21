@@ -68,3 +68,40 @@ class Distribution(unittest.TestCase):
             self.assertEqual(call('packet','--turn',4),selected)
             closure=call('event','--seq',end['finish_event'])
             self.assertEqual(closure['criterion_projection_ref'],view['history_through_event']+1)
+
+    def test_review_needs_source_in_prepared_view(self):
+        with tempfile.TemporaryDirectory() as directory:
+            d=Path(directory); db=d/'fixture.sqlite'
+            env={**os.environ,'TRACER_DB':str(db),'PYTHONDONTWRITEBYTECODE':'1'}
+            def run(command,*args,fail=False):
+                p=subprocess.run([*command,*map(str,args)],capture_output=True,text=True,env=env)
+                if fail:
+                    self.assertNotEqual(p.returncode,0)
+                    return p.stderr
+                self.assertEqual(p.returncode,0,p.stderr)
+                return json.loads(p.stdout)
+            tracer=['bash',str(ROOT/'tracer')]
+            bridge=['python3','-B',str(ROOT/'codex_feedback_hook.py'),'--db',str(db)]
+            run(tracer,'init','--purpose','Review fixture')
+            def phase(file,author,id,body):
+                file.write_text(json.dumps({'channel':'chatgpt','author':author,'message_id':id,'content':{'text':body}}))
+                return file
+            user=phase(d/'first.json','user','first','Old request')
+            run(tracer,'chat-begin','--request',user,'--criterion','Old question')
+            run(tracer,'chat-finish','--request-id','first','--turn',1,'--reply',
+                phase(d/'old-reply.json','aeon','old-reply','Old result'))
+            request=phase(d/'request.json','user','new','Compare the actual criterion')
+            p=run(tracer,'chat-begin','--request',request,'--criterion','Current question')
+            ref=p['criterion_projection']['criterion']['event_ref']
+            draft=d/'draft';draft.write_text('Nearby question')
+            selected=d/'selected';selected.write_text('Actual question')
+            def check(*args,fail=False):
+                return run(bridge,*args,'--request-id','new','--turn',2,fail=fail)
+            check('--mode','dot-propose','--candidate',draft)
+            params=['--mode','dot-review','--selected',selected,'--disposition','restore','--basis','Changed the scope of the answer']
+            self.assertIn('not part',check(*params,'--source-event',2,'--source-block','first',fail=True))
+            ok=check(*params,'--source-event',ref,'--source-block','new')
+            self.assertTrue(ok['changed_reply'])
+            f=run(tracer,'chat-finish','--request-id','new','--turn',2,'--reply',
+                  phase(d/'reply.json','aeon','reply','Actual question'))
+            self.assertEqual(f['criterion_review'],'MATCH')

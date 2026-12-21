@@ -9,13 +9,9 @@ cd /path/to/new-tracer
 ./tracer projection-audit
 ```
 
-## Prepare, inspect, close
+## Ordinary work
 
-1. Start from the current request. Declare the actual decision criterion or continue the exact governing declaration event. Do not manufacture one for routine capture.
-2. Add `--projection-source EVENT[:BLOCK_ID]` for prior evidence that could change the next action; use `--correction-catalog FILE --correction-key NAME` for a reviewed exact correction pair. Read the prepared output before the dependent action.
-3. Verify the action separately. Closing a turn ties its result to the preparation. A criterion declared at closure applies prospectively; it cannot legitimize an earlier response.
-
-The SQLite ledger remains the richer source. The kernel checks the exact governing declaration, ledger boundary, explicit prior selections, and correction revision. A changed criterion is detectable even when its text is unchanged. An unmatched correction is rejected, not silently substituted. The view is mechanically bound but does not infer semantic relevance or prove the model used it.
+Follow [prepare, compare, close](runtime/CRITERION_PROJECTION.md). Use the [chat bridge](runtime/integrations/chat_feedback/README.md) or [local capture wrapper](runtime/LOCAL_CAPTURE_PROCEDURE.md). Keep the raw ledger separate from the decision view.
 
 ## Capture and audit
 
