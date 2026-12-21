@@ -2,6 +2,7 @@
 
 The primary project for operational work, development and chat is [temporal_notepad_tracer/](temporal_notepad_tracer/README.md).
 
+- [Criterion-bound Tracer audit candidate](temporal_notepad_tracer/criterion-bound/START_HERE.md)
 - [Current runtime, offline installation and operation](temporal_notepad_tracer/README.md)
 - [Dependencies and source boundaries](temporal_notepad_tracer/DEPENDENCIES.md)
 - [Current source index](index.md)
