@@ -18,7 +18,9 @@ PIN = '9a2d1eec45ef3e7b9c6d906d42356ca633c1914b5f0f3305170894baada26806'
 INVENTORY = 'BUNDLE_SHA256SUMS.txt'
 BASE = ('runtime', 'seed', 'history', 'install.py', 'START_HERE.md', 'LICENSE',
         'tracer', 'chat_feedback.py', 'codex_feedback_hook.py', 'CODEX_HOOKS.md',
-        'codex-hooks.example.json', 'policy', 'AUDIT.md')
+        'codex-hooks.example.json', 'policy', 'AUDIT.md', 'owned_chat_hooks.py',
+        'OWNED_CHAT_HOOKS.md', 'test_owned_chat_hooks.py',
+        'local_chat_host.py', 'test_local_chat_host.py', 'LOCAL_CHAT_HOST.md')
 
 
 def require(condition, message):
