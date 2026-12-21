@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Offline installation, snapshot and restoration of the pinned Tracer package."""
 import argparse
+from contextlib import ExitStack, closing
+import fcntl
 import hashlib
 import json
 import os
@@ -20,7 +22,9 @@ BASE = ('runtime', 'seed', 'history', 'install.py', 'START_HERE.md', 'LICENSE',
         'tracer', 'chat_feedback.py', 'codex_feedback_hook.py', 'CODEX_HOOKS.md',
         'codex-hooks.example.json', 'policy', 'AUDIT.md', 'owned_chat_hooks.py',
         'OWNED_CHAT_HOOKS.md', 'test_owned_chat_hooks.py',
-        'local_chat_host.py', 'test_local_chat_host.py', 'LOCAL_CHAT_HOST.md')
+        'local_chat_host.py', 'test_local_chat_host.py', 'LOCAL_CHAT_HOST.md',
+        'manual_chat_hook.py', 'MANUAL_CHAT_HOOK.md', 'turn_collector.py', 'test_workspace_baseline.py', 'USER_MANUAL.md',
+        'TURN_COLLECTOR.md')
 
 
 def require(condition, message):
@@ -97,6 +101,54 @@ def sqlite_copy(src, dst):
     os.chmod(dst, 0o600)
 
 
+OWNED_FILES=('ledger.sqlite','visible.sqlite','witness/host.db')
+EXPECTED='workspace-expected.json'
+
+
+def copy_workspace(src, dst, owned=None):
+    stored=[]
+    codex=src/'state/codex'
+    if codex.exists():
+        require(codex.is_dir() and not codex.is_symlink(), 'invalid Codex ledger directory')
+        for f in sorted(codex.iterdir()):
+            if f.suffix!='.sqlite':
+                continue
+            require(f.is_file() and not f.is_symlink(),'invalid Codex ledger')
+            rel=Path('state/codex')/f.name
+            (dst/rel).parent.mkdir(parents=True,exist_ok=True)
+            sqlite_copy(f,dst/rel)
+            stored.append(rel.as_posix())
+    if owned is not None:
+        for name in OWNED_FILES:
+            source=owned/name
+            require(source.is_file() and source.resolve()==source,'missing or linked local host store')
+            rel=Path('owned')/name
+            (dst/rel).parent.mkdir(parents=True,exist_ok=True)
+            sqlite_copy(source,dst/rel)
+            stored.append(rel.as_posix())
+    for rel in stored:
+        with sqlite3.connect((dst/rel).as_uri()+'?mode=ro',uri=True) as db:
+            require(db.execute('PRAGMA integrity_check').fetchall()==[('ok',)],'invalid workspace database')
+    return stored
+
+
+def restore_workspace(src,dst):
+    restored=[]
+    for f in files(src):
+        rel=f.relative_to(src)
+        require((len(rel.parts)==3 and rel.parts[:2]==('state','codex') and f.suffix=='.sqlite')
+                or str(rel) in {'owned/'+x for x in OWNED_FILES}, 'unsupported workspace snapshot path')
+        out=dst/rel
+        out.parent.mkdir(parents=True,exist_ok=True)
+        sqlite_copy(f,out)
+        with sqlite3.connect(out.as_uri()+'?mode=ro',uri=True) as db:
+            require(db.execute('PRAGMA integrity_check').fetchall()==[('ok',)],'invalid restored workspace database')
+        restored.append(rel.as_posix())
+    require(set(x for x in restored if x.startswith('owned/')) in
+            (set(),{'owned/'+x for x in OWNED_FILES}),'incomplete local host backup')
+    return restored
+
+
 def install(destination, resume_snapshot):
     verify(ROOT, INVENTORY)
     verify_runtime(ROOT)
@@ -114,25 +166,208 @@ def install(destination, resume_snapshot):
         if resume_snapshot and (ROOT / 'snapshot/evidence').exists():
             list(files(ROOT / 'snapshot/evidence'))
             shutil.copytree(ROOT / 'snapshot/evidence', destination / 'evidence', dirs_exist_ok=True)
+        workspace=(restore_workspace(ROOT/'snapshot/workspace',destination)
+                   if resume_snapshot and (ROOT/'snapshot/workspace').is_dir() else [])
+        expected_src=ROOT/'snapshot'/EXPECTED
+        if resume_snapshot and expected_src.exists():
+            plan=load_expectations(expected_src)
+            if plan['codex_directory']:
+                (destination/'state/codex').mkdir(exist_ok=True)
+            check_expectations(plan,workspace_inventory(destination,
+                               destination/'owned' if plan['owned_host'] else None))
+            shutil.copy2(expected_src,destination/EXPECTED)
+        if not resume_snapshot:
+            workspace_plan(destination,None,None,[])
+        plan_status=('CREATED_FRESH_BASELINE' if not resume_snapshot else
+                     'RESTORED' if expected_src.exists() else 'UNVERIFIED_NOT_CREATED')
         verify_runtime(destination)
         result = status(destination, destination / 'state/operational.sqlite')
         # Immutable installation inventory, separate from changing live data.
         with tempfile.TemporaryDirectory() as t:
             base = Path(t); copy_base(destination, base); write_inventory(base)
             shutil.copy2(base / INVENTORY, destination / INVENTORY)
-        return {'installation': str(destination), 'database': str(destination / 'state/operational.sqlite'), **result}
+        return {'installation': str(destination), 'database': str(destination / 'state/operational.sqlite'), 'workspace_files':workspace, 'workspace_plan':plan_status, **result}
     except BaseException:
         shutil.rmtree(destination)
         raise
 
 
-def backup(installation, output):
+def live_databases(installation,owned):
+    result={installation/'state/operational.sqlite'}
+    codex=installation/'state/codex'
+    if codex.exists():
+        require(codex.is_dir() and not codex.is_symlink(),'invalid Codex ledger directory')
+        result.update(codex.glob('*.sqlite'))
+    if owned is not None:
+        result.update(owned/file for file in OWNED_FILES)
+    for p in result:
+        require(p.is_file() and p.resolve()==p,'missing or linked workspace database')
+    return result
+
+
+def evidence_state(installation):
+    root=installation/'evidence'
+    if not root.exists():
+        return None
+    require(root.is_dir() and not root.is_symlink(),'invalid evidence directory')
+    return {p.relative_to(root).as_posix():digest(p) for p in files(root)}
+
+
+def workspace_inventory(root,owned):
+    databases=live_databases(root,owned)
+    codex=root/'state/codex'
+    evidence=evidence_state(root)
+    return {'schema':'tracer-workspace-expectations/v1',
+            'codex_directory':codex.is_dir(),
+            'codex_files':sorted(p.name for p in databases if p.parent==codex),
+            'evidence_directory':evidence is not None,
+            'evidence_files':sorted(evidence or {}),
+            'owned_host':owned is not None}
+
+
+def load_expectations(path):
+    require(path.is_file() and not path.is_symlink(),'workspace expectation manifest required; run workspace-plan first')
+    data=json.loads(path.read_text(encoding='utf-8'))
+    fields={'schema','codex_directory','codex_files','evidence_directory','evidence_files','owned_host'}
+    require(isinstance(data,dict) and set(data)==fields and
+            data['schema']=='tracer-workspace-expectations/v1','invalid workspace expectation schema')
+    for k in ('codex_directory','evidence_directory','owned_host'):
+        require(type(data[k]) is bool,'invalid workspace expectation flag')
+    for k in ('codex_files','evidence_files'):
+        v=data[k]
+        require(isinstance(v,list) and all(isinstance(x,str) and x and not Path(x).is_absolute()
+                and '..' not in Path(x).parts and Path(x).as_posix()==x for x in v)
+                and len(set(v))==len(v),'invalid workspace expectation files')
+    require((data['codex_directory'] or not data['codex_files']) and
+            (data['evidence_directory'] or not data['evidence_files']) and
+            all(Path(f).name==f and f.endswith('.sqlite') for f in data['codex_files']),
+            'invalid expected workspace paths')
+    return data
+
+
+def check_expectations(expected,found):
+    missing=[]
+    if expected['codex_directory'] and not found['codex_directory']:
+        missing.append('state/codex/')
+    if expected['evidence_directory'] and not found['evidence_directory']:
+        missing.append('evidence/')
+    if expected['owned_host'] and not found['owned_host']:
+        missing.append('selected local host (--owned)')
+    for field,prefix in (('codex_files','state/codex/'),('evidence_files','evidence/')):
+        missing.extend(prefix+p for p in sorted(set(expected[field])-set(found[field])))
+    require(not missing,'required workspace entries missing: '+', '.join(missing))
+
+
+def workspace_plan(installation,owned,output,required_evidence):
+    root=installation.resolve()
+    owned=owned.resolve() if owned is not None else None
+    expected=workspace_inventory(root,owned)
+    if required_evidence:
+        # Require explicitly selected files to be present; never scan outside evidence.
+        missing=set(required_evidence)-set(expected['evidence_files'])
+        require(not missing,'register required evidence under evidence/ before planning')
+    path=output if output is not None else root/EXPECTED
+    with path.open('x',encoding='utf-8') as f:
+        json.dump(expected,f,indent=2)
+        f.write('\n')
+    return {'expectations':str(path),**expected}
+
+
+def sqlite_boundary(p,db):
+    # data_version is only meaningful when compared on the same connection.
+    stat=p.stat()
+    return (stat.st_dev,stat.st_ino,db.execute('PRAGMA data_version').fetchone()[0])
+
+
+def advance_expectations(path, previous, archive):
+    # Enroll only entries observed in the verified archive; never shrink the plan.
+    with zipfile.ZipFile(archive) as z:
+        observed=json.loads(z.read('snapshot/'+EXPECTED))
+    check_expectations(previous,observed)
+    require(load_expectations(path)==previous,'workspace plan changed before enrollment')
+    if observed==previous:
+        return {'status':'UNCHANGED'}
+    additions={k:sorted(set(observed[k])-set(previous[k])) for k in ('codex_files','evidence_files')}
+    acquired=[k for k in ('codex_directory','evidence_directory','owned_host') if observed[k] and not previous[k]]
+    fd,tmp=tempfile.mkstemp(prefix='.workspace-plan-',dir=path.parent)
+    try:
+        with os.fdopen(fd,'w',encoding='utf-8') as f:
+            json.dump(observed,f,indent=2)
+            f.write('\n')
+            f.flush()
+            os.fsync(f.fileno())
+        require(load_expectations(path)==previous,'workspace plan changed before enrollment')
+        os.replace(tmp,path)
+        require(load_expectations(path)==observed,'workspace plan enrollment not verified')
+        parent=os.open(path.parent,os.O_RDONLY)
+        try:
+            os.fsync(parent)
+        finally:
+            os.close(parent)
+    finally:
+        Path(tmp).unlink(missing_ok=True)
+    return {'status':'ADVANCED','added_files':additions,'added_stores':acquired}
+
+
+def backup(installation,output,*,workspace=False,owned=None,expected=None):
+    if not workspace:
+        require(expected is None,'--expected requires --workspace')
+        return _backup(installation,output,workspace=False,owned=owned)
+    root=installation.resolve()
+    owned=owned.resolve() if owned is not None else None
+    plan_path=expected if expected is not None else root/EXPECTED
+    plan_path=plan_path.absolute()
+    with ExitStack() as stack:
+        plan_lock=plan_path.with_name(plan_path.name+'.lock')
+        require(not plan_lock.is_symlink(),'linked workspace plan lock')
+        lock=stack.enter_context(plan_lock.open('a+b'))
+        try:
+            fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        except BlockingIOError as exc:
+            raise ValueError('workspace plan busy; retry after the active backup') from exc
+        expected_plan=load_expectations(plan_path)
+        if owned is not None:
+            require(owned.is_dir(),'local host directory missing')
+            lock_path=owned/'handler.lock'
+            require(not lock_path.is_symlink(),'linked local host lock')
+            fd=stack.enter_context(lock_path.open('a+b'))
+            try:
+                fcntl.flock(fd,fcntl.LOCK_EX|fcntl.LOCK_NB)
+            except BlockingIOError as exc:
+                raise ValueError('local host busy; retry after the active turn') from exc
+        check_expectations(expected_plan,workspace_inventory(root,owned))
+        sources=live_databases(root,owned)
+        contexts={p:stack.enter_context(closing(sqlite3.connect(p.as_uri()+'?mode=ro',uri=True))) for p in sources}
+        boundary={p:sqlite_boundary(p,db) for p,db in contexts.items()}
+        evidence=evidence_state(root)
+
+        def unchanged():
+            require(load_expectations(plan_path)==expected_plan
+                    and live_databases(root,owned)==sources
+                    and all(sqlite_boundary(p,db)==boundary[p] for p,db in contexts.items())
+                    and evidence_state(root)==evidence,
+                    'workspace changed during backup; no archive published')
+
+        result=_backup(root,output,workspace=True,owned=owned,check_unchanged=unchanged,expectations=expected_plan)
+        try:
+            result['live_plan']=advance_expectations(plan_path,expected_plan,Path(result['backup']))
+        except (OSError,ValueError,TypeError,KeyError,zipfile.BadZipFile):
+            # An already verified archive remains usable. Never claim the live plan advanced.
+            result['live_plan']={'status':'UNVERIFIED','action':'inspect the archived inventory before retrying enrollment'}
+        return result
+
+
+def _backup(installation, output, *, workspace=False, owned=None, check_unchanged=None, expectations=None):
     installation, output = installation.resolve(), output.resolve()
     verify(installation, INVENTORY)
     verify_runtime(installation)
     require(not output.exists(), 'backup destination already exists')
     require(not output.is_relative_to(installation), 'store the backup outside the live installation directory')
     require(output.parent.is_dir(), 'backup parent directory missing')
+    require(workspace or owned is None, '--owned requires --workspace')
+    if owned is not None:
+        owned=owned.resolve()
+        require(not output.is_relative_to(owned), 'store the archive outside the owned host')
     source = installation / 'state/operational.sqlite'
     require(source.is_file(), 'live database missing')
     with tempfile.TemporaryDirectory(dir=output.parent) as t:
@@ -147,11 +382,22 @@ def backup(installation, output):
         evidence = installation / 'evidence'
         if evidence.exists():
             list(files(evidence)); shutil.copytree(evidence, snap / 'evidence')
+        workspace_files=copy_workspace(installation,snap/'workspace',owned) if workspace else []
+        if expectations is not None:
+            # Pin the observed stores too, so a later backup cannot silently lose newly seen stores.
+            found=workspace_inventory(installation,owned)
+            check_expectations(expectations,found)
+            (snap/EXPECTED).write_text(json.dumps(found,indent=2)+'\n',encoding='utf-8')
+            archived_codex={Path(p).name for p in workspace_files if p.startswith('state/codex/')}
+            archived_evidence={p.relative_to(snap/'evidence').as_posix() for p in files(snap/'evidence')}
+            require(archived_codex==set(found['codex_files']) and archived_evidence==set(found['evidence_files']),
+                    'archive contents disagree with workspace inventory')
         result = status(stage, snap / 'state.sqlite')
         require(receipt['last_event'] == result['last_event'], 'backup receipt disagrees with snapshot')
         (snap / 'metadata.json').write_text(json.dumps({'captured_utc': datetime.now(timezone.utc).isoformat(),
             'source_database': str(source), 'format': '0.6.13', 'package_revision': 10,
-            'scope': 'single-writer snapshot; evidence files must not be edited during backup', **result}, indent=2)+'\n')
+            'scope': 'workspace snapshot; pause all writers' if workspace else 'core ledger and evidence only; pause writes',
+            'workspace_files':workspace_files, **result}, indent=2)+'\n')
         write_inventory(stage)
         verify(stage, INVENTORY, exact=True)
         tempzip = Path(t) / 'snapshot.zip'
@@ -160,8 +406,10 @@ def backup(installation, output):
         with zipfile.ZipFile(tempzip) as z:
             require(z.testzip() is None, 'archive CRC error')
         os.chmod(tempzip, 0o600)
+        if check_unchanged is not None:
+            check_unchanged()
         os.link(tempzip, output)
-    return {'backup': str(output), 'sha256': digest(output), 'bytes': output.stat().st_size, **result}
+    return {'backup': str(output), 'sha256': digest(output), 'bytes': output.stat().st_size, 'workspace_files':workspace_files, **result}
 
 
 def main():
@@ -170,10 +418,16 @@ def main():
     s = p.add_subparsers(dest='cmd', required=True)
     q = s.add_parser('install'); q.add_argument('--destination', type=Path, required=True); q.add_argument('--resume-snapshot', action='store_true')
     q = s.add_parser('backup'); q.add_argument('--installation', type=Path, required=True); q.add_argument('--output', type=Path, required=True)
+    q.add_argument('--workspace',action='store_true'); q.add_argument('--owned',type=Path)
+    q.add_argument('--expected',type=Path)
+    q = s.add_parser('workspace-plan'); q.add_argument('--installation',type=Path,required=True)
+    q.add_argument('--owned',type=Path); q.add_argument('--output',type=Path)
+    q.add_argument('--require-evidence',action='append',default=[])
     q = s.add_parser('inspect'); q.add_argument('--installation', type=Path, required=True)
     a = p.parse_args()
     if a.cmd == 'install': result = install(a.destination, a.resume_snapshot)
-    elif a.cmd == 'backup': result = backup(a.installation, a.output)
+    elif a.cmd == 'backup': result = backup(a.installation, a.output, workspace=a.workspace, owned=a.owned, expected=a.expected)
+    elif a.cmd == 'workspace-plan': result = workspace_plan(a.installation,a.owned,a.output,a.require_evidence)
     else:
         root = a.installation.resolve(); verify(root, INVENTORY); verify_runtime(root)
         result = status(root, root / 'state/operational.sqlite')

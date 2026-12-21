@@ -1,0 +1,27 @@
+# Optional wrapper for manual Dot capture
+
+The wrapper automates preparation, closure and exact receipt verification when invoked. It does not call the model, send a reply, fetch Dot history, or receive a native turn event. The caller must supply request and visible reply JSON obtained independently from the host. Do not use draft text or a success acknowledgment as readback. Keep the ticket private: it contains the prepared view.
+
+With an initialized ledger, run before composing the reply:
+
+```sh
+umask 077
+python3 -B manual_chat_hook.py before --automation on --request request.json > ticket.json
+# Use the prepared view; supply a criterion or exact existing criterion reference if needed.
+# After the host has sent the reply, fetch its actual visible message JSON:
+python3 -B manual_chat_hook.py after --ticket ticket.json --reply visible-reply.json
+```
+
+Default is off for this optional wrapper, not for the existing Dot or local host. Set `TRACER_MANUAL_AUTOMATION=on` for repeated use by a caller; `before --automation off` overrides it for one turn without reading the request or writing the ledger. A turn's mode is fixed by its ticket. If a prepared turn cannot be finished, `abort --ticket ticket.json` records a discontinuation rather than inventing a receipt. Off has no turn ID and no ledger write. Run serially per ledger. Optional pre-send criterion review remains a separate action; `MATCH` is receipt verification, not evidence of improved judgment or comprehensive coverage.
+
+For host-verified pairing, send a direct reply to the request, then fetch the host record. The hook checks `reply_to_id` against the prepared request ID before any receipt or closure write. A top-level reply without a parent, a reply to a different message, or a matching thread root alone leaves the turn open with `PAIRING_UNRESOLVED`. The caller must not invent or normalize a parent into a match. This is evidence from the host's readback, not an automatic Dot trigger.
+
+For strict Dot pairing, supply the host readback envelope for both messages: the host-provided `room_id` and the untouched `message` object. Missing room scope is unverified. Never attach a reply by thread root or timestamp proximity.
+
+## Recover an unresolved reply
+
+If the turn is still open and its exact host reply becomes available, run `recover --ticket ticket.json --reply visible-reply.json`. It verifies the direct parent and can finish the original open turn without resending. If the reply is unavailable and capture needs to continue, run `park --ticket ticket.json`. This records a distinct parked abort, not a successful finish, and frees the serial ledger for a new turn. Keep the private ticket. Later `recover` records the exact verified reply as retrospective evidence linked to the parked preparation and abort. It does not reopen history, rewrite the abort, count as a live receipt, or imply pre-send review. Repeating the same recovery is safe; conflicting evidence is rejected. Neither command sends a message or automatically parks a turn.
+
+New tickets verify the exact ledger event prefix through preparation, independent of location. For an older ticket, while its original ledger is still accessible, run `manual_chat_hook.py --db TARGET migrate-ticket --ticket OLD --source-db ORIGINAL` and save the returned ticket privately. It checks both ledgers against the exact original preparation. Without the original source, a legacy ticket cannot be safely migrated by editing its path alone.
+
+If the original folder is gone, `migrate-ticket --source-snapshot EXTRACTED_ORIGINAL_SNAPSHOT` can use a trusted snapshot whose inventory verifies and includes the exact legacy ticket, original source identity, and matching preparation bytes. It will not migrate from a ticket alone.
