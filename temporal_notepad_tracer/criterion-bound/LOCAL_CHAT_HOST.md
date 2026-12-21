@@ -61,17 +61,16 @@ acknowledgment in an otherwise valid JSON reply also counts as `MISSING`.
 - `NOT_NEEDED`: publish normally. This is the backend's report, not proof of judgment.
 - `NEEDED`: withhold that draft for the caller to review through ACTIVE GATE.
   This wrapper **never runs ACTIVE GATE**. It does not execute backend actions
-  or certify a review happened. The caller must use its own authorized review
-  path and submit a new request ID for a new attempt; no automatic resend.
+  or independently certify a review. See the same-request resume below.
 - `MISSING`: allow ordinary replies and show that the check was missing. Add
   `--consequential` for an explicitly sensitive turn to hold on missing ack.
   This flag does not authorize an action or guarantee semantic correctness.
 
 With capture on and a valid witness, the host records the reported ack before
-publication, tied to the request ID and exact draft digest, without duplicating
-the draft text. Use `gate-status --id REQUEST` to compare the current visible
-reply to the checked draft. An edited reply reports `MISMATCH`; it needs its
-own acknowledgment before a new publication. The receipt lives in the existing
+publication, tied to the request ID and exact draft digest. Only a resumable
+hold retains the private draft in the witness store. Use
+`gate-status --id REQUEST` to distinguish the initial draft match from a
+separately reviewed replacement match. The receipt lives in the existing
 workspace witness store, included when you back up the owned workspace.
 With capture off, the check can still run but no receipt is saved. Historical
 turns without a receipt stay `NOT_RECORDED`. A readback match proves which
@@ -79,3 +78,46 @@ draft was checked, not that the check was correct.
 
 This hook operates in the **local chat host** only. It does not intercept native
 Dot/ChatGPT replies or external actions a backend takes before returning.
+
+### Resume the same request after review
+
+1. Run `held-draft --id REQUEST` on the private owned host to read the exact draft and its digest.
+2. Review the draft against the applicable criterion using your authorized ACTIVE GATE process.
+3. To publish the reviewed original draft, run:
+
+```sh
+python3 -B local_chat_host.py --workspace ./new-workspace resume \
+  --id REQUEST --draft-sha256 HELD_DIGEST --review-source REVIEW_RECORD_ID
+```
+
+If the review approves a **replacement**, also pass `--reviewed-draft FILE
+--reviewed-sha256 APPROVED_DIGEST` with the digest agreed during review.
+The original held digest is required either way. A changed file, conflicting
+review, unverified original hold, or a revised/released governing criterion
+cannot publish. Use `resume` only after an allowed decision. The reference
+is a caller attestation, not proof that ACTIVE GATE ran. Missing-ack and
+criterion-unverified holds cannot use this release path.
+
+The host publishes once under the original request ID, without invoking the
+backend again. The original abort remains in the ledger; a distinct
+retrospective action binds the verified visible reply. If the host published
+but the retrospective action could not be verified, rerunning with the
+**same review inputs** can recover that link rather than publish again. Older
+holds without a stored draft and capture-off holds cannot be resumed. Keep
+the witness and visible databases together in private workspace backups.
+
+### What the clocks measure
+
+- `acknowledged_at`, `review_received_at`, and the host’s `sent_at` are UTC
+  wall-clock landmarks for reconstruction. They can move if the clock is
+  corrected. They are not precise elapsed-time measurements or delivery
+  acknowledgments from another service.
+- `backend_ns` measures the subprocess round trip, including startup and I/O.
+  `handler_to_ack_ns` starts once the host lock is acquired and stops before
+  the acknowledgment write. Neither is pure model inference or end-to-end
+  user latency. The instrument itself adds a small amount of work.
+- `resume_to_publish_attempt_ns` is measured within the resume command, up to
+  the publication transaction’s final receipt insert. It excludes commit
+  completion, independent readback, and time waiting for review between commands.
+  Don't subtract monotonic timestamps from separate processes to estimate that
+  wait. Old observations stay null; a hold has no `sent_at` until publication.

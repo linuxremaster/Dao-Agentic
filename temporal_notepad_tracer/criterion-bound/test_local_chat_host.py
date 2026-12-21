@@ -192,5 +192,114 @@ class HostTest(unittest.TestCase):
             self.assertEqual(replay['gate_check']['published_draft'],'MISMATCH')
 
 
+    def test_same_request_resume_binds_exact_reviewed_draft_once(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d); space=root/'host'
+            cmd=[sys.executable,'-B',str(ROOT/'local_chat_host.py'),'--workspace',str(space)]
+            def run(*args,ok=True):
+                r=subprocess.run([*cmd,*args],text=True,capture_output=True)
+                self.assertEqual(r.returncode,0 if ok else 1,r.stderr)
+                return json.loads(r.stdout if ok else r.stderr)
+            def send(id,ack,*options):
+                source='import json,sys; json.load(sys.stdin); print(json.dumps({"text":"Draft "+sys.argv[1],"gate_ack":sys.argv[2]}))'
+                return run('send','--id',id,'--text','Check the final reply',*options,
+                           '--backend-output','ack-v1','--backend',sys.executable,'-c',source,id,ack)
+            def resume(id,sha,ref='review:1',ok=True):
+                return run('resume','--id',id,'--draft-sha256',sha,'--review-source',ref,ok=ok)
+            run('init')
+            held=send('same','NEEDED','--criterion','Verify the substantive reply')
+            self.assertEqual(held['status'],'HELD')
+            self.assertNotIn('text',held)
+            host_ack=run('gate-status','--id','same')
+            from datetime import datetime, timezone
+            self.assertEqual(datetime.fromisoformat(host_ack['acknowledged_at']).tzinfo,timezone.utc)
+            self.assertGreaterEqual(host_ack['handler_to_ack_ns'],host_ack['backend_ns'])
+            self.assertGreater(host_ack['backend_ns'],0)
+            draft=run('held-draft','--id','same')
+            self.assertEqual(draft['text'],'Draft same')
+            self.assertEqual(run('read','--id','same')['status'],'NOT_PUBLISHED')
+            self.assertEqual(resume('same','0'*64,ok=False)['status'],'RESUME_BLOCKED')
+            run('automation','off')
+            self.assertEqual(resume('same',draft['draft_sha256'],ok=False)['status'],'RESUME_BLOCKED')
+            run('automation','on')
+            # An unrelated turn can complete while the first is held.
+            self.assertEqual(send('other','NOT_NEEDED')['status'],'CAPTURED')
+            saved=resume('same',draft['draft_sha256'])
+            self.assertEqual((saved['status'],saved['capture']),('RESUMED','RETROSPECTIVE'))
+            read=run('read','--id','same')
+            self.assertEqual((read['request_id'],read['text']),('same','Draft same'))
+            ack=run('gate-status','--id','same')
+            self.assertEqual((ack['acknowledgment'],ack['published_draft']),('NEEDED','MATCH'))
+            self.assertGreaterEqual(ack['review']['resume_to_publish_attempt_ns'],0)
+            self.assertEqual(ack['gate_execution'],'NOT_RUN_BY_WRAPPER')
+            retry=resume('same',draft['draft_sha256'])
+            self.assertEqual(retry['status'],'ALREADY_RESUMED')
+            self.assertEqual(retry['reply_id'],saved['reply_id'])
+            self.assertEqual(retry['retrospective_ref'],saved['retrospective_ref'])
+            self.assertEqual(resume('same',draft['draft_sha256'],'review:2',ok=False)['status'],'RESUME_BLOCKED')
+            with sqlite3.connect(space/'ledger.sqlite') as con:
+                events=[json.loads(b) for b, in con.execute('select body from events order by seq')]
+            original=[e for e in events if e['kind'] in ('abort','finish') and e['turn']==1]
+            self.assertEqual([e['kind'] for e in original],['abort'])
+            from turn_collector import snapshot
+            self.assertEqual(snapshot(space/'ledger.sqlite','same')['steps']['recovery']['status'],
+                             'LOCAL_RESUME_RECORDED')
+            # If inspected later, the app-level reply can diverge from its original draft.
+            with sqlite3.connect(space/'visible.sqlite') as con:
+                self.assertEqual(con.execute('SELECT count(*) FROM reply').fetchone()[0],2)
+                con.execute('UPDATE reply SET body=? WHERE request_id=?',('Different reply','same'))
+            self.assertEqual(resume('same',draft['draft_sha256'],ok=False)['status'],'RESUME_BLOCKED')
+
+            # A wrong original draft may be replaced only with exact reviewed bytes.
+            send('replace','NEEDED')
+            old=run('held-draft','--id','replace')
+            corrected=root/'reviewed.txt'
+            corrected.write_text('Verified substantive reply.')
+            from local_chat_host import draft_hash
+            cmdline=('resume','--id','replace','--draft-sha256',old['draft_sha256'],
+                     '--review-source','review:replacement','--reviewed-draft',str(corrected),
+                     '--reviewed-sha256',draft_hash(corrected.read_text()))
+            corrected.write_text('Edited after review.')
+            self.assertEqual(run(*cmdline,ok=False)['status'],'RESUME_BLOCKED')
+            self.assertEqual(run('read','--id','replace')['status'],'NOT_PUBLISHED')
+            corrected.write_text('Verified substantive reply.')
+            self.assertEqual(run(*cmdline)['text'],corrected.read_text())
+            self.assertEqual(run(*cmdline)['status'],'ALREADY_RESUMED')
+            verification=run('gate-status','--id','replace')
+            self.assertEqual(verification['published_draft'],'MISMATCH')
+            self.assertEqual(verification['reviewed_draft'],'MATCH')
+            # An acknowledged publication is never resent or used to recreate a missing ledger.
+            ledger=space/'ledger.sqlite'
+            ledger.rename(space/'ledger.away')
+            repeated=run(*cmdline)
+            self.assertEqual((repeated['status'],repeated['capture']),('ALREADY_RESUMED','UNVERIFIED'))
+            self.assertFalse(ledger.exists())
+            (space/'ledger.away').rename(ledger)
+            self.assertEqual(run(*cmdline)['capture'],'RETROSPECTIVE')
+
+    def test_old_ack_row_stays_unknown_and_nonresumable(self):
+        with tempfile.TemporaryDirectory() as d:
+            space=Path(d)/'host'
+            cmd=[sys.executable,'-B',str(ROOT/'local_chat_host.py'),'--workspace',str(space)]
+            def run(*args,ok=True):
+                r=subprocess.run([*cmd,*args],text=True,capture_output=True)
+                self.assertEqual(r.returncode,0 if ok else 1,r.stderr)
+                return json.loads(r.stdout if ok else r.stderr)
+            run('init')
+            from local_chat_host import ACK_SCHEMA
+            with sqlite3.connect(space/'witness'/'host.db') as con:
+                con.execute('INSERT INTO seen(id,epoch) VALUES (?,?)',('old',1))
+                con.execute(ACK_SCHEMA)
+                con.execute('INSERT INTO gate_ack VALUES (?,?,?,?)',
+                            ('old','NEEDED','a'*64,'ACTIVE_GATE_NEEDED'))
+            self.assertIsNone(run('gate-status','--id','old')['acknowledged_at'])
+            self.assertEqual(run('held-draft','--id','old',ok=False)['status'],'RESUME_BLOCKED')
+            routine=run('send','--id','new','--text','Routine','--backend',
+                        sys.executable,'-c','print("Plain reply",end="")')
+            self.assertEqual(routine['status'],'CAPTURED')
+            self.assertIsNone(run('gate-status','--id','old')['backend_ns'])
+            self.assertIsNotNone(run('gate-status','--id','new')['acknowledged_at'])
+
+
 if __name__ == '__main__':
     unittest.main()
