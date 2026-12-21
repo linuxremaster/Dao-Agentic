@@ -10,11 +10,13 @@ from pathlib import Path
 import sqlite3
 import subprocess
 import sys
+from time import perf_counter_ns
 import uuid
 
-from owned_chat_hooks import ChatHooks, ROOT, VisibleReply
+from owned_chat_hooks import ChatHooks, GATE_HOLD_REASON, ROOT, VisibleReply
+from chat_feedback import Notepad, preparation
 
-from turn_collector import snapshot
+from turn_collector import LOCAL_GATE_RESUME, snapshot
 
 RUN = 'local-chat-host'
 
@@ -115,11 +117,30 @@ ACK_SCHEMA = """CREATE TABLE IF NOT EXISTS gate_ack (
 )"""
 
 
+TIMING_COLUMNS = {'acknowledged_at':'TEXT', 'handler_to_ack_ns':'INTEGER',
+                  'backend_ns':'INTEGER', 'held_draft':'TEXT', 'held_turn':'INTEGER'}
+RESUME_SCHEMA = """CREATE TABLE IF NOT EXISTS gate_resume (
+    request_id TEXT PRIMARY KEY REFERENCES reply(request_id),
+    draft_sha256 TEXT NOT NULL, released_sha256 TEXT NOT NULL, review_source TEXT NOT NULL,
+    review_received_at TEXT NOT NULL,
+    resume_to_publish_attempt_ns INTEGER NOT NULL
+)"""
+
+
+def utc_now():
+    return datetime.now(timezone.utc).isoformat()
+
+
+def table(con, name):
+    return con.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",
+                       (name,)).fetchone() is not None
+
+
 def draft_hash(text):
     return hashlib.sha256(text.encode('utf-8')).hexdigest()
 
 
-def record_gate_ack(space, request_id, ack, held, draft):
+def record_gate_ack(space, request_id, ack, held, draft, timing, prep):
     with db(space/'witness'/'host.db', mode='rw') as con, con:
         con.execute('BEGIN IMMEDIATE')
         _, active = state(con)
@@ -128,8 +149,40 @@ def record_gate_ack(space, request_id, ack, held, draft):
         if not active or witnessed is None:
             raise ValueError('no current capture witness for acknowledgment')
         con.execute(ACK_SCHEMA)
-        con.execute('INSERT INTO gate_ack VALUES (?,?,?,?)',
-                    (request_id, ack, draft_hash(draft), held))
+        known = {x[1] for x in con.execute('PRAGMA table_info(gate_ack)')}
+        for key, kind in TIMING_COLUMNS.items():
+            if key not in known:
+                con.execute(f'ALTER TABLE gate_ack ADD COLUMN {key} {kind}')
+        retained = held == 'ACTIVE_GATE_NEEDED' and prep is not None
+        con.execute('INSERT INTO gate_ack (request_id,acknowledgment,draft_sha256,hold_reason,'
+                    'acknowledged_at,handler_to_ack_ns,backend_ns,held_draft,held_turn) '
+                    'VALUES (?,?,?,?,?,?,?,?,?)',
+                    (request_id, ack, draft_hash(draft), held, *timing,
+                     draft if retained else None, prep['turn'] if retained else None))
+
+
+def read_ack(con, request_id, *, include_draft=False):
+    if not table(con, 'gate_ack'):
+        return None
+    columns = ('acknowledgment','draft_sha256','hold_reason','acknowledged_at',
+               'handler_to_ack_ns','backend_ns','held_turn')
+    if include_draft:
+        columns += ('held_draft',)
+    known = {x[1] for x in con.execute('PRAGMA table_info(gate_ack)')}
+    selection = ','.join(key if key in known else 'NULL' for key in columns)
+    row = con.execute(f'SELECT {selection} FROM gate_ack WHERE request_id=?',
+                      (request_id,)).fetchone()
+    return None if row is None else dict(zip(columns,row))
+
+
+def review_row(con, request_id):
+    if not table(con, 'gate_resume'):
+        return None
+    row = con.execute('SELECT draft_sha256,released_sha256,review_source,review_received_at,'
+                      'resume_to_publish_attempt_ns FROM gate_resume WHERE request_id=?',
+                      (request_id,)).fetchone()
+    return None if row is None else dict(zip(
+        ('draft_sha256','released_sha256','review_source','review_received_at','resume_to_publish_attempt_ns'),row))
 
 
 def gate_status(space, request_id):
@@ -138,20 +191,147 @@ def gate_status(space, request_id):
         with db(space/'witness'/'host.db', mode='ro') as con, con:
             con.execute('BEGIN')
             state(con)
-            exists = con.execute("SELECT 1 FROM sqlite_master WHERE type='table' "
-                                 "AND name='gate_ack'").fetchone()
-            row = (con.execute('SELECT acknowledgment,draft_sha256,hold_reason '
-                               'FROM gate_ack WHERE request_id=?', (request_id,)).fetchone()
-                   if exists else None)
+            row = read_ack(con, request_id)
     except (OSError, sqlite3.Error, ValueError):
         return {'receipt': 'UNAVAILABLE'}
     if row is None:
         return {'receipt': 'NOT_RECORDED'}
     actual = read_visible(space, request_id, request=True)
-    return {'receipt': 'RECORDED', 'acknowledgment': row[0], 'hold_reason': row[2],
+    with db(space/'visible.sqlite', mode='ro') as con:
+        reviewed=review_row(con,request_id)
+    if row['held_turn'] is None:
+        del row['held_turn']
+    return {'receipt': 'RECORDED', **row, 'review': reviewed,
             'gate_execution': 'NOT_RUN_BY_WRAPPER',
+            'reviewed_draft': ('NOT_RECORDED' if reviewed is None else
+                               'NOT_PUBLISHED' if actual is None else
+                               'MATCH' if draft_hash(actual.text)==reviewed['released_sha256'] else 'MISMATCH'),
             'published_draft': ('NOT_PUBLISHED' if actual is None else
-                                'MATCH' if draft_hash(actual.text) == row[1] else 'MISMATCH')}
+                                'MATCH' if draft_hash(actual.text) == row['draft_sha256'] else 'MISMATCH')}
+
+
+class ResumeBlocked(ValueError):
+    pass
+
+
+def checked_hold(space, request_id):
+    with db(space/'witness'/'host.db', mode='ro') as con, con:
+        con.execute('BEGIN')
+        enabled = state(con)
+        row = read_ack(con, request_id, include_draft=True)
+    if (row is None or row['hold_reason'] != 'ACTIVE_GATE_NEEDED'
+            or row['acknowledgment'] != 'NEEDED' or not isinstance(row['held_draft'], str)
+            or type(row['held_turn']) is not int):
+        raise ResumeBlocked('no resumable ACTIVE GATE hold')
+    if draft_hash(row['held_draft']) != row['draft_sha256']:
+        raise ResumeBlocked('held draft does not match acknowledgment')
+    return row, enabled
+
+
+def validate_hold(n, request_id, hold, *, reject_revised):
+    prep = preparation(n,hold['held_turn'],request_id)
+    events = n.history()
+    n._replay(events)
+    closes=[e for e in events if e.get('turn')==hold['held_turn']
+            and e['kind'] in ('abort','finish')]
+    if (len(closes)!=1 or closes[0]['kind']!='abort'
+            or closes[0].get('reason')!=GATE_HOLD_REASON):
+        raise ResumeBlocked('original turn is not closed as a gate hold')
+    p = prep.get('criterion_projection', {})
+    criterion = p.get('criterion_identity')
+    if reject_revised and criterion is not None:
+        for event in events:
+            other=event.get('criterion_identity') or {}
+            if (other.get('id')==criterion['id']
+                    and (other.get('revision',0)>criterion['revision']
+                         or (event['seq']>prep['seq'] and other.get('relation')=='release'))):
+                raise ResumeBlocked('governing criterion revised or released since the hold')
+    return prep,closes[0]
+
+
+def bind_resume(space, actual, held, review):
+    # Separate retrospective action: never rewrite the original hold as live finish.
+    ledger=space/'ledger.sqlite'
+    if not ledger.is_file():
+        raise ValueError('owned ledger missing; do not create replacement on retry')
+    with closing(Notepad(ledger)) as n:
+        p,a=validate_hold(n,actual.request_id,held,reject_revised=False)
+        key={'request_id':actual.request_id,'reply_id':actual.reply_id,
+             'draft_sha256':held['draft_sha256'],'released_sha256':review['released_sha256'],
+             'hold_ref':a['seq']}
+        result={'published_at':actual.sent_at,'visible_text':actual.text,
+                'review_source':review['review_source'],
+                'review_received_at':review['review_received_at'],
+                'pairing':'LOCAL_HOST_READBACK','gate_execution':'NOT_RUN_BY_WRAPPER'}
+        events=n.history()
+        starts=[e for e in events if e['kind']=='action_start'
+                and e['action']['name']==LOCAL_GATE_RESUME
+                and (e['action']['target_preparation_ref']==p['seq']
+                     or e['action']['arguments'].get('reply_id')==actual.reply_id)]
+        if len(starts)>1 or (starts and (starts[0]['action']['arguments']!=key
+                                       or starts[0]['action']['target_preparation_ref']!=p['seq'])):
+            raise ValueError('ambiguous retrospective binding')
+        ref=starts[0]['seq'] if starts else n.import_action_start(p['seq'],LOCAL_GATE_RESUME,key)
+        saved=[e for e in n.history()
+               if e['kind']=='action_result' and e['action']['start_ref']==ref]
+        if len(saved)>1 or (saved and (saved[0]['action']['result']!=result
+                                      or saved[0]['action']['status']!='RETURNED')):
+            raise ValueError('retrospective result conflicts with published reply')
+        return saved[0]['seq'] if saved else n.import_action_result(ref,'RETURNED',result)
+
+
+def resume(space, args):
+    with serial(space):
+        started=perf_counter_ns()
+        received=utc_now()
+        held,enabled=checked_hold(space,args.id)
+        if args.draft_sha256!=held['draft_sha256'] or not args.review_source.strip() or len(args.review_source)>512:
+            raise ResumeBlocked('review source and exact held digest required')
+        if (args.reviewed_draft is None)!=(args.reviewed_sha256 is None):
+            raise ResumeBlocked('replacement requires both reviewed draft file and its reviewed digest')
+        release=held['held_draft'] if args.reviewed_draft is None else args.reviewed_draft.read_bytes().decode('utf-8')
+        if not release.strip() or (args.reviewed_sha256 is not None and args.reviewed_sha256!=draft_hash(release)):
+            raise ResumeBlocked('replacement differs from the reviewed digest')
+        expected={'draft_sha256':held['draft_sha256'],'released_sha256':draft_hash(release),
+                  'review_source':args.review_source}
+        prior=read_visible(space,args.id,request=True)
+        if prior is not None:
+            with db(space/'visible.sqlite',mode='ro') as con:
+                review=review_row(con,args.id)
+            if (review is None or any(review[k]!=v for k,v in expected.items())
+                    or prior.text!=release):
+                raise ResumeBlocked('existing publication does not match this review')
+            actual=prior
+        else:
+            if enabled!=(True,True):
+                raise ResumeBlocked('resume requires capture on')
+            with closing(Notepad(space/'ledger.sqlite',readonly=True)) as n:
+                validate_hold(n,args.id,held,reject_revised=True)
+            with db(space/'visible.sqlite',mode='rw') as con,con:
+                con.execute('BEGIN IMMEDIATE')
+                con.execute(RESUME_SCHEMA)
+                rid=uuid.uuid4().hex
+                con.execute('INSERT INTO reply VALUES (?,?,?,?)',
+                            (args.id,rid,release,utc_now()))
+                con.execute('INSERT INTO gate_resume VALUES (?,?,?,?,?,?)',
+                            (args.id,held['draft_sha256'],draft_hash(release),args.review_source,received,
+                             perf_counter_ns()-started))
+                review=review_row(con,args.id)
+            actual=read_visible(space,rid)
+            if actual is None or actual.request_id!=args.id or actual.text!=release:
+                return {'status':'PUBLISHED_READBACK_UNVERIFIED','reply_id':rid}
+        # Do not write new evidence on a retry after capture is disabled.
+        ref=None
+        if enabled==(True,True):
+            try:
+                ref=bind_resume(space,actual,held,review)
+            except (OSError,sqlite3.Error,ValueError,TypeError,KeyError):
+                pass
+        return {'status':'ALREADY_RESUMED' if prior is not None else 'RESUMED',
+                'request_id':args.id,'reply_id':actual.reply_id,'text':actual.text,
+                'readback':'MATCH','review':'CALLER_ATTESTED',
+                'gate_execution':'NOT_RUN_BY_WRAPPER',
+                'retrospective_ref':ref,'capture':'RETROSPECTIVE' if ref else 'UNVERIFIED'}
 
 
 def submit(space, args):
@@ -159,6 +339,7 @@ def submit(space, args):
         raise ValueError('give a local backend command after --backend')
     text = args.text if args.text is not None else sys.stdin.read()
     with serial(space):
+        started=perf_counter_ns()
         previous = read_visible(space, args.id, request=True)
         if previous is not None:
             return {'status':'ALREADY_PUBLISHED', 'reply_id':previous.reply_id,
@@ -182,9 +363,11 @@ def submit(space, args):
                                       'criterion_identity': scoped.get('criterion_identity') if scoped else None,
                                       'criterion_unavailable': pending_ack['unavailable'],
                                       'reply_format': args.backend_output}}
+            before_backend=perf_counter_ns()
             result = subprocess.run(args.backend, input=json.dumps(payload), text=True,
                                     encoding='utf-8', stdout=subprocess.PIPE,
                                     stderr=subprocess.PIPE, check=True, timeout=60)
+            pending_ack['backend_ns']=perf_counter_ns()-before_backend
             if not result.stdout:
                 raise ValueError('backend returned no text')
             if args.backend_output == 'text':
@@ -196,15 +379,17 @@ def submit(space, args):
                 pending_ack['value'] = response['gate_ack']
             return response['text']
 
-        def before_send(draft, witnessed):
+        def before_send(draft, witnessed, prep):
             ack = pending_ack['value']
             reason = ('CRITERION_UNVERIFIED' if pending_ack['unavailable'] else
                       'ACTIVE_GATE_NEEDED' if ack == 'NEEDED' else
                       'ACK_MISSING' if args.consequential and ack == 'MISSING' else None)
-            observation.update(acknowledgment=ack, hold_reason=reason)
+            timing=(utc_now(),perf_counter_ns()-started,pending_ack['backend_ns'])
+            observation.update(acknowledgment=ack, hold_reason=reason,
+                               acknowledged_at=timing[0],handler_to_ack_ns=timing[1],backend_ns=timing[2])
             if witnessed:
                 try:
-                    record_gate_ack(space,args.id,ack,reason,draft)
+                    record_gate_ack(space,args.id,ack,reason,draft,timing,prep)
                     observation['receipt'] = 'RECORDED'
                 except (OSError, ValueError, sqlite3.Error):
                     observation['receipt'] = 'UNAVAILABLE'
@@ -282,6 +467,14 @@ def main():
     read.add_argument('--id', required=True)
     gate = commands.add_parser('gate-status', help='read the pre-send acknowledgment evidence')
     gate.add_argument('--id', required=True)
+    held = commands.add_parser('held-draft', help='read exact local draft for gate review')
+    held.add_argument('--id', required=True)
+    reconsider = commands.add_parser('resume', help='publish exact held draft after caller-attested review')
+    reconsider.add_argument('--id', required=True)
+    reconsider.add_argument('--draft-sha256', required=True)
+    reconsider.add_argument('--review-source', required=True)
+    reconsider.add_argument('--reviewed-draft', type=Path)
+    reconsider.add_argument('--reviewed-sha256')
     send = commands.add_parser('send')
     send.add_argument('--id', required=True)
     send.add_argument('--text', help='or read request from stdin')
@@ -312,6 +505,12 @@ def main():
                 default, effective = change_capture(space, default=chosen)
                 result={'default':'on' if default else 'off',
                         'last_recorded_mode':'on' if effective else 'off'}
+        elif args.cmd=='held-draft':
+            row,_=checked_hold(space,args.id)
+            result={'status':'HELD_DRAFT','request_id':args.id,
+                    'text':row['held_draft'],'draft_sha256':row['draft_sha256']}
+        elif args.cmd=='resume':
+            result=resume(space,args)
         elif args.cmd=='gate-status':
             result=gate_status(space,args.id)
         elif args.cmd=='read':
@@ -319,6 +518,9 @@ def main():
             result={'status':'NOT_PUBLISHED'} if v is None else {'status':'PUBLISHED', **vars(v)}
         else:
             result=submit(space,args)
+    except ResumeBlocked as exc:
+        print(json.dumps({'status':'RESUME_BLOCKED','reason':str(exc)}),file=sys.stderr)
+        return 1
     except (OSError, ValueError, subprocess.SubprocessError, sqlite3.Error) as exc:
         # No backend stderr or submitted text in diagnostics.
         print(json.dumps({'status': 'NOT_COMPLETED', 'error_type':type(exc).__name__}),

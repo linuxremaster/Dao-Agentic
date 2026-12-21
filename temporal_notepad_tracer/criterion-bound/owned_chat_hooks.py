@@ -10,6 +10,7 @@ import tempfile
 from runtime.integrations.capture_baseline import baseline
 
 ROOT = Path(__file__).resolve().parent
+GATE_HOLD_REASON = "Pre-send acknowledgment requires review"
 
 
 @dataclass(frozen=True)
@@ -80,8 +81,8 @@ class ChatHooks:
                 raise TypeError("generate must return text")
             return draft
 
-        def admitted(draft, witnessed):
-            return before_send is None or before_send(draft, witnessed)
+        def admitted(draft, witnessed, prep=None):
+            return before_send is None or before_send(draft, witnessed, prep)
 
         def untraced(status):
             draft = produce(None, None)
@@ -149,8 +150,8 @@ class ChatHooks:
 
             try:
                 draft = produce(correction, None if prep is None else prep["criterion_projection"])
-                if not admitted(draft, True):
-                    abort_pending("Pre-send acknowledgment requires review")
+                if not admitted(draft, True, prep):
+                    abort_pending(GATE_HOLD_REASON)
                     settle()
                     return {"status": "HELD", "pre_reply": pre_reply}
                 reply_id = send(draft)

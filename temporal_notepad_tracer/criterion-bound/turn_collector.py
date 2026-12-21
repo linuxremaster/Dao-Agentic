@@ -9,6 +9,7 @@ from chat_feedback import Notepad, PROPOSAL, bindings, message, readback, requir
 SCHEMA = 'turn-evidence-index/v3'
 PARK_REASON = 'Manual wrapper parked unresolved reply for later host readback'
 RECOVERY_ACTION = 'chatgpt_retrospective_reply_v1'
+LOCAL_GATE_RESUME = 'local_host_gate_resume_v1'
 
 
 def item(status, *refs, **details):
@@ -97,6 +98,11 @@ def collect(n, request_id, *, request=None, sent=None, visible=None, local_reply
                 steps['recovery']=item('RECOVERED_RETROSPECTIVELY'
                     if result and result['action']['status']=='RETURNED' else 'RECOVERY_OPEN',
                     e,result,reply_id=action['arguments'].get('reply_id'),park_ref=action['arguments'].get('park_ref'))
+            if action['name']==LOCAL_GATE_RESUME:
+                steps['recovery']=item('LOCAL_RESUME_RECORDED'
+                    if result and result['action']['status']=='RETURNED' else 'RECOVERY_OPEN',
+                    e,result,reply_id=action['arguments'].get('reply_id'),
+                    hold_ref=action['arguments'].get('hold_ref'))
             if action['origin']=='LOCAL_EXECUTION':
                 out['local_actions'].append(item(result['action']['status'] if result else 'OPEN',e,result,
                      returncode=(result['action'].get('result') or {}).get('returncode') if result else None))
