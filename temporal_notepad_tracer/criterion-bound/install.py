@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import shutil
 import sqlite3
+import stat
 import subprocess
 import sys
 import tempfile
@@ -23,7 +24,7 @@ BASE = ('runtime', 'seed', 'history', 'install.py', 'START_HERE.md', 'LICENSE',
         'codex-hooks.example.json', 'policy', 'AUDIT.md', 'owned_chat_hooks.py',
         'OWNED_CHAT_HOOKS.md', 'test_owned_chat_hooks.py',
         'local_chat_host.py', 'test_local_chat_host.py', 'LOCAL_CHAT_HOST.md',
-        'manual_chat_hook.py', 'MANUAL_CHAT_HOOK.md', 'turn_collector.py', 'test_workspace_baseline.py', 'USER_MANUAL.md',
+        'manual_chat_hook.py', 'MANUAL_CHAT_HOOK.md', 'turn_collector.py', 'test_workspace_baseline.py', 'USER_MANUAL.md', 'test_package_first_run.py',
         'TURN_COLLECTOR.md')
 
 
@@ -160,6 +161,10 @@ def install(destination, resume_snapshot):
     destination.mkdir(mode=0o700)
     try:
         copy_base(ROOT, destination)
+        # Byte inventories do not retain execute bits across every ZIP extractor.
+        launcher=destination/'tracer'
+        launcher.chmod(stat.S_IMODE(launcher.stat().st_mode)|stat.S_IXUSR)
+        require(os.access(launcher,os.X_OK),'installed tracer cannot execute; choose an executable filesystem')
         (destination / 'state').mkdir(mode=0o700)
         (destination / 'evidence').mkdir(mode=0o700)
         sqlite_copy(source, destination / 'state/operational.sqlite')

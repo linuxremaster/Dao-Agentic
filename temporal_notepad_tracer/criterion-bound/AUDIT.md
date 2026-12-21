@@ -25,3 +25,11 @@ The end-to-end fixture checks a witnessed turn with no criterion, a settled capt
 ## What evidence to inspect
 
 Use actual ordinary-work cases. Read back capture, review, applied criterion and timing independently; use the local action list for missing and reported comparisons. Inspect the concrete difference between what was asked and what was answered. If capture receipts improve while the same correction still has to be repeated, investigate whether the proxy displaced the objective. Neither missing records nor a proxy-outcome divergence alone establishes a causal Goodhart effect. Do not collapse these observations into one score.
+
+## Package verification versus repository verification
+
+Record the SHA-256 of the exact downloaded ZIP before extraction (`sha256sum PACKAGE.zip`) with test results. Do not reuse results for a different archive with a similar name. Record original behavior and any local workaround separately.
+
+From the standalone package, run `python3 -B -m unittest -v test_package_first_run test_workspace_baseline test_local_chat_host test_owned_chat_hooks` in addition to the runtime and integration suites above. The first-run test removes executable permissions from an isolated copy, installs it, then checks the installed launcher and local host. Checkout-only `tests/test_project_layout.py` requires the full repository and predecessor archive; it is not a standalone ZIP release check.
+
+The standalone launcher intentionally does not include relay access. It had no bundled relay reader or documented standalone relay workflow. Older relay tools and separate handoff/stewardship candidates are not replaced by this package.

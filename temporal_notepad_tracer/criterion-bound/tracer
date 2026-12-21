@@ -9,8 +9,4 @@ case "${1-}" in
     exec python3 "$ROOT/chat_feedback.py" --db "${TRACER_DB:-$ROOT/state/operational.sqlite}" "$@"
     ;;
 esac
-if [[ ${1-} == relay-read ]]; then
-  shift
-  exec python3 "$ROOT/relay_read.py" "$@"
-fi
 exec python3 "$ROOT/runtime/notepad.py" --db "${TRACER_DB:-$ROOT/state/operational.sqlite}" "$@"
