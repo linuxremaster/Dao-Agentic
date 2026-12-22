@@ -15,10 +15,16 @@ import uuid
 
 from owned_chat_hooks import ChatHooks, GATE_HOLD_REASON, ROOT, VisibleReply
 from chat_feedback import Notepad, preparation
+from capture_window import audit
 
 from turn_collector import LOCAL_GATE_RESUME, snapshot
 
 RUN = 'local-chat-host'
+ADMISSION_SCHEMA = """CREATE TABLE IF NOT EXISTS request_admission (
+    seq INTEGER PRIMARY KEY AUTOINCREMENT, request_id TEXT UNIQUE NOT NULL,
+    received_at TEXT NOT NULL,
+    capture_mode TEXT NOT NULL CHECK(capture_mode IN ('on','off','unknown'))
+)"""
 
 HOST_SCHEMA = """CREATE TABLE reply (
     request_id TEXT PRIMARY KEY, reply_id TEXT UNIQUE NOT NULL,
@@ -284,6 +290,7 @@ def resume(space, args):
     with serial(space):
         started=perf_counter_ns()
         received=utc_now()
+        startup=reconcile_owned(space)
         held,enabled=checked_hold(space,args.id)
         if args.draft_sha256!=held['draft_sha256'] or not args.review_source.strip() or len(args.review_source)>512:
             raise ResumeBlocked('review source and exact held digest required')
@@ -295,6 +302,9 @@ def resume(space, args):
         expected={'draft_sha256':held['draft_sha256'],'released_sha256':draft_hash(release),
                   'review_source':args.review_source}
         prior=read_visible(space,args.id,request=True)
+        recovery=None
+        if prior is None and enabled==(True,True):
+            recovery=park_interrupted_turn(space,args.id,startup,resume_hold=True)
         if prior is not None:
             with db(space/'visible.sqlite',mode='ro') as con:
                 review=review_row(con,args.id)
@@ -319,7 +329,9 @@ def resume(space, args):
                 review=review_row(con,args.id)
             actual=read_visible(space,rid)
             if actual is None or actual.request_id!=args.id or actual.text!=release:
-                return {'status':'PUBLISHED_READBACK_UNVERIFIED','reply_id':rid}
+                return {'status':'PUBLISHED_READBACK_UNVERIFIED','reply_id':rid,
+                        'startup_reconciliation':startup,'restart_recovery':recovery,
+                        'capture_reconciliation':reconcile_owned(space,args.id)}
         # Do not write new evidence on a retry after capture is disabled.
         ref=None
         if enabled==(True,True):
@@ -331,20 +343,156 @@ def resume(space, args):
                 'request_id':args.id,'reply_id':actual.reply_id,'text':actual.text,
                 'readback':'MATCH','review':'CALLER_ATTESTED',
                 'gate_execution':'NOT_RUN_BY_WRAPPER',
-                'retrospective_ref':ref,'capture':'RETROSPECTIVE' if ref else 'UNVERIFIED'}
+                'retrospective_ref':ref,'capture':'RETROSPECTIVE' if ref else 'UNVERIFIED',
+                'startup_reconciliation':startup,'restart_recovery':recovery,
+                'capture_reconciliation':reconcile_owned(space,args.id)}
+
+
+
+def latest_admission(space):
+    with db(space/'visible.sqlite',mode='ro') as con:
+        if not table(con,'request_admission'):
+            return None
+        row=con.execute('SELECT request_id,capture_mode FROM request_admission ORDER BY seq DESC LIMIT 1').fetchone()
+        return row
+
+
+def reconcile_owned(space, request=None):
+    # Called only while the application's serial lock is held. Do not
+    # introduce another state store; derive these observations from the two
+    # original sources. An unavailable audit never blocks publication.
+    try:
+        if request is None:
+            latest=latest_admission(space)
+            if latest is None:
+                return {'status':'NO_ADMISSION'}
+            request=latest[0]
+        report=audit(space/'ledger.sqlite',None,600,
+                     owned_window=(space/'visible.sqlite',request,request))
+        return {'status':report['completeness']['status'],
+                'request_id':request,'ledger_status':report.get('ledger_status'),
+                'outcomes':report.get('owned_capture_outcomes'),
+                'turn':next(iter(report['turns']),None)}
+    except (OSError,sqlite3.Error,ValueError,TypeError,KeyError,AttributeError):
+        return {'status':'UNKNOWN','request_id':request}
+
+
+def park_interrupted_turn(space, incoming, startup, *, resume_hold=False):
+    # Only a dedicated, serial host may close its own interrupted preparation.
+    # Never infer a finish or a readback receipt, and never touch an unrelated
+    # preparation or an off/unknown admission. Preserve a verified review
+    # hold rather than treating it as a generic interruption.
+    key=None
+    try:
+        ledger=space/'ledger.sqlite'
+        if not ledger.is_file():
+            return None
+        with closing(Notepad(ledger,readonly=True)) as n:
+            current=n.state()
+            if not current['pending']:
+                return None
+            prep=preparation(n,current['turn'],pending=True)
+            key=prep['packet']['context'][0]['id']
+            if (key==incoming)!=resume_hold:
+                return None
+        # An opt-out or another admission may have intervened since the
+        # interruption. Select the exact pending request, not merely latest.
+        with db(space/'visible.sqlite',mode='ro') as con:
+            if not table(con,'request_admission'):
+                return None
+            mode=con.execute('SELECT capture_mode FROM request_admission WHERE request_id=?',(key,)).fetchone()
+        if mode!=('on',):
+            return None
+        observed=startup if startup.get('request_id')==key else reconcile_owned(space,key)
+        if observed.get('status')!='LOCAL_HOST_RANGE_VERIFIED' or observed.get('ledger_status')!='VERIFIED':
+            return None
+        turn=observed.get('turn') or {}
+        if turn.get('result')!='PREPARED_PENDING':
+            return None
+        published=turn.get('pairing')=='HOST_LINK'
+        if not published and (turn.get('pairing')!='UNKNOWN'
+                              or turn.get('host_capture_outcome')!='NOT_PUBLISHED'):
+            return None
+        with db(space/'witness'/'host.db',mode='ro') as con:
+            state(con)
+            if con.execute('SELECT settled FROM seen WHERE id=?',(key,)).fetchone()!=(0,):
+                return None
+            ack=read_ack(con,key,include_draft=True)
+        if (read_visible(space,key,request=True) is not None)!=published:
+            return None
+        # The same dedicated host recorded this acknowledgment before deciding
+        # whether to publish. Preserve the exact verified resumable hold.
+        recorded_hold=ack is not None and ack['hold_reason'] in (
+            'ACTIVE_GATE_NEEDED','ACK_MISSING','CRITERION_UNVERIFIED')
+        resumable=(not published and recorded_hold and
+                   ack['hold_reason']=='ACTIVE_GATE_NEEDED' and ack['acknowledgment']=='NEEDED'
+                   and type(ack['held_turn']) is int and ack['held_turn']==prep['turn']
+                   and isinstance(ack['held_draft'],str)
+                   and draft_hash(ack['held_draft'])==ack['draft_sha256'])
+        if resume_hold and not resumable:
+            return None
+        if published and recorded_hold:
+            return None
+        if recorded_hold and ack['hold_reason']=='ACTIVE_GATE_NEEDED' and not resumable:
+            return None
+        if recorded_hold:
+            reason=GATE_HOLD_REASON
+            status='PARKED_INTERRUPTED_GATE_HOLD'
+        elif published:
+            reason='Host restart: published reply, interrupted capture; no verified closure'
+            status='PARKED_INTERRUPTED_PUBLICATION'
+        else:
+            reason='Host restart: publication absent, interrupted preparation; external effects unknown'
+            status='PARKED_INTERRUPTED_UNPUBLISHED'
+        ledger=space/'ledger.sqlite'
+        if not ledger.is_file():
+            return None
+        with closing(Notepad(ledger)) as n:
+            n._replay(n.history())
+            current=n.state()
+            if not current['pending']:
+                return None
+            prep=preparation(n,current['turn'],key,pending=True)
+            if prep['seq']!=turn.get('event_ref'):
+                return None
+            n.abort(current['turn'],reason)
+        return {'status':status,'request_id':key,
+                'observation':reconcile_owned(space,key)}
+    except (OSError,sqlite3.Error,ValueError,TypeError,KeyError,AttributeError):
+        return {'status':'PARK_UNVERIFIED','request_id':key}
+
+
+def admit_request(space, request_id, mode):
+    # App metadata, never a Tracer/witness write. It tracks a request even
+    # when no reply publishes or capture is off. No prompt text.
+    with db(space/'visible.sqlite',mode='rw') as con,con:
+        con.execute('BEGIN IMMEDIATE')
+        con.execute(ADMISSION_SCHEMA)
+        prior=con.execute('SELECT capture_mode FROM request_admission WHERE request_id=?',
+                          (request_id,)).fetchone()
+        if prior is None:
+            con.execute('INSERT INTO request_admission (request_id,received_at,capture_mode) VALUES (?,?,?)',
+                        (request_id,utc_now(),mode))
+        elif prior[0]!=mode:
+            raise ValueError('request already admitted under a different capture mode')
 
 
 def submit(space, args):
     if not args.backend:
         raise ValueError('give a local backend command after --backend')
+    if not args.id.strip() or len(args.id)>512:
+        raise ValueError('valid request ID required before admission')
     text = args.text if args.text is not None else sys.stdin.read()
     with serial(space):
         started=perf_counter_ns()
+        startup = reconcile_owned(space)
         previous = read_visible(space, args.id, request=True)
         if previous is not None:
             return {'status':'ALREADY_PUBLISHED', 'reply_id':previous.reply_id,
                     'text':previous.text, 'capture':'NOT_RECHECKED',
-                    'gate_check':gate_status(space,args.id)}
+                    'gate_check':gate_status(space,args.id),
+                    'startup_reconciliation':startup,
+                    'capture_reconciliation':reconcile_owned(space,args.id)}
 
         pending_ack = {}
         observation = {'acknowledgment': 'NOT_REQUESTED', 'receipt': 'NOT_RECORDED',
@@ -414,7 +562,11 @@ def submit(space, args):
             # Never capture if we cannot verify the mode. Ordinary chat can proceed.
             default = should_enable = available = False
         result = None
+        recovery = None
+        if available and should_enable:
+            recovery=park_interrupted_turn(space,args.id,startup)
         try:
+            admit_request(space,args.id,('on' if should_enable else 'off') if available else 'unknown')
             result = hooks(space, enabled=should_enable).handle(
                 args.id,text,generate=generate,send=send,
                 read_visible=lambda rid: read_visible(space,rid),
@@ -451,6 +603,9 @@ def submit(space, args):
                                                   local_reply=persisted,witnessed=witnessed)
             except (OSError, ValueError, KeyError, TypeError, sqlite3.Error):
                 result['evidence_index']={'status':'UNAVAILABLE'}
+        result['startup_reconciliation']=startup
+        result['restart_recovery']=recovery
+        result['capture_reconciliation']=reconcile_owned(space,args.id)
         return result
 
 
@@ -461,6 +616,9 @@ def main():
     commands = parser.add_subparsers(dest='cmd', required=True)
     commands.add_parser('init')
     commands.add_parser('report')
+    coverage = commands.add_parser('coverage', help='reconcile a bounded host-owned request range')
+    coverage.add_argument('--first', required=True)
+    coverage.add_argument('--last', required=True)
     control = commands.add_parser('automation', help='inspect or set the local capture default')
     control.add_argument('setting', choices=['status','on','off'])
     read = commands.add_parser('read')
@@ -498,7 +656,15 @@ def main():
             initialize(space)
             result={'status':'READY'}
         elif args.cmd=='report':
-            result=hooks(space).report()
+            with serial(space):
+                result=hooks(space).report()
+                result['startup_reconciliation']=reconcile_owned(space)
+        elif args.cmd=='coverage':
+            # Serialize with send/resume so publication and capture cannot
+            # advance between reading the host and reading the ledger.
+            with serial(space):
+                result=audit(space/'ledger.sqlite',None,600,
+                             owned_window=(space/'visible.sqlite',args.first,args.last))
         elif args.cmd=='automation':
             with serial(space):
                 chosen = None if args.setting=='status' else args.setting=='on'

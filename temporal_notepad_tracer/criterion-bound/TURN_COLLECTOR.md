@@ -20,3 +20,105 @@ This does not enroll the wrapper in an existing Dot conversation. Use the passiv
 `request_pairing` is separate from visible bytes matching a ledger receipt. Legacy top-level captures may still have a matching old receipt with `PARENT_UNVERIFIED`. The current manual hook will not newly close them without a direct host parent.
 
 Malformed or unreadable optional send receipts are reported only on the send step. Other independently verified steps remain visible. A parked turn and a later retrospective recovery appear as separate entries; they do not count as a live capture.
+
+## Bounded capture coverage (read-only)
+
+`./tracer capture-window --window observed-window.json` compares an
+independently enumerated slice with the selected ledger. It does not fetch
+ChatGPT messages, write to the ledger, trigger capture, or require a native
+hook. Use a small visible host slice or a user-provided export, and keep only
+turn metadata. Do not use the Tracer to enumerate its own denominator.
+
+```json
+{
+  "schema": "tracer-host-window/v1",
+  "source": "host slice between chosen anchors, reviewed by operator",
+  "bounded_complete": true,
+  "turns": [
+    {
+      "request_id": "request-id",
+      "request_at": "2026-12-21T23:00:00Z",
+      "reply_id": "substantive-reply-id",
+      "reply_at": "2026-12-21T23:00:05Z",
+      "pairing": "ORDER_REVIEWED"
+    }
+  ]
+}
+```
+
+Use `HOST_LINK` for an explicit host parent, `ORDER_REVIEWED` for an
+unambiguous sequence you personally checked, and `UNKNOWN` for an unclear
+pairing. Progress acknowledgments are not eligible replies. For `UNKNOWN`
+and explicitly `OPTED_OUT` requests, set both reply fields to null. Only
+independently verified opted-out rows leave a verified denominator. A manifest
+by itself, even with `bounded_complete: true`, cannot produce a coverage
+fraction. If the source is partial, the endpoints cannot be verified, or
+the request IDs do not reconcile, the tool withholds the fraction.
+
+### Independently verify the window
+
+For the local host, the audit reads the application's admission and reply
+store, not the Tracer witness or ledger, to derive the denominator:
+
+```sh
+TRACER_DB=./host/ledger.sqlite ./tracer capture-window \
+  --owned-host ./host --first FIRST_REQUEST_ID --last LAST_REQUEST_ID
+```
+
+The two anchors are inclusive. Missing anchors, missing ordinal rows, and
+older requests not in the admission journal do not establish coverage.
+An admitted request that never published still gets an eligible unknown
+row; capture-off requests are reported separately. Supplying `--window`
+as well compares the complete submitted rows against the host-derived rows.
+
+For an existing Dot conversation, supply an independent, bounded host read
+as metadata with `--host-span HOST.json` alongside the selection. Retain
+**all** visible messages between the two anchors, including progress
+acknowledgments, but do not select progress as the substantive reply.
+Keep it private and leave message contents out:
+
+```json
+{
+  "schema": "tracer-visible-host-span/v1",
+  "room_id": "host-room",
+  "first_message_id": "request-id",
+  "last_message_id": "substantive-reply-id",
+  "partial": false,
+  "messages": [
+    {"id":"request-id","author":"user","at":"2026-12-21T23:00:00Z","parent":null},
+    {"id":"substantive-reply-id","author":"assistant","at":"2026-12-21T23:00:05Z","parent":null}
+  ]
+}
+```
+
+Use the host's room, timestamps, parent metadata and partial marker; convert
+the Dot author label to `assistant`. Do not invent a parent or reconstruct the
+host span from the audit selection. The verifier compares the **ordered**
+host request IDs. `HOST_LINK` requires the exact host parent in that room.
+`ORDER_REVIEWED` stays a lower-confidence, caller-reviewed classification
+and requires the reply to be inside that request's non-overlapping span.
+Untestable or conflicting markers withhold the coverage fraction. A native
+span does not attest capture-off; retain such rows as unknown unless an
+independent admission store can prove the opt-out. The checker verifies
+agreement with the supplied visible host span; it cannot authenticate a
+handwritten host JSON file, recover provider-hidden events, or decide
+whether a selected reply is substantive.
+
+A `TURN_WINDOW_MATCH` requires a checked request/reply ID binding and a
+consistent host send timestamp bracketed by preparation and capture. A
+receipt must close within the declared grace period (default ten minutes).
+The clocks must agree enough to establish that order. This is evidence of a
+grace-period match, not proof of an automatic trigger or of source use.
+`relative_to_next_request` checks whether a confirmed finish strictly
+preceded the next independently observed request. The final row has no
+next-request boundary; it does not enter the before-next-request fraction.
+A known preparation is distinguished as pending, aborted/parked, or
+finished without the required reply verification rather than not found.
+Exact IDs with unverified timing, retrospective recovery, a different reply,
+no record in the selected ledger, and unknown evidence stay separate. Do not infer
+anything about other ledgers or all past conversations from one slice.
+A missing or unreadable ledger returns unknowns, not zero captured.
+
+For a different ledger, set `TRACER_DB=/path/to/ledger.sqlite` before invoking
+`./tracer`. The JSON report contains IDs and labels, not transcript text;
+keep account-specific reports private.
