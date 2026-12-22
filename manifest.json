@@ -71,24 +71,25 @@
       "verification": "temporal_notepad_tracer/verification/PACKAGING_R11.md"
     },
     "criterion_bound_candidate": {
-      "revision": "criterion-bound-20261222-audit-repair-r1",
+      "revision": "criterion-bound-20261222-token-accounting-r1",
       "status": "CANDIDATE / COHORT TESTING; distinct from unchanged stable r11",
       "source": "temporal_notepad_tracer/criterion-bound",
-      "source_git_tree": "b29633aaacd316b325e49d4e8c0e1863c55aeb92",
-      "predecessor_git_tree": "13dae0e0742881b140348aff7c1386bfb2b6e898",
-      "bundle_inventory_sha256": "645b9476033785dfbe158176636d1b592d454c9e80f3f4c075aec3d12e8520de",
-      "standalone_archive": "Temporal-Notepad-Tracer-Audit-Repair-20261222-r1.zip",
-      "standalone_archive_sha256": "e90bfb78ef80330bf20422d62e3080594477cbf90ea8ddc61b94516ef7daa687",
+      "source_git_tree": "89844d880b423779b80b0d5d98e5a34351b6e0c8",
+      "predecessor_git_tree": "b29633aaacd316b325e49d4e8c0e1863c55aeb92",
+      "bundle_inventory_sha256": "4d03be120c0c631b5ab1a0eeb3cbd412a21d85dee6bab5a0e31c02f16f969cef",
+      "standalone_archive": "Temporal-Notepad-Tracer-Token-Accounting-20261222-r1.zip",
+      "standalone_archive_sha256": "ebf42b7389cb62577af7ff54256180347c61908d02826be68e1ed21add0e6050",
       "archive_scope": "Exact standalone cohort ZIP supplied with its SHA-256; not a GitHub source snapshot or stable r11.",
       "launcher_mode": "100755",
       "test_scope": {
-        "host_and_package": 31,
+        "host_and_package": 37,
         "core_runtime": 36,
         "capture_baseline": 19,
         "pre_reply": 10,
-        "total": 96
+        "total": 102
       },
-      "exclusions": "No native provider interception, private histories or judgment/continuity efficacy claim; repo-only layout and stable distribution tests are separate."
+      "exclusions": "No native provider interception, private histories or judgment/continuity efficacy claim; repo-only layout and stable distribution tests are separate.",
+      "optional_tokenizer_verification": "Actual cached reference tokenizer checked separately; optional dependency absent on default install."
     }
   },
   "archive": {

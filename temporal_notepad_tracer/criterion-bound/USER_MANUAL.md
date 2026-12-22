@@ -132,3 +132,5 @@ A successful local restore is not proof of off-machine durability. Keep a second
 Read the [turn collector](TURN_COLLECTOR.md) to inspect preparation, correction, review, send, visible readback, closure, and late recovery independently. A known gap is not proof the agent answered badly; a matching receipt is not proof it answered the right question. The passive coverage report needs an independent set of request IDs. If it cannot see a range or determine its boundary, mark it unknown rather than assuming coverage.
 
 For a handoff, carry forward the governing criterion, the exact correction if it changes the next action, and anything still unresolved. Keep the original records intact. Verify the next agent’s action and its actual result, not just that it received a packet.
+
+See [Token accounting](TOKEN_ACCOUNTING.md) for optional input/output inventory and model-mode comparisons.
