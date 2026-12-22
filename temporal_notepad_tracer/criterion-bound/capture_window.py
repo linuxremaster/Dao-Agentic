@@ -2,6 +2,7 @@
 import argparse
 from collections import Counter, defaultdict
 from contextlib import closing
+import fcntl
 import json
 from pathlib import Path
 import sqlite3
@@ -285,6 +286,10 @@ def audit(ledger,doc,grace,*,host_span=None,owned_window=None):
         validate(doc)
     owned_details={}
     if owned_window is not None:
+        # An authentic admission range is not evidence about an unrelated
+        # ledger. Bind the owned-host source to its dedicated ledger.
+        if Path(ledger).resolve()!=(Path(owned_window[0]).resolve().parent/'ledger.sqlite').resolve():
+            return unavailable_owned('HOST_LEDGER_PATH_MISMATCH')
         independent,observed=owned_span(*owned_window,details=owned_details)
         if observed is None:
             if doc is None:
@@ -360,6 +365,13 @@ def audit(ledger,doc,grace,*,host_span=None,owned_window=None):
             'turns':rows}
 
 
+def unavailable_owned(reason):
+    return {'schema':'tracer-capture-window-report/v1',
+            'completeness':proof('UNKNOWN',reason),'ledger_status':'UNVERIFIED',
+            'turn_window_coverage':None,'owned_capture_outcomes':None,
+            'before_next_request_coverage':None,'turns':[]}
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--db',required=True,type=Path)
@@ -380,9 +392,26 @@ def main():
         require(a.window is not None or a.owned_host is not None,'need a window or owned host source')
         require(a.owned_host is not None or (a.first is None and a.last is None),
                 'first/last apply only to an owned host')
-        out=audit(a.db,load(a.window,256_000),a.receipt_grace_seconds,
-                  host_span=load(a.host_span,512_000),
-                  owned_window=(a.owned_host/'visible.sqlite',a.first,a.last) if a.owned_host is not None else None)
+        def run_audit():
+            return audit(a.db,load(a.window,256_000),a.receipt_grace_seconds,
+                         host_span=load(a.host_span,512_000),
+                         owned_window=(a.owned_host/'visible.sqlite',a.first,a.last) if a.owned_host is not None else None)
+        if a.owned_host is None:
+            out=run_audit()
+        elif a.db.resolve()!=(a.owned_host.resolve()/'ledger.sqlite').resolve():
+            out=unavailable_owned('HOST_LEDGER_PATH_MISMATCH')
+        else:
+            # Reuse the host's existing exclusive-writer lock. The ordinary
+            # local host already holds this lock when it calls audit().
+            # A separate diagnostic should neither race nor stall indefinitely.
+            try:
+                with (a.owned_host/'handler.lock').open('rb') as lock:
+                    fcntl.flock(lock,fcntl.LOCK_SH|fcntl.LOCK_NB)
+                    out=run_audit()
+            except BlockingIOError:
+                out=unavailable_owned('HOST_BUSY')
+            except OSError:
+                out=unavailable_owned('HOST_LOCK_UNAVAILABLE')
     except (OSError,ValueError,TypeError,AttributeError) as exc:
         p.error(str(exc))
     print(json.dumps(out,indent=2))

@@ -161,6 +161,37 @@ class CaptureWindow(unittest.TestCase):
             self.assertIsNone(gap['turn_window_coverage'])
 
 
+    def test_owned_audit_refuses_unrelated_ledger_and_busy_host(self):
+        import fcntl
+        with tempfile.TemporaryDirectory() as d:
+            host=Path(d)/'host'
+            cmd=[sys.executable,'-B',str(ROOT/'local_chat_host.py'),'--workspace',str(host)]
+            subprocess.run([*cmd,'init'],check=True,capture_output=True)
+            subprocess.run([*cmd,'send','--id','one','--text','Fixture','--backend',
+                            sys.executable,'-c','print("Fixture")'],check=True,capture_output=True)
+            unrelated=Path(d)/'unrelated.sqlite'
+            with closing(Notepad(unrelated)) as n: n.init('Other ledger')
+            visible=host/'visible.sqlite'
+            expected=host/'ledger.sqlite'
+            def cli(ledger):
+                r=subprocess.run([str(ROOT/'tracer'),'capture-window','--owned-host',str(host),
+                                  '--first','one','--last','one'],check=True,capture_output=True,text=True,
+                                  env={**os.environ,'TRACER_DB':str(ledger)})
+                return json.loads(r.stdout)
+            self.assertEqual(cli(expected)['owned_capture_outcomes']['CAPTURED_IN_WINDOW'],1)
+            wrong=audit(unrelated,None,600,owned_window=(visible,'one','one'))
+            self.assertEqual(wrong['completeness']['reason'],'HOST_LEDGER_PATH_MISMATCH')
+            self.assertIsNone(wrong['owned_capture_outcomes'])
+            self.assertIsNone(cli(unrelated)['turn_window_coverage'])
+            before=expected.read_bytes()
+            with (host/'handler.lock').open('rb') as held:
+                fcntl.flock(held,fcntl.LOCK_EX)
+                busy=cli(expected)
+                self.assertEqual(busy['completeness']['reason'],'HOST_BUSY')
+                self.assertIsNone(busy['owned_capture_outcomes'])
+            self.assertEqual(before,expected.read_bytes())
+            self.assertEqual(cli(expected)['owned_capture_outcomes']['CAPTURED_IN_WINDOW'],1)
+
     def test_owned_host_cli_counts_published_miss_without_tracer_write(self):
         import sqlite3
         with tempfile.TemporaryDirectory() as d:
