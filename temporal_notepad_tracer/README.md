@@ -1,6 +1,6 @@
 # Temporal Notepad Tracer
 
-**For cohort audit:** [criterion-bound distribution](criterion-bound/START_HERE.md) packages the kernel, capture and pre-reply in one installable tree. [Audit guide](criterion-bound/AUDIT.md). Candidate revision: `criterion-bound-20261222-token-scope-r5` (see [source and archive binding](../manifest.json)). It is a review candidate, not an in-place upgrade. The r11 release below remains available unchanged.
+**For cohort audit:** [criterion-bound distribution](criterion-bound/START_HERE.md) packages the executable projection core, capture and pre-reply in one installable tree (owner policy context is supplied separately from [policy/](policy/)). [Audit guide](criterion-bound/AUDIT.md). Candidate revision: `criterion-bound-20261222-cohort-repair-r6` (see [source and archive binding](../manifest.json)). It is a review candidate, not an in-place upgrade. The r11 release below remains available unchanged.
 
 This is the primary project for normal operational work, development and chat.
 The current release is v0.6.13-r11, with core/event format 0.6.13 and capture revision 3.
@@ -26,7 +26,7 @@ From this folder, install into a NEW destination outside the source tree:
 
 For an existing run, preserve and restore its matching snapshot; never replace
 missing history with seed/initial.sqlite. Read [the operations guide](START_HERE.md) and the installed
-runtime/integrations/recovery_checkpoint/AGENTS.md. The complete core API remains
+runtime/integrations/recovery_checkpoint/AGENTS.md. Stable r11 guide erratum: the optional snapshot --restore-to checks the archive/readback and invokes the installer, not an independent source-to-restored event/evidence comparison. Perform that separate comparison when claiming exact restoration. The complete core API remains
 available. Capture remains explicit; no native host interception is introduced.
 
 The r11 inventory covers the installation payload. The r9 and r10 ZIPs remain byte-identical. The

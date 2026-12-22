@@ -193,3 +193,5 @@ counts from the subset being measured.
    Token counts remain diagnostic observations.
 
 All records live in the existing append-only ledger; no new state owner.
+
+Scoped exports identify ledger_lineage and through_event from the report's read snapshot. This binds the report to the evaluated history boundary, not a later declaration. Backend stdout is measured as observed bytes, decoded strictly for text/token counts; undecodable stdout retains byte count and digest with unknown character/token counts. Valid stdout is not invalidated by malformed diagnostic stderr.

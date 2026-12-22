@@ -12,6 +12,68 @@ from owned_chat_hooks import ROOT
 
 
 class HostTest(unittest.TestCase):
+    def test_resume_checks_committed_revision_and_release_not_abandoned_attempts(self):
+        from chat_feedback import Notepad
+        for change in ('revise','release','replace'):
+            for close in ('abort','finish'):
+                with self.subTest(change=change,close=close), tempfile.TemporaryDirectory() as d:
+                    space=Path(d)/'host'
+                    command=[sys.executable,'-B',str(ROOT/'local_chat_host.py'),'--workspace',str(space)]
+                    def call(*args):
+                        r=subprocess.run([*command,*args],capture_output=True,text=True)
+                        return r.returncode,json.loads(r.stdout if r.returncode==0 else r.stderr)
+                    def send(id,ack,*options):
+                        source='import json,sys;json.load(sys.stdin);print(json.dumps({"text":"Draft","gate_ack":sys.argv[1]}))'
+                        return call('send','--id',id,'--text',id,*options,'--backend-output','ack-v1','--backend',sys.executable,'-c',source,ack)
+                    self.assertEqual(call('init')[0],0)
+                    self.assertEqual(send('base','NOT_NEEDED','--criterion','A')[1]['status'],'CAPTURED')
+                    self.assertEqual(send('held','NEEDED','--continue-ref','2')[1]['status'],'HELD')
+                    draft=call('held-draft','--id','held')[1]
+                    n=Notepad(space/'ledger.sqlite')
+                    try:
+                        args={'revise_criterion_ref':2} if change=='revise' else {}
+                        n.begin([{'id':'change','role':'user','content':'Change'}],
+                                None if change=='release' else 'B',**args)
+                        turn=n.state()['turn']
+                        if close=='abort':n.abort(turn,'abandoned change')
+                        else:n.finish(turn,'committed change')
+                        if close=='abort':self.assertEqual(n.state()['active_criterion_identity']['revision'],1)
+                    finally:n.close()
+                    rc,result=call('resume','--id','held','--draft-sha256',draft['draft_sha256'],'--review-source','fixture')
+                    blocked=close=='finish' and change in ('revise','release')
+                    self.assertEqual(rc,1 if blocked else 0,result)
+                    self.assertEqual(result['status'],'RESUME_BLOCKED' if blocked else 'RESUMED')
+                    self.assertEqual(call('read','--id','held')[1]['status'],'NOT_PUBLISHED' if blocked else 'PUBLISHED')
+                    if not blocked:
+                        again=call('resume','--id','held','--draft-sha256',draft['draft_sha256'],'--review-source','fixture')[1]
+                        self.assertEqual(again['reply_id'],result['reply_id'])
+
+    def test_backend_encoding_receipts_preserve_available_bytes(self):
+        from token_accounting import read_host
+        import hashlib
+        for name,code,raw,success,valid in (
+            ('invalid_stdout','import sys;sys.stdout.buffer.write(b"partial\\xff")',b'partial\xff',False,False),
+            ('invalid_stderr','import sys;sys.stdout.buffer.write(b"Valid reply");sys.stderr.buffer.write(b"\\xff")',b'Valid reply',True,True),
+            ('nonzero','import sys;sys.stdout.buffer.write(b"Valid reply");sys.exit(3)',b'Valid reply',False,True),
+            ('newlines','import sys;sys.stdout.buffer.write(b"A\\r\\nB\\r")',b'A\r\nB\r',True,True)):
+            with self.subTest(name=name),tempfile.TemporaryDirectory() as d:
+                space=Path(d)/'host'
+                command=[sys.executable,'-B',str(ROOT/'local_chat_host.py'),'--workspace',str(space)]
+                subprocess.run([*command,'init'],capture_output=True,check=True)
+                result=subprocess.run([*command,'send','--id',name,'--text','fixture','--backend-output','text',
+                                       '--backend',sys.executable,'-c',code],capture_output=True,text=True)
+                rec=read_host(space)['invocations'][0]
+                self.assertEqual(result.returncode,0 if success else 1,result.stderr)
+                self.assertEqual(rec['state'],'RETURNED' if success else 'FAILED')
+                out=rec['backend_output'];self.assertEqual(out['bytes'],len(raw))
+                self.assertEqual(out['sha256'],hashlib.sha256(raw).hexdigest())
+                self.assertEqual(out['complete'],success)
+                if not valid:
+                    self.assertIsNone(out['characters']);self.assertIsNone(out['tokens'])
+                reply=json.loads(subprocess.check_output([*command,'read','--id',name],text=True))
+                self.assertEqual(reply['status'],'PUBLISHED' if success else 'NOT_PUBLISHED')
+                if name=='newlines':self.assertEqual(reply['text'],'A\nB\n')
+
     def test_actual_process_exit_after_publish_reconciles_on_restart(self):
         with tempfile.TemporaryDirectory() as d:
             space=Path(d)/'host'
