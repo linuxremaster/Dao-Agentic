@@ -248,12 +248,21 @@ def validate_hold(n, request_id, hold, *, reject_revised):
     p = prep.get('criterion_projection', {})
     criterion = p.get('criterion_identity')
     if reject_revised and criterion is not None:
+        # Replay above validates every transition. A begin declaration is
+        # governing only if its turn finishes without a superseding finish
+        # declaration. An abort preserves the previous governing criterion.
+        preparations = {}
         for event in events:
-            other=event.get('criterion_identity') or {}
-            if (other.get('id')==criterion['id']
-                    and (other.get('revision',0)>criterion['revision']
-                         or (event['seq']>prep['seq'] and other.get('relation')=='release'))):
-                raise ResumeBlocked('governing criterion revised or released since the hold')
+            if event['kind']=='begin':
+                preparations[event['turn']]=event
+            elif event['kind']=='finish' and event['seq']>closes[0]['seq']:
+                effective=(event if event.get('declaration',{}).get('status')!='NO_NEW_DECLARATION'
+                           else preparations[event['turn']])
+                other=effective.get('criterion_identity') or {}
+                if (other.get('id')==criterion['id']
+                        and (other.get('revision',0)>criterion['revision']
+                             or other.get('relation')=='release')):
+                    raise ResumeBlocked('governing criterion revised or released since the hold')
     return prep,closes[0]
 
 
@@ -537,28 +546,36 @@ def submit(space, args):
             observe('STARTED')
             before_backend=perf_counter_ns()
             try:
-                result = subprocess.run(args.backend, input=wire, text=True,
-                                        encoding='utf-8', stdout=subprocess.PIPE,
-                                        stderr=subprocess.PIPE, check=True, timeout=60)
+                # Capture bytes before decoding either stream. Diagnostic stderr
+                # is not the reply and cannot invalidate valid stdout.
+                result = subprocess.run(args.backend, input=wire.encode('utf-8'),
+                                        stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                        check=True, timeout=60)
             except (subprocess.SubprocessError,OSError) as exc:
                 output=getattr(exc,'stdout',None)
                 observe('FAILED',output if isinstance(output,(str,bytes)) else None)
                 raise
             pending_ack['backend_ns']=perf_counter_ns()-before_backend
+            try:
+                # Preserve the previous text-mode reply newline semantics.
+                stdout=result.stdout.decode('utf-8').replace('\r\n','\n').replace('\r','\n')
+            except UnicodeDecodeError:
+                observe('FAILED',result.stdout)
+                raise
             # Adapter usage is an explicit report, not proof of model execution.
             usage=None
             if args.backend_output=='ack-v1':
                 try:
-                    decoded=json.loads(result.stdout)
+                    decoded=json.loads(stdout)
                     if isinstance(decoded,dict): usage=decoded.get('usage')
                 except ValueError:
                     pass
             observe('RETURNED',result.stdout,usage)
-            if not result.stdout:
+            if not stdout:
                 raise ValueError('backend returned no text')
             if args.backend_output == 'text':
-                return result.stdout
-            response = json.loads(result.stdout)
+                return stdout
+            response = json.loads(stdout)
             if not isinstance(response, dict) or not isinstance(response.get('text'), str) or not response['text'].strip():
                 raise ValueError('ack-v1 backend must return a reply text separate from the ack')
             if response.get('gate_ack') in ACKS:

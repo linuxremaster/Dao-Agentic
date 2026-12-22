@@ -258,6 +258,8 @@ class ScopedAccounting(unittest.TestCase):
         r=self.report(self.n,self.ref,w,self.inventory(self.rows),self.m)
         self.assertEqual(r['status'],'MATCH_DECLARED_WITNESS')
         self.assertEqual(r['validated_tokens'],9)
+        self.assertEqual(r['ledger_lineage'],hashlib.sha256(self.n.raw_event(1)).hexdigest())
+        self.assertEqual(r['through_event'],self.n.history()[-1]['seq'])
         missing=self.report(self.n,self.ref,w,self.inventory(self.rows[:2]),self.m)
         self.assertEqual(missing['status'],'PARTIAL_OR_MISMATCH')
         self.assertIsNone(missing['validated_tokens'])

@@ -28,6 +28,7 @@ class ProjectionTest(unittest.TestCase):
         self.assertEqual(v['supplied_inputs'], [projection_ref('4:next')])
         self.assertEqual([e['source']['content'] for e in v['selected_history']], ['Private review only'])
         self.assertEqual(v['provider_use'], 'UNKNOWN')
+        self.assertEqual(self.n.state()['pending_packet_relevance_status'], 'OPERATIONAL_PROJECTION')
         self.assertEqual(v['semantic_relevance'], 'NOT_EVALUATED')
         self.assertEqual(self.n.packet(2), p)
         self.n.finish(2, 'Keep it private')

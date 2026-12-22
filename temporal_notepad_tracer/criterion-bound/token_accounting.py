@@ -117,8 +117,8 @@ def output_measurement(meter, stdout, state):
     if stdout is None:
         return None
     if isinstance(stdout,bytes):
-        # TimeoutExpired.stdout can be raw bytes even with text=True; retain
-        # byte identity when UTF-8 is truncated, without replacement decoding.
+        # Preserve actual backend byte identity, including partial or
+        # undecodable stdout, without replacement decoding.
         try:
             count=meter.count(stdout.decode('utf-8'))
         except UnicodeDecodeError:
@@ -441,7 +441,8 @@ def scoped_report(n,ref,witness_ref,inventory,meter):
     extra_groups=[{'direction':k[0],'source':k[1],'records':len(v)} for k,v in observed.items()]
     all_matched=bool(all_matched and not extra_groups and meter.status=='AVAILABLE')
     counted=summarize(inventory['records'])
-    return {'schema':'tracer-scoped-token-report/v1','criterion':criterion,'preparation_ref':prep,'scope_ref':ref,
+    return {'schema':'tracer-scoped-token-report/v1','ledger_lineage':hashlib.sha256(n.raw_event(1)).hexdigest(),
+            'through_event':n.history()[-1]['seq'],'criterion':criterion,'preparation_ref':prep,'scope_ref':ref,
             'witness_ref':witness_ref,'contract':contract,'tokenizer':meter.identity(),
             'status':'MATCH_DECLARED_WITNESS' if all_matched else 'PARTIAL_OR_MISMATCH',
             'required_groups':findings,'outside_scope_groups':extra_groups,

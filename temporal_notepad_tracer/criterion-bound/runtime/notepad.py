@@ -1007,7 +1007,7 @@ class Notepad:
                     'PRESENT_IN_RECORDED_PACKET' if prepared.get('format_version') in ('0.6.2', '0.6.3', '0.6.4', '0.6.6', '0.6.7', '0.6.8', '0.6.9', '0.6.10', '0.6.11', '0.6.12', VERSION)
                     else 'LEGACY_PACKET_NO_REQUIRED_HISTORY_REVIEW') if pending else 'NO_PENDING_PACKET',
                 'pending_packet_evidence_status': ('PRESENT_IN_RECORDED_PACKET' if prepared.get('format_version') in ('0.6.3', '0.6.4', '0.6.6', '0.6.7', '0.6.8', '0.6.9', '0.6.10', '0.6.11', '0.6.12', VERSION) else 'LEGACY_PACKET_NO_REQUIRED_EVIDENCE_BINDING') if pending else 'NO_PENDING_PACKET',
-                'pending_packet_relevance_status': ('PRESENT_IN_RECORDED_PACKET' if prepared.get('format_version') in ('0.6.4', '0.6.6', '0.6.7', '0.6.8', '0.6.9', '0.6.10', '0.6.11', '0.6.12', VERSION) else 'LEGACY_PACKET_NO_REQUIRED_RELEVANCE_CORRECTION') if pending else 'NO_PENDING_PACKET',
+                'pending_packet_relevance_status': ('OPERATIONAL_PROJECTION' if prepared.get('criterion_projection', {}).get('schema') == 2 else 'PRESENT_IN_RECORDED_PACKET' if prepared.get('format_version') in ('0.6.4', '0.6.6', '0.6.7', '0.6.8', '0.6.9', '0.6.10', '0.6.11', '0.6.12', VERSION) else 'LEGACY_PACKET_NO_REQUIRED_RELEVANCE_CORRECTION') if pending else 'NO_PENDING_PACKET',
                 'latest_closure_evidence_binding': closure.get('evidence_binding') if closure else None,
                 'coverage': COVERAGE, 'provider_delivery': 'UNKNOWN',
                 'recorded_time_issues': [

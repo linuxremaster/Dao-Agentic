@@ -14,7 +14,7 @@
     "objective": "improved judgment and reasoning continuity in coupled human-LLM systems through environmental feedback",
     "research_focus": "adaptive self-regulation through experience",
     "realization": "Cognitive Architecture Runtime (experimental; under development)",
-    "supporting_component": "Sandbox Runtime Library v0.1.4 (current prototype scaffold)",
+    "supporting_component": "Sandbox Runtime Library v0.1.4 (historical prototype scaffold; current use not established). Current Tracer dependencies are mapped in temporal_notepad_tracer/DEPENDENCIES.md.",
     "status": "capability validation pending",
     "historical_designation": "Dao Sandbox Mini Harness; Unified Sandbox Runtime; Unified Metacognition Runtime (UMR); retained for provenance and retrieval only",
     "compatibility_identifiers": "Existing harness_name and version strings are retained for compatibility; not active architecture designations",
@@ -71,25 +71,25 @@
       "verification": "temporal_notepad_tracer/verification/PACKAGING_R11.md"
     },
     "criterion_bound_candidate": {
-      "revision": "criterion-bound-20261222-token-scope-r5",
+      "revision": "criterion-bound-20261222-cohort-repair-r6",
       "status": "CANDIDATE / COHORT TESTING; distinct from unchanged stable r11",
       "source": "temporal_notepad_tracer/criterion-bound",
-      "source_git_tree": "600d9048045a5b4166d4fbbd3f393a636866f262",
-      "predecessor_git_tree": "b0c8552f94a06c13efc2f90b39992b6938bb3a01",
-      "bundle_inventory_sha256": "a66b0011819c012cc842d2bf8cd9f3a250f8068bb101822c4bd4f47dbae949c3",
-      "standalone_archive": "Temporal-Notepad-Tracer-Scope-Binding-20261222-r5.zip",
-      "standalone_archive_sha256": "7fd7eb14dca435e76ce09bfefa1600240d83bf3ac372c7fae6a77fe8fa4d80cf",
+      "source_git_tree": "84e93f3828ededd648327e4af25c1c419bb0a4b5",
+      "predecessor_git_tree": "600d9048045a5b4166d4fbbd3f393a636866f262",
+      "bundle_inventory_sha256": "1569b8f1edc54169f48024c9c8fa24deedb824308b0c1bb7e517a0147292f872",
+      "standalone_archive": "Temporal-Notepad-Tracer-Cohort-Repair-20261222-r6.zip",
+      "standalone_archive_sha256": "7e698aa28c16bceef32462085e70b23cd6a524e7bb1173213f54c47c619ffa4f",
       "archive_scope": "Exact standalone cohort ZIP supplied with its SHA-256; not a GitHub source snapshot or stable r11.",
       "launcher_mode": "100755",
       "test_scope": {
-        "host_and_package": 59,
+        "host_and_package": 61,
         "core_runtime": 36,
         "capture_baseline": 19,
         "pre_reply": 10,
-        "total": 124
+        "total": 126
       },
       "exclusions": "No native provider interception, private histories or judgment/continuity efficacy claim; repo-only layout and stable distribution tests are separate.",
-      "optional_tokenizer_verification": "124 distinct checks passed across default and managed real-tokenizer configurations; independent r5 cross-audit reported 124 with no skips."
+      "optional_tokenizer_verification": "126 documented checks passed with managed real-tokenizer and offline restore enabled, no skips."
     }
   },
   "archive": {
