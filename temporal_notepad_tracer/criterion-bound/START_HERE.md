@@ -40,3 +40,5 @@ A selected owned host is bound by the SHA-256 of its original ledger initializat
 A verified workspace backup enrolls newly archived entries into the selected live plan; it does not remove existing requirements. The receipt reports `ADVANCED`, `UNCHANGED`, or `UNVERIFIED` separately from archive creation. If enrollment is unverified, retain the archive and inspect its inventory before retrying. Failed backup attempts never expand the plan.
 
 Restoring a workspace archive reuses its verified plan. A legacy/core-only restore without a plan leaves workspace planning unverified instead of treating the files that happened to restore as a complete new baseline. Core-only backup remains available without a plan.
+
+Optional token accounting: [setup, scope and totals](TOKEN_ACCOUNTING.md).

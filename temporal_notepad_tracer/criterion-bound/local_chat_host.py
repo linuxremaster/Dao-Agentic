@@ -18,6 +18,7 @@ from chat_feedback import Notepad, preparation
 from capture_window import audit
 
 from turn_collector import LOCAL_GATE_RESUME, snapshot
+from token_accounting import Meter, host_receipt, store_host_receipt, DEFAULT_ENCODING
 
 RUN = 'local-chat-host'
 ADMISSION_SCHEMA = """CREATE TABLE IF NOT EXISTS request_admission (
@@ -495,10 +496,13 @@ def submit(space, args):
                     'capture_reconciliation':reconcile_owned(space,args.id)}
 
         pending_ack = {}
+        token_status = 'NOT_RECORDED'
+        meter = None
         observation = {'acknowledgment': 'NOT_REQUESTED', 'receipt': 'NOT_RECORDED',
                        'gate_execution': 'NOT_RUN_BY_WRAPPER'}
 
         def generate(prompt, correction, projection):
+            nonlocal token_status, meter
             # Only an explicit declaration or continuation may pull a prior
             # criterion into this acknowledgment. A new task starts with its request.
             scoped = projection if args.criterion is not None or args.continue_ref is not None else None
@@ -511,11 +515,40 @@ def submit(space, args):
                                       'criterion_identity': scoped.get('criterion_identity') if scoped else None,
                                       'criterion_unavailable': pending_ack['unavailable'],
                                       'reply_format': args.backend_output}}
+            wire=json.dumps(payload)
+            invocation=uuid.uuid4().hex
+            def observe(state, stdout=None, usage=None):
+                nonlocal token_status, meter
+                if not (available and should_enable):
+                    return
+                try:
+                    if meter is None:
+                        meter=Meter(args.token_encoding)
+                    receipt=host_receipt(meter,args.id,invocation,wire,stdout,usage,args.model_mode,state)
+                    store_host_receipt(space/'visible.sqlite',receipt)
+                    token_status='RECORDED'
+                except (OSError,ValueError,TypeError,sqlite3.Error):
+                    token_status='UNAVAILABLE'
+            observe('STARTED')
             before_backend=perf_counter_ns()
-            result = subprocess.run(args.backend, input=json.dumps(payload), text=True,
-                                    encoding='utf-8', stdout=subprocess.PIPE,
-                                    stderr=subprocess.PIPE, check=True, timeout=60)
+            try:
+                result = subprocess.run(args.backend, input=wire, text=True,
+                                        encoding='utf-8', stdout=subprocess.PIPE,
+                                        stderr=subprocess.PIPE, check=True, timeout=60)
+            except (subprocess.SubprocessError,OSError) as exc:
+                output=getattr(exc,'stdout',None)
+                observe('FAILED',output if isinstance(output,str) else None)
+                raise
             pending_ack['backend_ns']=perf_counter_ns()-before_backend
+            # Adapter usage is an explicit report, not proof of model execution.
+            usage=None
+            if args.backend_output=='ack-v1':
+                try:
+                    decoded=json.loads(result.stdout)
+                    if isinstance(decoded,dict): usage=decoded.get('usage')
+                except ValueError:
+                    pass
+            observe('RETURNED',result.stdout,usage)
             if not result.stdout:
                 raise ValueError('backend returned no text')
             if args.backend_output == 'text':
@@ -574,6 +607,7 @@ def submit(space, args):
                 catalog=args.catalog,key=args.key,require_correction=args.require_correction,
                 with_projection=True,before_send=before_send)
             result['gate_check'] = observation
+            result['token_accounting'] = token_status
             result['automation'] = ('on' if should_enable else 'off') if available else 'unknown'
             if not available:
                 if result['status'] == 'OFF':
@@ -646,6 +680,9 @@ def main():
     switch.add_argument('--automation', choices=['on','off'], help='override for this turn')
     switch.add_argument('--off', dest='automation', action='store_const', const='off',
                         help='alias for --automation off')
+    send.add_argument('--token-encoding', default=os.environ.get('TRACER_TOKEN_ENCODING',DEFAULT_ENCODING),
+                      help='local cached reference tokenizer (no download in the request path)')
+    send.add_argument('--model-mode', help='operator-observed model/reasoning setting, not inferred')
     send.add_argument('--backend-output', choices=['text','ack-v1'], default='text')
     send.add_argument('--consequential', action='store_true', help='hold when the required acknowledgment is missing')
     send.add_argument('--backend', nargs=argparse.REMAINDER)

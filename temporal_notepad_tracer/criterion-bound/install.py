@@ -25,7 +25,7 @@ BASE = ('runtime', 'seed', 'history', 'install.py', 'START_HERE.md', 'LICENSE',
         'OWNED_CHAT_HOOKS.md', 'test_owned_chat_hooks.py',
         'local_chat_host.py', 'test_local_chat_host.py', 'LOCAL_CHAT_HOST.md',
         'manual_chat_hook.py', 'MANUAL_CHAT_HOOK.md', 'turn_collector.py', 'test_workspace_baseline.py', 'USER_MANUAL.md', 'test_package_first_run.py',
-        'TURN_COLLECTOR.md', 'capture_window.py', 'test_capture_window.py')
+        'TURN_COLLECTOR.md', 'capture_window.py', 'test_capture_window.py', 'token_accounting.py', 'TOKEN_ACCOUNTING.md', 'test_token_accounting.py')
 
 
 def require(condition, message):
