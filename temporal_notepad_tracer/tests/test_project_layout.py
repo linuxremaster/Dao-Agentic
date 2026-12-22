@@ -30,9 +30,21 @@ class ProjectLayoutTests(unittest.TestCase):
 
     def test_current_root_and_manifest_do_not_route_to_testing(self):
         self.assertFalse((REPO/'testing').exists())
-        expected={'archive','temporal_notepad_tracer','README.md','index.md','COHORT_HANDOFF.md','LICENSE','manifest.json','SHA256SUMS.txt'}
-        self.assertEqual({p.name for p in REPO.iterdir() if p.name!='.git'},expected)
         m=json.loads((REPO/'manifest.json').read_text())
+        distribution=m['distribution']
+        variant=distribution['repository_variant']
+        self.assertIn(variant, ('private','public'))
+        expected={'archive','temporal_notepad_tracer','README.md','index.md','COHORT_HANDOFF.md','LICENSE','manifest.json','SHA256SUMS.txt',
+                  'Dao-Agentic-Constitution.md','Dao-Constitution-Retrospective-Audit.md','Dao-Reciprocal-Alignment-Specification.md'}
+        expected.add('experiments' if variant=='private' else 'ledger')
+        self.assertEqual(set(distribution['root_entries']),expected)
+        self.assertEqual({p.name for p in REPO.iterdir() if p.name!='.git'},expected)
+        candidate=m['current_source_artifacts']['criterion_bound_candidate']
+        install_root=REPO/candidate['source']
+        self.assertEqual(hashlib.sha256((install_root/'BUNDLE_SHA256SUMS.txt').read_bytes()).hexdigest(),
+                         candidate['bundle_inventory_sha256'])
+        self.assertTrue((install_root/'tracer').stat().st_mode & 0o111)
+        self.assertEqual(candidate['launcher_mode'],'100755')
         self.assertEqual(m['project_root'],'temporal_notepad_tracer/')
         self.assertEqual(m['current_source_artifacts']['temporal_notepad_tracer']['status'],'CURRENT PROJECT / ACTIVE DEVELOPMENT AND ORDINARY USE')
         self.assertNotIn('testing/',json.dumps(m))

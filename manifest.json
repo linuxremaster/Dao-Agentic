@@ -1,7 +1,7 @@
 {
   "project": "Temporal Notepad Tracer",
   "project_root": "temporal_notepad_tracer/",
-  "layout_revision": 1,
+  "layout_revision": 2,
   "harness_name": "dao-agentic-unified-runtime",
   "version": "0.1.4-unified-repo",
   "compatibility_identifiers": "Historical harness_name/version retained for compatibility; not current project names.",
@@ -69,6 +69,26 @@
       },
       "dependencies": "temporal_notepad_tracer/DEPENDENCIES.md",
       "verification": "temporal_notepad_tracer/verification/PACKAGING_R11.md"
+    },
+    "criterion_bound_candidate": {
+      "revision": "criterion-bound-20261221-coverage-binding-r1",
+      "status": "CANDIDATE / COHORT TESTING; distinct from unchanged stable r11",
+      "source": "temporal_notepad_tracer/criterion-bound",
+      "source_git_tree": "13dae0e0742881b140348aff7c1386bfb2b6e898",
+      "predecessor_git_tree": "165e91abdc6e19dc669c48c79fbfe6f3758e75ac",
+      "bundle_inventory_sha256": "c989cbe044f7d27f5cc9880329828cf1ac46273d21f39958da2702f9315850b8",
+      "standalone_archive": "Temporal-Notepad-Tracer-Coverage-Binding.zip",
+      "standalone_archive_sha256": "28527b74c350b696000540094185e80df0d4feecf889089b98285e7921c04eff",
+      "archive_scope": "Exact standalone staged ZIP, not a GitHub repository snapshot or a stable r11 download.",
+      "launcher_mode": "100755",
+      "test_scope": {
+        "host_and_package": 29,
+        "core_runtime": 34,
+        "capture_baseline": 18,
+        "pre_reply": 10,
+        "total": 91
+      },
+      "exclusions": "No native provider interception, private histories or judgment/continuity efficacy claim; repo-only layout and stable distribution tests are separate."
     }
   },
   "archive": {
@@ -78,7 +98,22 @@
     "baseline_tree": "9e43a5f0e224c8ea6ae5785019132fe0e9c48d5d"
   },
   "distribution": {
-    "shared": "core, r11 installation and retained r9/r10 ZIPs, owner bytes and public-safe organization/verification",
-    "private_only": "optional integrated retrieval corpus/provenance and private predecessor archive contents; never copied into public"
+    "shared": "core, stable r11 installation and retained r9/r10 ZIPs, separately identified criterion-bound candidate, owner bytes and public-safe organization/verification",
+    "private_only": "optional retrieval_live extension and its corpus/provenance, private experiments, and private predecessor archive contents; never copied into public",
+    "repository_variant": "public",
+    "root_entries": [
+      "COHORT_HANDOFF.md",
+      "Dao-Agentic-Constitution.md",
+      "Dao-Constitution-Retrospective-Audit.md",
+      "Dao-Reciprocal-Alignment-Specification.md",
+      "LICENSE",
+      "README.md",
+      "SHA256SUMS.txt",
+      "archive",
+      "index.md",
+      "ledger",
+      "manifest.json",
+      "temporal_notepad_tracer"
+    ]
   }
 }

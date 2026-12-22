@@ -65,6 +65,9 @@ TRACER_DB=./host/ledger.sqlite ./tracer capture-window \
   --owned-host ./host --first FIRST_REQUEST_ID --last LAST_REQUEST_ID
 ```
 
+The owned-host ledger path must match the selected workspace. The CLI
+reuses the host's existing lock; if a writer is active or the lock is
+unavailable, it withholds coverage instead of combining inconsistent reads.
 The two anchors are inclusive. Missing anchors, missing ordinal rows, and
 older requests not in the admission journal do not establish coverage.
 An admitted request that never published still gets an eligible unknown
