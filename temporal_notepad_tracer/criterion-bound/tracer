@@ -5,6 +5,7 @@ ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 export PYTHONDONTWRITEBYTECODE=1
 case "${1-}" in
   capture) shift; exec python3 "$ROOT/runtime/integrations/capture_baseline/baseline.py" "$@" ;;
+  tokenizer-setup) shift; exec python3 "$ROOT/tokenizer_setup.py" "$@" ;;
   tokens) shift; exec python3 "$ROOT/token_accounting.py" --db "${TRACER_DB:-$ROOT/state/operational.sqlite}" "$@" ;;
   capture-window) shift; exec python3 "$ROOT/capture_window.py" --db "${TRACER_DB:-$ROOT/state/operational.sqlite}" "$@" ;;
   chat-begin|chat-finish|chat-readback|backup)

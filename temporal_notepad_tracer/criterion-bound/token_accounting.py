@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Read-only token inventory for observed Tracer data, not provider compute."""
 import argparse
-from collections import defaultdict
+from collections import defaultdict, Counter
 from contextlib import closing
 import hashlib
 import fcntl
@@ -10,6 +10,9 @@ import os
 from pathlib import Path
 import sqlite3
 import tempfile
+import sys
+sys.dont_write_bytecode=True
+from tokenizer_setup import PINS, VERSION as TOKENIZER_VERSION, locations, cache_name, digest
 
 from chat_feedback import Notepad
 from notepad import projected_packet
@@ -31,29 +34,44 @@ class Meter:
         self.version = None
         self.counter = counter
         if counter is None and encoding:
+            old_cache=os.environ.get('TIKTOKEN_CACHE_DIR')
+            managed=False
             try:
+                source,deps=locations(Path(__file__).resolve().parent)
+                if source.exists() or deps.exists():
+                    managed=True
+                    manifest=source/'manifest.json'
+                    data=json.loads(manifest.read_text(encoding='utf-8'))
+                    marker=deps/'tracer-tokenizer-manifest.sha256'
+                    if not isinstance(data,dict) or data.get('encoding')!=encoding or marker.read_text().strip()!=digest(manifest):
+                        raise ValueError('managed tokenizer requires matching setup or restoration')
+                    if str(deps) not in sys.path:sys.path.insert(0,str(deps))
+                    os.environ['TIKTOKEN_CACHE_DIR']=str(source/'vocab')
                 import tiktoken
                 from importlib.metadata import version
+                if managed and not Path(tiktoken.__file__).resolve().is_relative_to(deps.resolve()):
+                    raise ValueError('managed dependency not activated')
                 self.version = version('tiktoken')
                 if offline:
                     # Do not fetch vocabulary in the request path. Pin the two
                     # supported reference encodings against the published file hashes.
-                    pins={'o200k_base':'446a9538cb6c348e3516120d7c08b09f57c36495e2acfffe59a5bf8b0cfb1a2d',
-                          'cl100k_base':'223921b76ee99bde995b7ff738513eef100fb51d18c93597a113bcffe865b2a7'}
-                    if encoding not in pins or self.version!='0.12.0':
+                    if encoding not in PINS or self.version!=TOKENIZER_VERSION:
                         raise ValueError('unsupported offline reference tokenizer')
-                    url='https://openaipublic.blob.core.windows.net/encodings/'+encoding+'.tiktoken'
                     cache=os.environ.get('TIKTOKEN_CACHE_DIR',os.environ.get('DATA_GYM_CACHE_DIR',
                                          str(Path(tempfile.gettempdir())/'data-gym-cache')))
                     if not cache:
                         raise ValueError('tokenizer cache disabled')
-                    data=(Path(cache)/hashlib.sha1(url.encode()).hexdigest()).read_bytes()
-                    if hashlib.sha256(data).hexdigest()!=pins[encoding]:
+                    data=(Path(cache)/cache_name(encoding)).read_bytes()
+                    if hashlib.sha256(data).hexdigest()!=PINS[encoding]:
                         raise ValueError('tokenizer vocabulary not verified')
                 self.counter = tiktoken.get_encoding(encoding).encode_ordinary
-            except (ImportError, OSError, ValueError, RuntimeError):
+            except (ImportError, OSError, ValueError, RuntimeError,KeyError,TypeError):
                 # Do not turn missing vocabulary into a bogus token estimate.
                 self.counter = None
+            finally:
+                if managed:
+                    if old_cache is None:os.environ.pop('TIKTOKEN_CACHE_DIR',None)
+                    else:os.environ['TIKTOKEN_CACHE_DIR']=old_cache
         self.status = 'AVAILABLE' if self.counter is not None else 'TOKENIZER_UNAVAILABLE'
 
     def identity(self):
@@ -69,7 +87,7 @@ class Meter:
 
 def summarize(items):
     return {'records':len(items), 'bytes':sum(x['bytes'] for x in items),
-            'characters':sum(x['characters'] for x in items),
+            'characters':sum(x['characters'] for x in items) if all(x['characters'] is not None for x in items) else None,
             'counted_records':sum(x['tokens'] is not None for x in items),
             'known_tokens':sum(x['tokens'] for x in items if x['tokens'] is not None),
             'tokens':sum(x['tokens'] for x in items) if items and all(x['tokens'] is not None for x in items) else None}
@@ -86,15 +104,39 @@ def provider_usage(value):
         return {'status':'INVALID_REPORT'}
     if value.get('reasoning_tokens',0)>value.get('output_tokens',float('inf')) or value.get('cached_input_tokens',0)>value.get('input_tokens',float('inf')):
         return {'status':'INVALID_REPORT'}
+    # Known components and their subsets establish lower bounds even when
+    # another component is absent. Do not manufacture missing components.
+    minimum_input=max(value.get('input_tokens',0),value.get('cached_input_tokens',0))
+    minimum_output=max(value.get('output_tokens',0),value.get('reasoning_tokens',0))
+    if 'total_tokens' in value and minimum_input+minimum_output>value['total_tokens']:
+        return {'status':'INVALID_REPORT'}
     return {'status':'ADAPTER_REPORTED',**value}
 
 
-def host_receipt(meter, request_id, invocation_id, payload, stdout=None, usage=None, mode=None, state='STARTED'):
+def output_measurement(meter, stdout, state):
+    if stdout is None:
+        return None
+    if isinstance(stdout,bytes):
+        # TimeoutExpired.stdout can be raw bytes even with text=True; retain
+        # byte identity when UTF-8 is truncated, without replacement decoding.
+        try:
+            count=meter.count(stdout.decode('utf-8'))
+        except UnicodeDecodeError:
+            count={'bytes':len(stdout),'characters':None,'tokens':None,
+                   'sha256':hashlib.sha256(stdout).hexdigest()}
+        representation='RAW_STDOUT_BYTES'
+    else:
+        count=meter.count(stdout)
+        representation='DECODED_STDOUT_TEXT'
+    return {**count,'complete':state=='RETURNED','representation':representation}
+
+
+def host_receipt(meter, request_id, invocation_id, payload, stdout=None, usage=None, mode=None, state='STARTED', *, input_measurement=None):
     result={'schema':SCHEMA,'request_id':request_id,'invocation_id':invocation_id,
             'mode_label':mode,'mode_provenance':'OPERATOR_LABEL' if mode else 'UNKNOWN',
             'tokenizer':meter.identity(),'state':state,
-            'backend_input':meter.count(payload),
-            'backend_output':meter.count(stdout) if stdout is not None else None,
+            'backend_input':meter.count(payload) if input_measurement is None else input_measurement,
+            'backend_output':output_measurement(meter,stdout,state),
             'provider_usage':provider_usage(usage)}
     return result
 
@@ -175,20 +217,31 @@ def read_host(space):
         ids={r['request_id'] for r in records}
         grouped={}
         for r in records:
+            prior=r['provider_usage']
+            if prior.get('status')=='ADAPTER_REPORTED':
+                checked=provider_usage({k:v for k,v in prior.items() if k!='status'})
+                if checked!=prior:
+                    # Keep old observations in SQLite unchanged; do not let a
+                    # historical contradictory report enter current totals.
+                    r['recorded_provider_usage']=prior
+                    r['provider_usage']=checked
             key=serialized([r['mode_label'],r['tokenizer']])
-            group=grouped.setdefault(key,{'mode_label':r['mode_label'],'tokenizer':r['tokenizer'],'input':[],'output':[],'provider':defaultdict(list)})
+            group=grouped.setdefault(key,{'mode_label':r['mode_label'],'tokenizer':r['tokenizer'],'input':[],'output':[],'partial_output':[],'provider':defaultdict(list),'provider_status':Counter()})
             group['input'].append(r['backend_input'])
             if r['backend_output'] is not None:
-                group['output'].append(r['backend_output'])
+                complete=r['backend_output'].get('complete',r['state']=='RETURNED')
+                group['output' if complete else 'partial_output'].append(r['backend_output'])
+            group['provider_status'][r['provider_usage']['status']]+=1
             if r['provider_usage']['status']=='ADAPTER_REPORTED':
                 for k,v in r['provider_usage'].items():
                     if k!='status': group['provider'][k].append(v)
         for g in grouped.values():
             g['backend_input']=summarize(g.pop('input'))
             g['backend_output']=summarize(g.pop('output'))
-            g['invocations_without_output']=g['backend_input']['records']-g['backend_output']['records']
+            g['backend_partial_output']=summarize(g.pop('partial_output'))
+            g['invocations_without_output']=g['backend_input']['records']-g['backend_output']['records']-g['backend_partial_output']['records']
             g['provider_usage']={k:{'reported_invocations':len(v),'known_total':sum(v)} for k,v in g.pop('provider').items()}
-        return {'scope':'OWNED_HOST_BACKEND_JSON_AND_DECODED_STDOUT','admission_records':len(admitted),
+        return {'scope':'OWNED_HOST_BACKEND_JSON_AND_OBSERVED_STDOUT','admission_records':len(admitted),
                 'capture_on_without_observation':sum(v=='on' and k not in ids for k,v in admitted.items()),
                 'opted_out':sum(v=='off' for v in admitted.values()),
                 'unknown_mode':sum(v=='unknown' for v in admitted.values()),
@@ -222,6 +275,22 @@ def external_inventory(path,meter):
                                          'source':json.loads(k)[2],**summarize(v)} for k,v in groups.items()]}
 
 
+def compact(report):
+    # Summaries already derive from the same detailed inventory. No source
+    # mutation and no different counting criterion for the compact view.
+    result={k:v for k,v in report.items() if k!='turns'}
+    result['turn_count']=len(report['turns'])
+    result['closure_counts']=dict(Counter(x['closure'] for x in report['turns']))
+    if 'owned_host' in result:
+        host=result['owned_host'];result['owned_host']={k:v for k,v in host.items() if k!='invocations'}
+        result['owned_host']['invocation_count']=len(host['invocations'])
+    if 'external_sources' in result:
+        external=result['external_sources'];result['external_sources']={k:v for k,v in external.items() if k!='records'}
+        result['external_sources']['record_count']=len(external['records'])
+    result['report_view']='COMPACT'
+    return result
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--db',type=Path,required=True)
@@ -229,6 +298,7 @@ def main():
     p.add_argument('--mode-labels',type=Path,help='JSON object mapping exact request IDs to operator-observed model/mode labels')
     p.add_argument('--owned',type=Path,help='owned host workspace; must use its dedicated ledger')
     p.add_argument('--external',type=Path,help='explicit JSON evidence inventory, counted separately')
+    p.add_argument('--compact',action='store_true',help='source totals without per-record detail; omit for full audit')
     a=p.parse_args()
     try:
         labels=json.loads(a.mode_labels.read_text(encoding='utf-8')) if a.mode_labels else {}
@@ -247,7 +317,7 @@ def main():
         else:
             report=count_ledger(a.db,meter,mode_labels=labels)
         if a.external: report['external_sources']=external_inventory(a.external,meter)
-        print(json.dumps(report,ensure_ascii=False,indent=2))
+        print(json.dumps(compact(report) if a.compact else report,ensure_ascii=False,indent=None if a.compact else 2))
     except (OSError,ValueError,TypeError,KeyError,sqlite3.Error) as e:
         p.exit(1,'Token accounting unavailable: '+type(e).__name__+'\n')
 

@@ -27,3 +27,11 @@ If the turn is still open and its exact host reply becomes available, run `recov
 New tickets verify the exact ledger event prefix through preparation, independent of location. For an older ticket, while its original ledger is still accessible, run `manual_chat_hook.py --db TARGET migrate-ticket --ticket OLD --source-db ORIGINAL` and save the returned ticket privately. It checks both ledgers against the exact original preparation. Without the original source, a legacy ticket cannot be safely migrated by editing its path alone.
 
 If the original folder is gone, `migrate-ticket --source-snapshot EXTRACTED_ORIGINAL_SNAPSHOT` can use a trusted snapshot whose inventory verifies and includes the exact legacy ticket, original source identity, and matching preparation bytes. It will not migrate from a ticket alone.
+
+A setup or operation summary is not a literal visible chat reply. Preserve
+such summaries as separate operation evidence or context-source blocks; do
+not manufacture a visible-reply JSON envelope from a summary. If exact host
+readback is unavailable, leave the reply unresolved or park it. The manual
+bridge checks supplied host evidence; it cannot independently obtain the
+native chat event or distinguish a fabricated host envelope from authentic
+readback. Native Dot/MCP automatic capture remains unconfigured.

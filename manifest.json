@@ -71,25 +71,25 @@
       "verification": "temporal_notepad_tracer/verification/PACKAGING_R11.md"
     },
     "criterion_bound_candidate": {
-      "revision": "criterion-bound-20261222-token-accounting-r1",
+      "revision": "criterion-bound-20261222-token-accounting-r2",
       "status": "CANDIDATE / COHORT TESTING; distinct from unchanged stable r11",
       "source": "temporal_notepad_tracer/criterion-bound",
-      "source_git_tree": "89844d880b423779b80b0d5d98e5a34351b6e0c8",
-      "predecessor_git_tree": "b29633aaacd316b325e49d4e8c0e1863c55aeb92",
-      "bundle_inventory_sha256": "4d03be120c0c631b5ab1a0eeb3cbd412a21d85dee6bab5a0e31c02f16f969cef",
-      "standalone_archive": "Temporal-Notepad-Tracer-Token-Accounting-20261222-r1.zip",
-      "standalone_archive_sha256": "ebf42b7389cb62577af7ff54256180347c61908d02826be68e1ed21add0e6050",
+      "source_git_tree": "b0c8552f94a06c13efc2f90b39992b6938bb3a01",
+      "predecessor_git_tree": "89844d880b423779b80b0d5d98e5a34351b6e0c8",
+      "bundle_inventory_sha256": "fac1516fa96953c4b4dfb37cb6630f289c8d5ebeead2777d369f97494ceec947",
+      "standalone_archive": "Temporal-Notepad-Tracer-Token-Accounting-20261222-r2.zip",
+      "standalone_archive_sha256": "e3bbf9b91f81ec43ed3d685f97e3156025c18f78fda6ba29b6d9fa237e4c9f2f",
       "archive_scope": "Exact standalone cohort ZIP supplied with its SHA-256; not a GitHub source snapshot or stable r11.",
       "launcher_mode": "100755",
       "test_scope": {
-        "host_and_package": 37,
+        "host_and_package": 43,
         "core_runtime": 36,
         "capture_baseline": 19,
         "pre_reply": 10,
-        "total": 102
+        "total": 108
       },
       "exclusions": "No native provider interception, private histories or judgment/continuity efficacy claim; repo-only layout and stable distribution tests are separate.",
-      "optional_tokenizer_verification": "Actual cached reference tokenizer checked separately; optional dependency absent on default install."
+      "optional_tokenizer_verification": "Real reference tokenizer and managed clean offline restore checked separately; optional dependencies absent on default install."
     }
   },
   "archive": {

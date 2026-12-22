@@ -133,4 +133,4 @@ Read the [turn collector](TURN_COLLECTOR.md) to inspect preparation, correction,
 
 For a handoff, carry forward the governing criterion, the exact correction if it changes the next action, and anything still unresolved. Keep the original records intact. Verify the next agent’s action and its actual result, not just that it received a packet.
 
-See [Token accounting](TOKEN_ACCOUNTING.md) for optional input/output inventory and model-mode comparisons.
+See [Token accounting](TOKEN_ACCOUNTING.md) for optional input/output inventory, one-time managed tokenizer setup, offline restoration, compact reports and model-mode comparisons.
