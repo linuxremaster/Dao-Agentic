@@ -121,3 +121,73 @@ the witness and visible databases together in private workspace backups.
   completion, independent readback, and time waiting for review between commands.
   Don't subtract monotonic timestamps from separate processes to estimate that
   wait. Old observations stay null; a hold has no `sent_at` until publication.
+
+
+## Independent request range for coverage
+
+The host now assigns a sequence number before invoking the backend. Its own
+`visible.sqlite` holds request ID, arrival time, and capture mode even if
+the request gets no reply. It does not store request text in the admission
+journal. Capture-off still writes nothing in the Tracer ledger or Tracer
+witness; it does not disable normal host recordkeeping. Old host workspaces
+are enrolled on the first new admission; no historical rows are fabricated.
+See [bounded capture coverage](TURN_COLLECTOR.md#bounded-capture-coverage-read-only)
+for the read-only audit. Backups of the owned host also contain its admission
+metadata and must remain private.
+
+### Count confirmed misses, not just unmatched requests
+
+Capture is on by default for a newly initialized local workspace. No backend
+tool call is needed to trigger it. After sending test or ordinary requests,
+run the host's bounded, read-only reconciliation (up to 100 admissions):
+
+```sh
+python3 -B local_chat_host.py --workspace ./new-workspace coverage \
+  --first first --last last
+```
+
+Both anchors are accepted request IDs, inclusive. The host waits for an
+active send or resume to finish before reading the two stores. In
+`owned_capture_outcomes`, `CONFIRMED_MISS` counts an on-mode, published
+reply whose ledger entry is absent or whose preparation ended in an abort
+with no verified recovery. The audit independently compares the committed
+reply body with the receipt; the report does not expose the body. Capture
+off, missing publication, unknown setup, unresolved preparation, mismatched
+reply, and retrospective recovery are separate outcomes. If either source
+cannot be verified, the confirmed count is unavailable, not zero.
+
+The older `turn_window_coverage` field counts verified timely captures among
+all non-opted-out admissions; subtracting its numerator from its denominator
+does **not** give confirmed misses. This check applies only to requests
+accepted by this host. It does not instrument existing Dot conversations.
+
+### Automatic reconciliation after interruption
+
+The host automatically includes the latest existing admission's read-only
+`startup_reconciliation` when handling `send`, `resume`, or `report`.
+A completed send/resume also includes `capture_reconciliation` for that exact
+request. Both derive from the original publication and ledger stores; there is
+no extra database or model invocation. A failed call may have no final report;
+the next invocation can reconstruct its result. This is a local CLI lifecycle,
+not a continuously running daemon or a native Dot hook.
+
+If a process exits after committing a reply but before finishing Tracer,
+the next startup reports an unresolved preparation. A repeat of the same
+published ID only returns the existing reply. Before a different capture-on
+request, the host may park the exact interrupted, witnessed, on-mode
+preparation if it can independently verify its pending ledger reference and
+publication status. This appends an abort, not a success. If the reply was
+published, the audit records a confirmed miss; if no reply was published, it
+records NOT_PUBLISHED and leaves the external effects unknown. No automatic
+retry occurs in either case, and the next request can capture normally.
+An intervening capture-off request makes no Tracer write and does not prevent
+later reconciliation. Ambiguous origin, unknown mode, or unrelated
+preparations are not automatically parked.
+
+If a crash occurs after a verified ACTIVE GATE hold receipt but before its
+abort, the host preserves the original held draft, digest, and hold reason.
+The next capture-on request parks that hold, or an explicitly authorized
+same-request reviewed resume parks it before validating the review. Neither
+path silently releases or reruns a held draft. Existing hold requirements
+still apply, including revision and digest checks. Full bounded coverage
+remains available on demand through the same `coverage` command.

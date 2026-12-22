@@ -12,6 +12,147 @@ from owned_chat_hooks import ROOT
 
 
 class HostTest(unittest.TestCase):
+    def test_actual_process_exit_after_publish_reconciles_on_restart(self):
+        with tempfile.TemporaryDirectory() as d:
+            space=Path(d)/'host'
+            command=[sys.executable,'-B',str(ROOT/'local_chat_host.py'),'--workspace',str(space)]
+            def call(*args,code=0):
+                r=subprocess.run([*command,*args],text=True,capture_output=True)
+                self.assertEqual(r.returncode,code,r.stderr)
+                return json.loads(r.stdout) if r.stdout else None
+            call('init')
+            # Real abrupt process exit at the first post-publication readback.
+            # No production crash switch or synthetic ledger row.
+            fault="""import os,sys,local_chat_host as host
+original=host.read_visible
+def crash(space,value,*,request=False):
+    actual=original(space,value,request=request)
+    if not request and actual is not None: os._exit(71)
+    return actual
+host.read_visible=crash
+sys.exit(host.main())
+"""
+            r=subprocess.run([sys.executable,'-B','-c',fault,'--workspace',str(space),
+                              'send','--id','interrupted','--text','Fixture','--backend',
+                              sys.executable,'-c','print("Published once")'],
+                              cwd=ROOT,text=True,capture_output=True)
+            self.assertEqual(r.returncode,71,r.stderr)
+            old=call('read','--id','interrupted')
+            self.assertEqual(old['status'],'PUBLISHED')
+            # A repeat never invokes the backend and must keep the old reply.
+            again=call('send','--id','interrupted','--text','Fixture','--backend',
+                       sys.executable,'-c','raise SystemExit(99)')
+            self.assertEqual(again['status'],'ALREADY_PUBLISHED')
+            self.assertEqual(again['reply_id'],old['reply_id'])
+            self.assertEqual(again['startup_reconciliation']['turn']['result'],'PREPARED_PENDING')
+            self.assertEqual(again['capture_reconciliation']['turn']['host_capture_outcome'],'UNRESOLVED')
+            ledger=space/'ledger.sqlite'
+            before=ledger.read_bytes()
+            report=call('report')
+            self.assertEqual(report['startup_reconciliation']['turn']['result'],'PREPARED_PENDING')
+            self.assertEqual(ledger.read_bytes(),before)
+            off=call('send','--id','off-after-crash','--text','Off fixture','--off','--backend',
+                     sys.executable,'-c','print("Opted out")')
+            self.assertEqual(off['startup_reconciliation']['turn']['result'],'PREPARED_PENDING')
+            self.assertEqual(off['capture_reconciliation']['turn']['host_capture_outcome'],'OPTED_OUT')
+            self.assertEqual(ledger.read_bytes(),before)
+            follow=call('send','--id','next','--text','Next fixture','--backend',
+                        sys.executable,'-c','print("Second reply")')
+            self.assertEqual(follow['startup_reconciliation']['turn']['host_capture_outcome'],'OPTED_OUT')
+            self.assertEqual(follow['restart_recovery']['status'],'PARKED_INTERRUPTED_PUBLICATION')
+            self.assertEqual(follow['restart_recovery']['observation']['turn']['host_capture_outcome'],
+                             'CONFIRMED_MISS')
+            self.assertEqual(follow['capture_reconciliation']['turn']['host_capture_outcome'],
+                             'CAPTURED_IN_WINDOW')
+            self.assertEqual(call('read','--id','interrupted'),old)
+            complete=call('coverage','--first','interrupted','--last','next')
+            self.assertEqual(complete['owned_capture_outcomes']['CONFIRMED_MISS'],1)
+            self.assertEqual(complete['owned_capture_outcomes']['CAPTURED_IN_WINDOW'],1)
+
+    def test_actual_process_exit_before_publish_recovers_without_resend(self):
+        with tempfile.TemporaryDirectory() as d:
+            space=Path(d)/'host'
+            command=[sys.executable,'-B',str(ROOT/'local_chat_host.py'),'--workspace',str(space)]
+            def call(*args,code=0):
+                r=subprocess.run([*command,*args],text=True,capture_output=True)
+                self.assertEqual(r.returncode,code,r.stderr)
+                return json.loads(r.stdout or r.stderr)
+            call('init')
+            fault="""import os,sys,local_chat_host as host
+def crash(*args,**kwargs): os._exit(72)
+host.record_gate_ack=crash
+sys.exit(host.main())
+"""
+            r=subprocess.run([sys.executable,'-B','-c',fault,'--workspace',str(space),
+                              'send','--id','unpublished','--text','Fixture','--backend',
+                              sys.executable,'-c','print("Never published")'],
+                              cwd=ROOT,text=True,capture_output=True)
+            self.assertEqual(r.returncode,72,r.stderr)
+            self.assertEqual(call('read','--id','unpublished')['status'],'NOT_PUBLISHED')
+            pending=call('report')['startup_reconciliation']['turn']
+            self.assertEqual(pending['result'],'PREPARED_PENDING')
+            self.assertEqual(pending['host_capture_outcome'],'NOT_PUBLISHED')
+            follow=call('send','--id','next','--text','Next fixture','--backend',
+                        sys.executable,'-c','print("Next answer")')
+            parked=follow['restart_recovery']
+            self.assertEqual(parked['status'],'PARKED_INTERRUPTED_UNPUBLISHED')
+            self.assertEqual(parked['observation']['turn']['result'],'PREPARED_ABORTED')
+            self.assertEqual(parked['observation']['turn']['host_capture_outcome'],'NOT_PUBLISHED')
+            self.assertEqual(follow['capture_reconciliation']['turn']['host_capture_outcome'],
+                             'CAPTURED_IN_WINDOW')
+            call('send','--id','unpublished','--text','Must not resend','--backend',
+                 sys.executable,'-c','print("Would resend")',code=1)
+            self.assertEqual(call('read','--id','unpublished')['status'],'NOT_PUBLISHED')
+            complete=call('coverage','--first','unpublished','--last','next')
+            self.assertEqual(complete['owned_capture_outcomes']['CONFIRMED_MISS'],0)
+            self.assertEqual(complete['owned_capture_outcomes']['NOT_PUBLISHED'],1)
+
+    def test_exit_after_hold_receipt_preserves_explicit_review_path(self):
+        # Test both paths through the same helper: direct reviewed resume
+        # after a restart, and a different ordinary capture before review.
+        for direct in (True,False):
+            with self.subTest(direct=direct), tempfile.TemporaryDirectory() as d:
+                space=Path(d)/'host'
+                command=[sys.executable,'-B',str(ROOT/'local_chat_host.py'),'--workspace',str(space)]
+                def call(*args,code=0):
+                    r=subprocess.run([*command,*args],text=True,capture_output=True)
+                    self.assertEqual(r.returncode,code,r.stderr)
+                    return json.loads(r.stdout or r.stderr)
+                call('init')
+                fault="""import os,sys,local_chat_host as host
+original=host.record_gate_ack
+def crash(*args,**kwargs):
+    original(*args,**kwargs)
+    os._exit(73)
+host.record_gate_ack=crash
+sys.exit(host.main())
+"""
+                r=subprocess.run([sys.executable,'-B','-c',fault,'--workspace',str(space),
+                                  'send','--id','held','--text','Fixture','--backend-output','ack-v1',
+                                  '--backend',sys.executable,'-c',
+                                  'import json; print(json.dumps({"text":"Held answer","gate_ack":"NEEDED"}))'],
+                                  cwd=ROOT,text=True,capture_output=True)
+                self.assertEqual(r.returncode,73,r.stderr)
+                held=call('held-draft','--id','held')
+                self.assertEqual(held['text'],'Held answer')
+                self.assertEqual(call('read','--id','held')['status'],'NOT_PUBLISHED')
+                if not direct:
+                    follow=call('send','--id','next','--text','Next','--backend',
+                                sys.executable,'-c','print("Next response")')
+                    self.assertEqual(follow['restart_recovery']['status'],'PARKED_INTERRUPTED_GATE_HOLD')
+                    self.assertEqual(follow['capture_reconciliation']['turn']['host_capture_outcome'],
+                                     'CAPTURED_IN_WINDOW')
+                    self.assertEqual(call('read','--id','held')['status'],'NOT_PUBLISHED')
+                call('resume','--id','held','--draft-sha256','wrong','--review-source','fixture',code=1)
+                self.assertEqual(call('read','--id','held')['status'],'NOT_PUBLISHED')
+                resume=call('resume','--id','held','--draft-sha256',held['draft_sha256'],
+                            '--review-source','fixture-reviewed')
+                self.assertEqual(resume['status'],'RESUMED')
+                self.assertEqual(resume['capture'],'RETROSPECTIVE')
+                if direct:
+                    self.assertEqual(resume['restart_recovery']['status'],'PARKED_INTERRUPTED_GATE_HOLD')
+                self.assertEqual(call('read','--id','held')['text'],'Held answer')
+
     def test_cross_process_handoff_and_idempotent_publish(self):
         with tempfile.TemporaryDirectory() as d:
             tmp=Path(d)

@@ -171,14 +171,26 @@ def execute(args):
             return attach_index({'schema': SCHEMA, 'status': 'ABORTED', 'turn': args.turn}, args)
         if parked and args.phase!='recover':
             return attach_index({'status':'PARKED_USE_RECOVER','park_ref':end['seq']},args)
-        require(args.reply, 'after needs an independently fetched visible reply')
-        # A host's visible message must point directly at the prepared request.
-        # Validate before any ledger receipt or closure is written.
-        message(args.reply,'aeon')
-        reason=host_pairing(args.reply,args.request_id,args.room)
-        if reason != 'HOST_PARENT_MATCH':
-            return attach_index({'status':'PAIRING_UNRESOLVED','request_pairing':reason},
-                                args,request=args.request,sent=args.send_receipt,visible=args.reply,expected_room=args.room)
+
+        reason='REPLY_UNAVAILABLE'
+        audit_reply=None
+        if args.reply:
+            try:
+                message(args.reply,'aeon')
+                reason=host_pairing(args.reply,args.request_id,args.room)
+                audit_reply=args.reply
+            except (OSError,ValueError,KeyError,TypeError,AttributeError):
+                reason='REPLY_EVIDENCE_INVALID'
+        if reason!='HOST_PARENT_MATCH':
+            result={'status':'PAIRING_UNRESOLVED','request_pairing':reason}
+            if args.phase=='after' and end is None and not args.keep_open:
+                # Do not let an unbound reply hold the serial slot. Preserve the
+                # exact preparation and original ticket for explicit recovery.
+                n.abort(args.turn,PARK_REASON)
+                park=next(e for e in n.history() if e.get('turn')==args.turn and e['kind']=='abort')
+                result.update(status='PARKED_UNRESOLVED',park_ref=park['seq'])
+            return attach_index(result,args,request=args.request,sent=args.send_receipt,
+                                visible=audit_reply,expected_room=args.room)
         if parked:
             return attach_index(recover_parked(n,prep,end,args),args,request=args.request,
                                 sent=args.send_receipt,visible=args.reply,expected_room=args.room)
@@ -213,6 +225,8 @@ def main():
         a.add_argument('--request')
         a.add_argument('--send-receipt')
         a.add_argument('--next-inference-note')
+        if phase=='after':
+            a.add_argument('--keep-open',action='store_true',help='leave unresolved preparation open deliberately')
     migrate=cmd.add_parser('migrate-ticket')
     migrate.add_argument('--ticket',required=True)
     original=migrate.add_mutually_exclusive_group(required=True)
@@ -221,7 +235,10 @@ def main():
     for phase in ('abort','park'):
         cmd.add_parser(phase).add_argument('--ticket',required=True)
     try:
-        print(json.dumps(execute(p.parse_args()), ensure_ascii=False))
+        result=execute(p.parse_args())
+        print(json.dumps(result,ensure_ascii=False))
+        if result.get('status') in ('PAIRING_UNRESOLVED','PARKED_UNRESOLVED','PARKED_USE_RECOVER'):
+            return 2  # JSON distinguishes absence of capture from execution failure.
     except (OSError, ValueError, KeyError, TypeError) as e:
         print(f'Manual capture did not complete: {type(e).__name__}', file=sys.stderr)
         return 1
