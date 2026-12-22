@@ -1,3 +1,4 @@
+import hashlib
 import json
 from pathlib import Path
 import sqlite3
@@ -8,7 +9,7 @@ import unittest
 
 SCRIPT = Path(__file__).with_name('coverage_meter.py')
 USER = 'r1'
-D = 'a' * 64
+D = hashlib.sha256(b'PRIVATE FIXTURE').hexdigest()
 
 
 class MeterTest(unittest.TestCase):
@@ -42,12 +43,13 @@ class MeterTest(unittest.TestCase):
         self.add({'kind':'begin','turn':1,'manifest':[{'id':USER,'role':'user'}],
                   'packet':{'context':[{'content':'PRIVATE FIXTURE'}]}})
 
-    def receipt(self, match=True):
+    def receipt(self, match=True, body_match=True):
+        digest = D if body_match else hashlib.sha256(b'WRONG BODY').hexdigest()
         common = {'origin':'PARTICIPANT_IMPORTED','target_preparation_ref':2,'turn':1}
         self.add({'kind':'action_start','action':{**common,'name':'chatgpt_visible_reply',
-                   'arguments':{'request_id':USER,'reply_id':'reply','body_sha256':D}}},
+                   'arguments':{'request_id':USER,'reply_id':'reply','body_sha256':digest}}},
                  {'kind':'action_result','action':{**common,'start_ref':3,'status':'RETURNED',
-                   'result':{'message_id':'reply' if match else 'other','body_sha256':D}}},
+                   'result':{'message_id':'reply' if match else 'other','body_sha256':digest}}},
                  {'kind':'finish','turn':1,'response':'PRIVATE FIXTURE'})
 
     def test_exact_bound_receipt_and_gap(self):
@@ -56,6 +58,13 @@ class MeterTest(unittest.TestCase):
         r = self.go([USER,'r2'],'--expected-through','5')
         self.assertEqual(r['counts'], {'captured':1,'not_captured':1,'unknown':0})
         self.assertEqual(r['requests'][0]['finish_event'], 5)
+
+    def test_agreeing_receipts_with_wrong_response_digest_unknown(self):
+        self.begin()
+        self.receipt(body_match=False)
+        r=self.go()
+        self.assertEqual(r['counts']['captured'],0)
+        self.assertEqual(r['counts']['unknown'],1)
 
     def test_pending_unknown(self):
         self.begin()

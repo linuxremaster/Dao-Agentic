@@ -71,22 +71,22 @@
       "verification": "temporal_notepad_tracer/verification/PACKAGING_R11.md"
     },
     "criterion_bound_candidate": {
-      "revision": "criterion-bound-20261221-coverage-binding-r1",
+      "revision": "criterion-bound-20261222-audit-repair-r1",
       "status": "CANDIDATE / COHORT TESTING; distinct from unchanged stable r11",
       "source": "temporal_notepad_tracer/criterion-bound",
-      "source_git_tree": "13dae0e0742881b140348aff7c1386bfb2b6e898",
-      "predecessor_git_tree": "165e91abdc6e19dc669c48c79fbfe6f3758e75ac",
-      "bundle_inventory_sha256": "c989cbe044f7d27f5cc9880329828cf1ac46273d21f39958da2702f9315850b8",
-      "standalone_archive": "Temporal-Notepad-Tracer-Coverage-Binding.zip",
-      "standalone_archive_sha256": "28527b74c350b696000540094185e80df0d4feecf889089b98285e7921c04eff",
-      "archive_scope": "Exact standalone staged ZIP, not a GitHub repository snapshot or a stable r11 download.",
+      "source_git_tree": "b29633aaacd316b325e49d4e8c0e1863c55aeb92",
+      "predecessor_git_tree": "13dae0e0742881b140348aff7c1386bfb2b6e898",
+      "bundle_inventory_sha256": "645b9476033785dfbe158176636d1b592d454c9e80f3f4c075aec3d12e8520de",
+      "standalone_archive": "Temporal-Notepad-Tracer-Audit-Repair-20261222-r1.zip",
+      "standalone_archive_sha256": "e90bfb78ef80330bf20422d62e3080594477cbf90ea8ddc61b94516ef7daa687",
+      "archive_scope": "Exact standalone cohort ZIP supplied with its SHA-256; not a GitHub source snapshot or stable r11.",
       "launcher_mode": "100755",
       "test_scope": {
-        "host_and_package": 29,
-        "core_runtime": 34,
-        "capture_baseline": 18,
+        "host_and_package": 31,
+        "core_runtime": 36,
+        "capture_baseline": 19,
         "pre_reply": 10,
-        "total": 91
+        "total": 96
       },
       "exclusions": "No native provider interception, private histories or judgment/continuity efficacy claim; repo-only layout and stable distribution tests are separate."
     }

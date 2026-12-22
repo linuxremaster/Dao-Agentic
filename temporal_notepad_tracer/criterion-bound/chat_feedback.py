@@ -82,7 +82,7 @@ def begin(n, args):
             refs.append(ref)
     return n.begin(blocks, KEEP if continued is not None or getattr(args, 'capture_only', False) else args.criterion, feedback=False,
                    continue_criterion_ref=continued, revise_criterion_ref=getattr(args, 'revise_criterion_ref', None),
-                   projection_sources=refs, correction_card=select_correction(
+                   projection_sources=refs, bridge_request_id=ident, correction_card=select_correction(
                        getattr(args, 'correction_catalog', None), getattr(args, 'correction_key', None)))
 
 

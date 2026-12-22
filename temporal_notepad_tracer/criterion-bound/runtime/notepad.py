@@ -1070,7 +1070,7 @@ class Notepad:
                                 'comparison': c['arguments']['relationship'] if matched else 'NOT_RECORDED'})
         return {'through_event': events[-1]['seq'], 'rows': rows, 'local_actions': actions}
 
-    def begin(self, blocks, current=KEEP, feedback=True, *, purpose=None, purpose_source=None, observations=None, recover=None, cycles=None, academic_urls=None, revise_criterion_ref=None, continue_criterion_ref=None, projection_sources=None, correction_card=None):
+    def begin(self, blocks, current=KEEP, feedback=True, *, purpose=None, purpose_source=None, observations=None, recover=None, cycles=None, academic_urls=None, revise_criterion_ref=None, continue_criterion_ref=None, projection_sources=None, correction_card=None, bridge_request_id=None):
         manifest(blocks)
         check(not any(b['id'].startswith('academic:') for b in blocks), 'academic source IDs reserved for host retrieval')
         urls = [] if academic_urls is None else academic_urls
@@ -1084,6 +1084,14 @@ class Notepad:
             replay = self._replay(events)
             s = self._view(events, replay)
             prepared, completed, closed, prior, pending, closure = replay
+            if bridge_request_id is not None:
+                check(isinstance(bridge_request_id, str) and blocks and
+                      blocks[0]['role'] == 'user' and blocks[0]['id'] == bridge_request_id,
+                      'bridge request ID does not match first user block')
+                check(not any(e['kind'] == 'begin' and e['manifest']
+                              and e['manifest'][0]['role'] == 'user'
+                              and e['manifest'][0]['id'] == bridge_request_id for e in events),
+                      'request ID already recorded; recover its existing preparation')
             check(not pending, 'unfinished turn; recover or explicitly abort')
             if continue_criterion_ref is not None:
                 check(current is KEEP and type(continue_criterion_ref) is int and prior
@@ -1172,6 +1180,8 @@ class Notepad:
             prepared, _, _, _, pending, _ = self._replay(events)
             if origin == 'LOCAL_EXECUTION':
                 check(pending and prepared['seq'] == target_ref, 'local execution requires pending target')
+            check(name != 'local_criterion_observation_v1',
+                  'reserved action name; use run-action with an explicit criterion observation')
             a = action_record(events, target_ref, name, arguments, origin)
             if origin == 'LOCAL_EXECUTION':
                 check(local_start_shape(a), 'invalid local execution arguments')

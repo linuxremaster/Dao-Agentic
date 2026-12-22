@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Reconcile independently observed Dot request IDs with r10 bridge receipts."""
 import argparse
+import hashlib
 from collections import Counter, defaultdict
 from contextlib import closing
 import json
@@ -19,7 +20,8 @@ SELECT seq, json_extract(body,'$.kind'),
        json_extract(body,'$.action.arguments.body_sha256'),
        json_extract(body,'$.action.start_ref'),json_extract(body,'$.action.status'),
        json_extract(body,'$.action.result.message_id'),
-       json_extract(body,'$.action.result.body_sha256')
+       json_extract(body,'$.action.result.body_sha256'),
+       CASE WHEN json_extract(body,'$.kind')='finish' THEN json_extract(body,'$.response') END
 FROM events ORDER BY seq
 """
 
@@ -31,7 +33,7 @@ def read_ledger(path, ids, expected_through):
         db.execute('PRAGMA query_only=ON')
         db.execute('BEGIN')
         for row in db.execute(QUERY):
-            seq, kind, turn, rid, role, name, origin, target, request, reply, digest, start, status, result_reply, result_digest = row
+            seq, kind, turn, rid, role, name, origin, target, request, reply, digest, start, status, result_reply, result_digest, response = row
             if seq != tail + 1 or not isinstance(kind, str) or (seq == 1 and kind != 'init'):
                 raise ValueError('invalid ledger boundary')
             tail = seq
@@ -40,7 +42,7 @@ def read_ledger(path, ids, expected_through):
                 if role == 'user' and isinstance(rid, str) and rid in ids:
                     requests[rid].append((seq, turn))
             elif kind in ('finish', 'abort'):
-                endings[turn].append((seq, kind))
+                endings[turn].append((seq, kind, hashlib.sha256(response.encode('utf-8')).hexdigest() if isinstance(response, str) else None))
             elif kind == 'action_start' and name == 'chatgpt_visible_reply':
                 if isinstance(request, str) and request in ids:
                     starts[request].append((seq, target, turn, reply, digest, origin))
@@ -62,10 +64,11 @@ def read_ledger(path, ids, expected_through):
                     and isinstance(reply, str) and reply and isinstance(digest, str)
                     and len(digest) == 64 and all(c in '0123456789abcdef' for c in digest)
                     and len(end) == 1 and len(rr) == 1):
-                f, ending = end[0]
+                f, ending, finish_digest = end[0]
                 a, rt, at, status, rply, d, result_origin = rr[0]
                 if (begin < s < a < f and ending == 'finish' and rt == begin
                         and at == turn and status == 'RETURNED' and (rply,d) == (reply,digest)
+                        and finish_digest == digest
                         and result_origin == origin):
                     captured[rid] = ('captured', f)
                     continue
