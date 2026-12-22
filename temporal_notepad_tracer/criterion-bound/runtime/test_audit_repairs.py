@@ -41,6 +41,41 @@ class AuditRepair(unittest.TestCase):
                                  {'action_ref':checked['start_ref'],'preparation_ref':2,
                                   'observation_ref':checked['start_ref']-1,'comparison':'SAME_REPORTED'}])
 
+    def test_reserved_generic_import_rejected_without_mutation(self):
+        self.n.begin(B,'Ordinary benign action')
+        before=self.db.read_bytes()
+        with self.assertRaisesRegex(ValueError,'reserved action name'):
+            self.n.import_action_start(2,'local_criterion_observation_v1',{})
+        self.assertEqual(self.db.read_bytes(),before)
+        self.assertTrue(self.n.state()['pending'])
+        checked=self.n.run_action(2,[sys.executable,'-c','print("valid")'],
+                     observation={'criterion':'Ordinary benign action','relationship':'SAME_REPORTED',
+                                  'source':{'event_ref':2,'block_id':'q'},'basis':'Valid dedicated writer'})
+        self.assertEqual(self.n.projection_audit()['local_actions'][-1]['observation_ref'],
+                         checked['start_ref']-1)
+
+    def test_primary_bridge_duplicate_request_rejected_inside_admission(self):
+        req=self.path/'request.json'
+        req.write_text(json.dumps({'channel':'chatgpt','author':'user','message_id':'same',
+                                  'content':{'text':'Fixture'}}))
+        command=[sys.executable,'-B',str(ROOT/'chat_feedback.py'),'--db',str(self.db),
+                 'chat-begin','--request',str(req),'--criterion','Fixture']
+        # Two callers race the actual entry point. At most one preparation.
+        a=subprocess.Popen(command,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
+        b=subprocess.Popen(command,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
+        a.communicate(timeout=20); b.communicate(timeout=20)
+        self.assertEqual(sum(r==0 for r in (a.returncode,b.returncode)),1)
+        self.assertEqual(len([e for e in self.n.history() if e['kind']=='begin']),1)
+        self.n.finish(1,'Reply')
+        before=self.db.read_bytes()
+        retry=subprocess.run(command,capture_output=True,text=True)
+        self.assertNotEqual(retry.returncode,0)
+        self.assertIn('request ID already recorded',retry.stderr)
+        self.assertEqual(self.db.read_bytes(),before)
+        # Ordinary non-bridge core context IDs are not globally unique.
+        self.n.begin([{'id':'same','role':'user','content':'New nonhost context'}],'Different task')
+        self.assertTrue(self.n.state()['pending'])
+
     def case(self, reviewed=True, sent_at='2099-01-01T00:00:00+00:00', matches=True):
         d=self.path; db=self.db
         env={**os.environ,'TRACER_DB':str(db),'PYTHONDONTWRITEBYTECODE':'1'}

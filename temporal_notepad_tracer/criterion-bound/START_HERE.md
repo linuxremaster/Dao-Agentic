@@ -35,6 +35,8 @@ Pause all writers first. Save any private tickets and host evidence you want to 
 
 Workspace backup takes the selected local host's writer lock and withholds the output if it detects a changed database, evidence file, or store list during the copy. This is not a cross-store transaction: still pause independent writers that do not honor the host lock, and keep the original private archive until a restore is verified.
 
+A selected owned host is bound by the SHA-256 of its original ledger initialization event (logical lineage, not a filesystem path or physical-host authentication). Moving or restoring the same lineage preserves the binding. A v1 presence-only plan that already selected a host cannot verify that identity; explicitly create a v2 plan using a new `--output` after selecting the intended host. A legacy bound-host snapshot may restore as `RESTORED_LEGACY_HOST_UNBOUND`; the old plan is retained, not silently re-enrolled. A distinct host identity requires an explicit new plan. A deliberate clone of the same lineage is not distinguishable by this identity.
+
 A verified workspace backup enrolls newly archived entries into the selected live plan; it does not remove existing requirements. The receipt reports `ADVANCED`, `UNCHANGED`, or `UNVERIFIED` separately from archive creation. If enrollment is unverified, retain the archive and inspect its inventory before retrying. Failed backup attempts never expand the plan.
 
 Restoring a workspace archive reuses its verified plan. A legacy/core-only restore without a plan leaves workspace planning unverified instead of treating the files that happened to restore as a complete new baseline. Core-only backup remains available without a plan.

@@ -17,7 +17,7 @@ import zipfile
 from datetime import datetime, timezone
 
 ROOT = Path(__file__).resolve().parent
-PIN = '9a2d1eec45ef3e7b9c6d906d42356ca633c1914b5f0f3305170894baada26806'
+PIN = 'a32deb8805dd4b19d9b2490a6b67c0195efc960cc2e0c0a6a535a9c5764f0869'
 INVENTORY = 'BUNDLE_SHA256SUMS.txt'
 BASE = ('runtime', 'seed', 'history', 'install.py', 'START_HERE.md', 'LICENSE',
         'tracer', 'chat_feedback.py', 'codex_feedback_hook.py', 'CODEX_HOOKS.md',
@@ -179,12 +179,15 @@ def install(destination, resume_snapshot):
             if plan['codex_directory']:
                 (destination/'state/codex').mkdir(exist_ok=True)
             check_expectations(plan,workspace_inventory(destination,
-                               destination/'owned' if plan['owned_host'] else None))
+                               destination/'owned' if plan['owned_host'] else None),
+                               allow_legacy_restore=True)
             shutil.copy2(expected_src,destination/EXPECTED)
         if not resume_snapshot:
             workspace_plan(destination,None,None,[])
         plan_status=('CREATED_FRESH_BASELINE' if not resume_snapshot else
-                     'RESTORED' if expected_src.exists() else 'UNVERIFIED_NOT_CREATED')
+                     ('RESTORED_LEGACY_HOST_UNBOUND' if plan['owned_host'] and
+                      not plan.get('owned_host_identity') else 'RESTORED')
+                     if expected_src.exists() else 'UNVERIFIED_NOT_CREATED')
         verify_runtime(destination)
         result = status(destination, destination / 'state/operational.sqlite')
         # Immutable installation inventory, separate from changing live data.
@@ -218,26 +221,52 @@ def evidence_state(installation):
     return {p.relative_to(root).as_posix():digest(p) for p in files(root)}
 
 
+def owned_identity(owned):
+    """Stable logical host lineage, independent of its filesystem location.
+
+    A restore or deliberate clone retains the same identity. This is not
+    authentication of a physical host or proof against a malicious clone.
+    """
+    if owned is None:
+        return None
+    with closing(sqlite3.connect((owned/'ledger.sqlite').as_uri()+'?mode=ro',uri=True)) as db:
+        row=db.execute('SELECT CAST(body AS BLOB) FROM events WHERE seq=1').fetchone()
+        require(row is not None and isinstance(row[0],bytes)
+                and json.loads(row[0]).get('kind')=='init','invalid owned ledger identity')
+        return hashlib.sha256(row[0]).hexdigest()
+
+
 def workspace_inventory(root,owned):
     databases=live_databases(root,owned)
     codex=root/'state/codex'
     evidence=evidence_state(root)
-    return {'schema':'tracer-workspace-expectations/v1',
+    return {'schema':'tracer-workspace-expectations/v2',
             'codex_directory':codex.is_dir(),
             'codex_files':sorted(p.name for p in databases if p.parent==codex),
             'evidence_directory':evidence is not None,
             'evidence_files':sorted(evidence or {}),
-            'owned_host':owned is not None}
+            'owned_host':owned is not None,
+            'owned_host_identity':owned_identity(owned)}
 
 
 def load_expectations(path):
     require(path.is_file() and not path.is_symlink(),'workspace expectation manifest required; run workspace-plan first')
     data=json.loads(path.read_text(encoding='utf-8'))
     fields={'schema','codex_directory','codex_files','evidence_directory','evidence_files','owned_host'}
-    require(isinstance(data,dict) and set(data)==fields and
-            data['schema']=='tracer-workspace-expectations/v1','invalid workspace expectation schema')
+    require(isinstance(data,dict) and data.get('schema') in
+            ('tracer-workspace-expectations/v1','tracer-workspace-expectations/v2'),
+            'invalid workspace expectation schema')
+    v2=data['schema']=='tracer-workspace-expectations/v2'
+    require(set(data)==(fields|{'owned_host_identity'} if v2 else fields),
+            'invalid workspace expectation fields')
     for k in ('codex_directory','evidence_directory','owned_host'):
         require(type(data[k]) is bool,'invalid workspace expectation flag')
+    if v2:
+        ident=data['owned_host_identity']
+        require((not data['owned_host'] and ident is None) or
+                (data['owned_host'] and isinstance(ident,str) and len(ident)==64
+                 and all(c in '0123456789abcdef' for c in ident)),
+                'invalid workspace expected owned host identity')
     for k in ('codex_files','evidence_files'):
         v=data[k]
         require(isinstance(v,list) and all(isinstance(x,str) and x and not Path(x).is_absolute()
@@ -250,7 +279,7 @@ def load_expectations(path):
     return data
 
 
-def check_expectations(expected,found):
+def check_expectations(expected,found,*,allow_legacy_restore=False):
     missing=[]
     if expected['codex_directory'] and not found['codex_directory']:
         missing.append('state/codex/')
@@ -261,6 +290,14 @@ def check_expectations(expected,found):
     for field,prefix in (('codex_files','state/codex/'),('evidence_files','evidence/')):
         missing.extend(prefix+p for p in sorted(set(expected[field])-set(found[field])))
     require(not missing,'required workspace entries missing: '+', '.join(missing))
+    if expected['owned_host']:
+        ident=expected.get('owned_host_identity')
+        if ident is None:
+            require(allow_legacy_restore,
+                    'legacy plan does not identify the owned host; explicitly create a new workspace plan')
+        else:
+            require(found.get('owned_host_identity')==ident,
+                    'owned host identity mismatch; select the planned host or explicitly create a new workspace plan')
 
 
 def workspace_plan(installation,owned,output,required_evidence):
@@ -397,6 +434,9 @@ def _backup(installation, output, *, workspace=False, owned=None, check_unchange
             archived_evidence={p.relative_to(snap/'evidence').as_posix() for p in files(snap/'evidence')}
             require(archived_codex==set(found['codex_files']) and archived_evidence==set(found['evidence_files']),
                     'archive contents disagree with workspace inventory')
+            if owned is not None:
+                require(owned_identity(snap/'workspace'/'owned')==found['owned_host_identity'],
+                        'archived owned host identity differs from workspace plan')
         result = status(stage, snap / 'state.sqlite')
         require(receipt['last_event'] == result['last_event'], 'backup receipt disagrees with snapshot')
         (snap / 'metadata.json').write_text(json.dumps({'captured_utc': datetime.now(timezone.utc).isoformat(),

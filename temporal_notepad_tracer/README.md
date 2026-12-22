@@ -1,6 +1,6 @@
 # Temporal Notepad Tracer
 
-**For cohort audit:** [criterion-bound distribution](criterion-bound/START_HERE.md) packages the kernel, capture and pre-reply in one installable tree. [Audit guide](criterion-bound/AUDIT.md). Candidate revision: `criterion-bound-20261221-coverage-binding-r1` (see [source and archive binding](../manifest.json)). It is a review candidate, not an in-place upgrade. The r11 release below remains available unchanged.
+**For cohort audit:** [criterion-bound distribution](criterion-bound/START_HERE.md) packages the kernel, capture and pre-reply in one installable tree. [Audit guide](criterion-bound/AUDIT.md). Candidate revision: `criterion-bound-20261222-audit-repair-r1` (see [source and archive binding](../manifest.json)). It is a review candidate, not an in-place upgrade. The r11 release below remains available unchanged.
 
 This is the primary project for normal operational work, development and chat.
 The current release is v0.6.13-r11, with core/event format 0.6.13 and capture revision 3.
