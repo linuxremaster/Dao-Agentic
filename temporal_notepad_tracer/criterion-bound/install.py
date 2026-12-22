@@ -12,6 +12,7 @@ import sqlite3
 import stat
 import subprocess
 import sys
+sys.dont_write_bytecode=True
 import tempfile
 import zipfile
 from datetime import datetime, timezone
@@ -25,7 +26,7 @@ BASE = ('runtime', 'seed', 'history', 'install.py', 'START_HERE.md', 'LICENSE',
         'OWNED_CHAT_HOOKS.md', 'test_owned_chat_hooks.py',
         'local_chat_host.py', 'test_local_chat_host.py', 'LOCAL_CHAT_HOST.md',
         'manual_chat_hook.py', 'MANUAL_CHAT_HOOK.md', 'turn_collector.py', 'test_workspace_baseline.py', 'USER_MANUAL.md', 'test_package_first_run.py',
-        'TURN_COLLECTOR.md', 'capture_window.py', 'test_capture_window.py', 'token_accounting.py', 'TOKEN_ACCOUNTING.md', 'test_token_accounting.py')
+        'TURN_COLLECTOR.md', 'capture_window.py', 'test_capture_window.py', 'token_accounting.py', 'TOKEN_ACCOUNTING.md', 'test_token_accounting.py', 'tokenizer_setup.py')
 
 
 def require(condition, message):
@@ -150,7 +151,7 @@ def restore_workspace(src,dst):
     return restored
 
 
-def install(destination, resume_snapshot):
+def install(destination, resume_snapshot, restore_tokenizer=False):
     verify(ROOT, INVENTORY)
     verify_runtime(ROOT)
     source = ROOT / ('snapshot/state.sqlite' if resume_snapshot else 'seed/initial.sqlite')
@@ -194,7 +195,16 @@ def install(destination, resume_snapshot):
         with tempfile.TemporaryDirectory() as t:
             base = Path(t); copy_base(destination, base); write_inventory(base)
             shutil.copy2(base / INVENTORY, destination / INVENTORY)
-        return {'installation': str(destination), 'database': str(destination / 'state/operational.sqlite'), 'workspace_files':workspace, 'workspace_plan':plan_status, **result}
+        tokenizer='NOT_CONFIGURED'
+        if (destination/'evidence/tokenizer').is_dir():
+            tokenizer='REBUILD_REQUIRED'
+            if restore_tokenizer:
+                try:
+                    from tokenizer_setup import setup
+                    tokenizer=setup(destination,restore=True)['status']
+                except (OSError,ValueError,TypeError,KeyError,subprocess.SubprocessError):
+                    tokenizer='REBUILD_UNAVAILABLE'
+        return {'installation': str(destination), 'database': str(destination / 'state/operational.sqlite'), 'workspace_files':workspace, 'workspace_plan':plan_status, 'tokenizer':tokenizer, **result}
     except BaseException:
         shutil.rmtree(destination)
         raise
@@ -461,7 +471,7 @@ def main():
     os.umask(0o077)
     p = argparse.ArgumentParser(description=__doc__)
     s = p.add_subparsers(dest='cmd', required=True)
-    q = s.add_parser('install'); q.add_argument('--destination', type=Path, required=True); q.add_argument('--resume-snapshot', action='store_true')
+    q = s.add_parser('install'); q.add_argument('--destination', type=Path, required=True); q.add_argument('--resume-snapshot', action='store_true'); q.add_argument('--restore-tokenizer',action='store_true',help='explicitly rebuild optional recorded tokenizer from verified local wheels')
     q = s.add_parser('backup'); q.add_argument('--installation', type=Path, required=True); q.add_argument('--output', type=Path, required=True)
     q.add_argument('--workspace',action='store_true'); q.add_argument('--owned',type=Path)
     q.add_argument('--expected',type=Path)
@@ -470,7 +480,7 @@ def main():
     q.add_argument('--require-evidence',action='append',default=[])
     q = s.add_parser('inspect'); q.add_argument('--installation', type=Path, required=True)
     a = p.parse_args()
-    if a.cmd == 'install': result = install(a.destination, a.resume_snapshot)
+    if a.cmd == 'install': result = install(a.destination, a.resume_snapshot, a.restore_tokenizer)
     elif a.cmd == 'backup': result = backup(a.installation, a.output, workspace=a.workspace, owned=a.owned, expected=a.expected)
     elif a.cmd == 'workspace-plan': result = workspace_plan(a.installation,a.owned,a.output,a.require_evidence)
     else:

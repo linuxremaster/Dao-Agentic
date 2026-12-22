@@ -6,14 +6,15 @@ Use `TRACER_DB=/path/to/ledger.sqlite ./tracer tokens` for a different ledger.
 
 ## Reference tokenizer
 
-Install the optional dependency in your Python environment and initialize the
-public vocabulary once, before measuring:
+For an installed workspace, select the optional managed tokenizer once:
 
 ```sh
-python3 -m pip install tiktoken==0.12.0
-python3 -c 'import tiktoken; tiktoken.get_encoding("o200k_base")'
-./tracer tokens --encoding o200k_base
+./tracer tokenizer-setup --download
+./tracer tokens --compact
 ```
+
+The setup is explicit. It retains verified artifacts for a later offline
+restore. See the setup section below for an offline installation.
 
 The meter uses a hash-verified local vocabulary (o200k_base or cl100k_base).
 It never fetches vocabulary on the request path, and ordinary capture continues
@@ -80,3 +81,38 @@ are rejected. Source/direction/mode totals are separate from the ledger and
 host to avoid silently double-counting overlapping evidence. This is import
 for analysis, not an automatic hook into inaccessible sources. The report
 does not contain the supplied text.
+
+## Consistent installed activation and restore
+
+The supported opt-in setup is now `./tracer tokenizer-setup --download` in
+an installed workspace, or `./tracer tokenizer-setup --wheelhouse DIR
+--vocabulary FILE` for an offline source. The explicit download fetches public
+binary wheels and a pinned vocabulary; regular capture never fetches anything.
+The setup retains exact wheel filenames and SHA-256 hashes plus the vocabulary
+in the existing evidence directory. Installed dependency files are rebuildable
+state, not another ledger. Both `python3 local_chat_host.py` and
+`./tracer tokens` use this same installation-local tokenizer automatically.
+Legacy environment-configured tokenizer use remains supported if no managed
+setup has been selected.
+
+After backing up, restore with `install.py install --resume-snapshot
+--restore-tokenizer --destination NEW_DIR` to explicitly rebuild offline from
+the retained wheels. Without this explicit flag, or on an incompatible
+platform where rebuild fails, ledger restore remains usable and tokenizer
+counts remain unavailable. Alternatively run `./tracer tokenizer-setup
+--restore` after restoring. Use a fresh installation for incompatible
+dependencies; never overwrite retained tokenizer evidence. Wheel hashes bind
+reconstruction, not independent trust in the original package publisher.
+
+Use `./tracer tokens --compact` for the same source and mode totals without
+per-turn/per-invocation detail, or omit the flag to audit the exact source
+bindings. Failed backend attempts retain available raw stdout bytes (digest
+and byte count); truncated/non-UTF-8 output has unknown character/token count.
+Valid partial stdout is counted as partial, never as a completed reply.
+Partial provider usage is accepted only when every reported component and
+subset can fit the reported total. Unknown components are not imputed.
+
+An operation report or setup summary is not a chat reply. Count it as a
+separately labeled operational/external payload if needed; record a visible
+reply only from exact host message readback. Native Dot/MCP automatic capture
+is still not configured.

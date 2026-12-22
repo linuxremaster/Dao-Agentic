@@ -10,6 +10,7 @@ from pathlib import Path
 import sqlite3
 import subprocess
 import sys
+sys.dont_write_bytecode=True  # plain Python entry point must preserve the runtime inventory
 from time import perf_counter_ns
 import uuid
 
@@ -517,14 +518,18 @@ def submit(space, args):
                                       'reply_format': args.backend_output}}
             wire=json.dumps(payload)
             invocation=uuid.uuid4().hex
+            input_measurement=None
             def observe(state, stdout=None, usage=None):
-                nonlocal token_status, meter
+                nonlocal token_status, meter, input_measurement
                 if not (available and should_enable):
                     return
                 try:
                     if meter is None:
                         meter=Meter(args.token_encoding)
-                    receipt=host_receipt(meter,args.id,invocation,wire,stdout,usage,args.model_mode,state)
+                    if input_measurement is None:
+                        input_measurement=meter.count(wire)
+                    receipt=host_receipt(meter,args.id,invocation,wire,stdout,usage,args.model_mode,state,
+                                         input_measurement=input_measurement)
                     store_host_receipt(space/'visible.sqlite',receipt)
                     token_status='RECORDED'
                 except (OSError,ValueError,TypeError,sqlite3.Error):
@@ -537,7 +542,7 @@ def submit(space, args):
                                         stderr=subprocess.PIPE, check=True, timeout=60)
             except (subprocess.SubprocessError,OSError) as exc:
                 output=getattr(exc,'stdout',None)
-                observe('FAILED',output if isinstance(output,str) else None)
+                observe('FAILED',output if isinstance(output,(str,bytes)) else None)
                 raise
             pending_ack['backend_ns']=perf_counter_ns()-before_backend
             # Adapter usage is an explicit report, not proof of model execution.
