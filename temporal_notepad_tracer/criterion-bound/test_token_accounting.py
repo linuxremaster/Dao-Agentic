@@ -223,4 +223,260 @@ class TokenAccounting(unittest.TestCase):
         self.assertEqual(m.count('')['tokens'],0)
         self.assertEqual(m.identity()['version'],'0.12.0')
 
+
+class ScopedAccounting(unittest.TestCase):
+    def setUp(self):
+        from token_accounting import declare_scope, record_scope_witness, scoped_report, compare_scoped
+        self.d=tempfile.TemporaryDirectory();self.addCleanup(self.d.cleanup)
+        self.path=Path(self.d.name)/'ledger.sqlite';self.n=Notepad(self.path);self.addCleanup(self.n.close)
+        self.n.init('Scope fixture')
+        self.n.begin([{'id':'q','role':'user','content':'Count exact required sources'}], 'Count required I/O')
+        self.m=Meter('o200k_base',counter=list)
+        self.contract={'basis':'final and tool payload', 'boundary':'request-q', 'encoding':'o200k_base','cohort_policy':'MATCH_COUNTS',
+                       'required':[{'direction':'input','source':'user','expected_count':1},
+                                   {'direction':'output','source':'final','expected_count':1},
+                                   {'direction':'output','source':'tool','expected_count':1}]}
+        self.declare=declare_scope;self.witness=record_scope_witness;self.report=scoped_report;self.compare=compare_scoped
+        self.ref=self.declare(self.n,2,self.contract)
+        self.rows=[{'id':ident,'direction':direction,'source':source,'mode_label':None,'text':text,
+                    'sha256':hashlib.sha256(text.encode()).hexdigest()} for ident,direction,source,text in
+                   [('u','input','user','abc'),('a','output','final','defg'),('t','output','tool','hi')]]
+        self.inv=Path(self.d.name)/'external.json'
+    def inventory(self,rows):
+        self.inv.write_text(json.dumps(rows))
+        return external_inventory(self.inv,self.m)
+    def observe(self,rows,status='COMPLETE_REPORTED'):
+        return {'source_ref':'independently supplied host witness', 'groups':[
+            {'direction':r['direction'],'source':r['source'],'status':status,'records':[
+                {'id':x['id'],'sha256':x['sha256']} for x in rows if x['direction']==r['direction'] and x['source']==r['source']]}
+            for r in self.contract['required']]}
+    def test_exact_binding_raw_counts_and_missing_required_payload(self):
+        w=self.witness(self.n,self.ref,self.observe(self.rows))
+        self.assertGreater(w,self.ref)
+        self.assertEqual(self.declare(self.n,2,self.contract),self.ref)
+        self.assertEqual(self.witness(self.n,self.ref,self.observe(self.rows)),w)
+        r=self.report(self.n,self.ref,w,self.inventory(self.rows),self.m)
+        self.assertEqual(r['status'],'MATCH_DECLARED_WITNESS')
+        self.assertEqual(r['validated_tokens'],9)
+        missing=self.report(self.n,self.ref,w,self.inventory(self.rows[:2]),self.m)
+        self.assertEqual(missing['status'],'PARTIAL_OR_MISMATCH')
+        self.assertIsNone(missing['validated_tokens'])
+        self.assertEqual(missing['observed_subtotal']['known_tokens'],7)
+        self.assertEqual(missing['required_groups'][2]['missing_ids'],['t'])
+    def test_witness_cannot_omit_required_group_or_shrink_count(self):
+        x=self.observe(self.rows[:2]);x['groups'].pop()
+        with self.assertRaises(ValueError):self.witness(self.n,self.ref,x)
+        w=self.witness(self.n,self.ref,self.observe(self.rows[:2]))
+        report=self.report(self.n,self.ref,w,self.inventory(self.rows[:2]),self.m)
+        self.assertIsNone(report['validated_tokens'])
+    def test_no_witness_partial_and_wrong_digest(self):
+        a=self.report(self.n,self.ref,None,self.inventory(self.rows),self.m)
+        self.assertIsNone(a['validated_tokens'])
+        w=self.witness(self.n,self.ref,self.observe(self.rows))
+        changed=[dict(x) for x in self.rows];changed[-1]['text']='zz';changed[-1]['sha256']=hashlib.sha256(b'zz').hexdigest()
+        a=self.report(self.n,self.ref,w,self.inventory(changed),self.m)
+        self.assertEqual(a['required_groups'][2]['digest_mismatch_ids'],['t'])
+        self.assertIsNone(a['validated_tokens'])
+    def test_partial_witness_and_cross_scope_explicit(self):
+        w=self.witness(self.n,self.ref,self.observe(self.rows,'PARTIAL'))
+        a=self.report(self.n,self.ref,w,self.inventory(self.rows),self.m)
+        self.assertEqual(a['status'],'PARTIAL_OR_MISMATCH')
+        w2=self.witness(self.n,self.ref,self.observe(self.rows))
+        b=self.report(self.n,self.ref,w2,self.inventory(self.rows),self.m)
+        self.assertEqual(self.compare(a,b,'equivalent')['status'],'EQUIVALENT_COVERAGE_REJECTED')
+        self.assertEqual(self.compare(a,b,'cross_scope')['status'],'EXPLICIT_CROSS_SCOPE')
+        self.assertEqual(self.compare(b,b,'equivalent')['status'],'EQUIVALENT_MATCHED_COUNTS')
+        wrong=json.loads(json.dumps(b));wrong['contract']['boundary']='another window'
+        self.assertEqual(self.compare(b,wrong,'equivalent')['status'],'EQUIVALENT_COVERAGE_REJECTED')
+    def test_scope_cannot_be_redeclared_or_reported_under_wrong_witness(self):
+        wrong=json.loads(json.dumps(self.contract));wrong['basis']='final only'
+        with self.assertRaises(ValueError):self.declare(self.n,2,wrong)
+        w=self.witness(self.n,self.ref,self.observe(self.rows))
+        self.n.finish(1,'done')
+        self.n.begin([{'id':'q2','role':'user','content':'new'}], 'Another criterion')
+        ref=self.declare(self.n,self.n.state()['latest_preparation_ref'],wrong)
+        with self.assertRaises(ValueError):self.report(self.n,ref,w,self.inventory(self.rows),self.m)
+    def test_raw_unknown_encoding_and_outside_scope(self):
+        w=self.witness(self.n,self.ref,self.observe(self.rows))
+        other={'id':'other','direction':'input','source':'extra','mode_label':None,'text':'x','sha256':hashlib.sha256(b'x').hexdigest()}
+        a=self.report(self.n,self.ref,w,self.inventory(self.rows+[other]),self.m)
+        self.assertIsNone(a['validated_tokens'])
+        self.assertEqual(a['outside_scope_groups'][0]['source'],'extra')
+
+    def test_cli_scoped_reporting_rejects_partial_equivalence(self):
+        w=self.witness(self.n,self.ref,self.observe(self.rows))
+        self.inventory(self.rows[:2])
+        full=self.inv.with_name('full.json');full.write_text(json.dumps(self.rows))
+        env={**os.environ,'TRACER_DB':str(self.path)}
+        prefix=[str(ROOT/'tracer'),'tokens','--scope-ref',str(self.ref),'--witness-ref',str(w),'--external',str(self.inv),'--compact']
+        partial=subprocess.run(prefix,env=env,text=True,capture_output=True)
+        self.assertEqual(partial.returncode,0)
+        self.assertIsNone(json.loads(partial.stdout)['validated_tokens'])
+        compare=prefix+['--compare','equivalent','--other-scope-ref',str(self.ref),'--other-witness-ref',str(w),'--other-external',str(full)]
+        rejected=subprocess.run(compare,env=env,text=True,capture_output=True)
+        self.assertEqual(rejected.returncode,2)
+        self.assertEqual(json.loads(rejected.stdout)['status'],'EQUIVALENT_COVERAGE_REJECTED')
+        compare[compare.index('equivalent')]='cross_scope'
+        allowed=subprocess.run(compare,env=env,text=True,capture_output=True,check=True)
+        self.assertEqual(json.loads(allowed.stdout)['status'],'EXPLICIT_CROSS_SCOPE')
+        raw=json.loads(subprocess.check_output([str(ROOT/'tracer'),'tokens','--external',str(full),'--compact'],env=env,text=True))
+        self.assertEqual(raw['criterion_accounting'],'RAW_UNBOUND_INVENTORY')
+
+
+
+    def test_generic_import_cannot_replace_scope_in_resolver(self):
+        from token_accounting import SCOPE_DECL,declared_scope
+        witness=self.witness(self.n,self.ref,self.observe(self.rows))
+        weak={**self.contract,'required':self.contract['required'][:1]}
+        binding=self.n.event(2)['criterion_projection']['criterion_identity']
+        s=self.n.import_action_start(2,SCOPE_DECL,{'contract':weak})
+        r=self.n.import_action_result(s,'RETURNED',{'contract':weak,'criterion':binding})
+        for ref in (self.ref,r):
+            with self.assertRaisesRegex(ValueError,'ambiguous scope declaration'):
+                declared_scope(self.n,ref)
+        with self.assertRaises(ValueError):
+            self.report(self.n,self.ref,witness,self.inventory(self.rows),self.m)
+        with self.assertRaises(ValueError):
+            self.witness(self.n,r,{'source_ref':'probe','groups':[]})
+        self.assertEqual(self.inventory(self.rows)['records'][0]['tokens'],3)
+        raw=self.n.history();self.assertTrue(any(x['seq']==r for x in raw))
+    def test_variable_cohort_mismatch_and_declared_scope_policy(self):
+        self.n.finish(1,'done')
+        self.n.begin([{'id':'q2','role':'user','content':'compare cohort'}],'Compare variable tool cohort')
+        prep=self.n.state()['latest_preparation_ref']
+        spec={**self.contract,'required':[{'direction':'output','source':'tool','expected_count':None}]}
+        ref=self.declare(self.n,prep,spec)
+        one=[self.rows[-1]]
+        two=one+[{'id':'t2','direction':'output','source':'tool','mode_label':None,'text':'x','sha256':hashlib.sha256(b'x').hexdigest()}]
+        def w(rows):
+            return {'source_ref':'independent probe','groups':[{'direction':'output','source':'tool','status':'COMPLETE_REPORTED','records':[{'id':x['id'],'sha256':x['sha256']} for x in rows]}]}
+        wa=self.witness(self.n,ref,w(one));wb=self.witness(self.n,ref,w(two))
+        a=self.report(self.n,ref,wa,self.inventory(one),self.m)
+        b=self.report(self.n,ref,wb,self.inventory(two),self.m)
+        self.assertEqual(a['status'],b['status'])
+        rejected=self.compare(a,b,'equivalent')
+        self.assertEqual(rejected['status'],'EQUIVALENT_COVERAGE_REJECTED')
+        self.assertFalse(rejected['observed_group_counts_match'])
+        self.assertEqual(self.compare(a,b,'declared_scope')['status'],'DECLARED_SCOPE_COMPARISON')
+        self.assertEqual(self.compare(a,b,'cross_scope')['status'],'EXPLICIT_CROSS_SCOPE')
+    def test_task_declared_occurrence_policy_checks_ids_and_digests(self):
+        self.n.finish(1,'done')
+        self.n.begin([{'id':'q2','role':'user','content':'same exact cohort'}],'Exact cohort')
+        ref=self.declare(self.n,self.n.state()['latest_preparation_ref'],{**self.contract,'cohort_policy':'MATCH_OCCURRENCES'})
+        wa=self.witness(self.n,ref,self.observe(self.rows))
+        other=[dict(x) for x in self.rows];other[-1]['id']='another'
+        wb=self.witness(self.n,ref,self.observe(other))
+        a=self.report(self.n,ref,wa,self.inventory(self.rows),self.m)
+        b=self.report(self.n,ref,wb,self.inventory(other),self.m)
+        rejected=self.compare(a,b,'equivalent')
+        self.assertTrue(rejected['observed_group_counts_match'])
+        self.assertFalse(rejected['observed_occurrences_match'])
+        self.assertEqual(rejected['status'],'EQUIVALENT_COVERAGE_REJECTED')
+        self.assertEqual(self.compare(a,a,'equivalent')['status'],'EQUIVALENT_MATCHED_OCCURRENCES')
+    def test_legacy_scope_keeps_raw_report_but_no_unstated_cohort(self):
+        from token_accounting import SCOPE_DECL
+        self.n.finish(1,'done')
+        self.n.begin([{'id':'q2','role':'user','content':'legacy'}],'Legacy scope')
+        prep=self.n.state()['latest_preparation_ref']
+        old={k:v for k,v in self.contract.items() if k!='cohort_policy'}
+        with self.assertRaisesRegex(ValueError,'new scope must declare cohort policy'):
+            self.declare(self.n,prep,old)
+        start=self.n.import_action_start(prep,SCOPE_DECL,{'contract':old})
+        ref=self.n.import_action_result(start,'RETURNED',{'criterion':self.n.event(prep)['criterion_projection']['criterion_identity'],'contract':old})
+        w=self.witness(self.n,ref,self.observe(self.rows))
+        a=self.report(self.n,ref,w,self.inventory(self.rows),self.m)
+        self.assertEqual(a['status'],'MATCH_DECLARED_WITNESS')
+        self.assertEqual(self.compare(a,a,'equivalent')['status'],'EQUIVALENT_COVERAGE_REJECTED')
+        self.assertEqual(self.compare(a,a,'declared_scope')['status'],'DECLARED_SCOPE_COMPARISON')
+
+    def test_cli_rejects_generic_competing_scope_even_with_forged_witness(self):
+        from token_accounting import SCOPE_DECL,SCOPE_WITNESS
+        good_w=self.witness(self.n,self.ref,self.observe(self.rows))
+        weak={**self.contract,'required':self.contract['required'][:1]}
+        binding=self.n.event(2)['criterion_projection']['criterion_identity']
+        s=self.n.import_action_start(2,SCOPE_DECL,{'contract':weak})
+        bad=self.n.import_action_result(s,'RETURNED',{'contract':weak,'criterion':binding})
+        args={'scope_ref':bad,'witness':{'source_ref':'probe','groups':[self.observe(self.rows)['groups'][0]]}}
+        s=self.n.import_action_start(2,SCOPE_WITNESS,args)
+        bad_w=self.n.import_action_result(s,'RETURNED',args)
+        self.inventory(self.rows[:1])
+        env={**os.environ,'TRACER_DB':str(self.path)}
+        for scope,w in [(self.ref,good_w),(bad,bad_w)]:
+            r=subprocess.run([str(ROOT/'tracer'),'tokens','--scope-ref',str(scope),'--witness-ref',str(w),'--external',str(self.inv)],env=env,text=True,capture_output=True)
+            self.assertEqual(r.returncode,1)
+            self.assertEqual(r.stdout,'')
+        self.assertEqual(json.loads(subprocess.check_output([str(ROOT/'tracer'),'tokens','--external',str(self.inv),'--compact'],env=env,text=True))['criterion_accounting'],'RAW_UNBOUND_INVENTORY')
+
+
+    def sequencing_probe(self,case):
+        from token_accounting import SCOPE_DECL,SCOPE_WITNESS
+        self.n.finish(1,'done')
+        self.n.begin([{'id':'q2','role':'user','content':'sequence probe'}],'Count required I/O')
+        prep=self.n.state()['latest_preparation_ref']
+        binding=self.n.event(prep)['criterion_projection']['criterion_identity']
+        def decl_start():
+            return self.n.import_action_start(prep,SCOPE_DECL,{'contract':self.contract})
+        def decl_result(start):
+            return self.n.import_action_result(start,'RETURNED',{'criterion':binding,'contract':self.contract})
+        if case=='after_close':
+            self.n.finish(2,'done')
+            ref=decl_result(decl_start())
+        elif case=='straddle_close':
+            start=decl_start()
+            self.n.abort(2,'closed before declaration result')
+            ref=decl_result(start)
+        elif case=='early_witness':
+            # Generic import can commit witness contents before the predicted
+            # declaration result exists; completing the witness later is not predeclaration.
+            expected=self.n.history()[-1]['seq']+3
+            args={'scope_ref':expected,'witness':self.observe(self.rows)}
+            witness_start=self.n.import_action_start(prep,SCOPE_WITNESS,args)
+            ref=decl_result(decl_start())
+            self.assertEqual(ref,expected)
+            return ref,self.n.import_action_result(witness_start,'RETURNED',args)
+        else:
+            raise AssertionError(case)
+        args={'scope_ref':ref,'witness':self.observe(self.rows)}
+        start=self.n.import_action_start(prep,SCOPE_WITNESS,args)
+        return ref,self.n.import_action_result(start,'RETURNED',args)
+
+    def assert_sequence_rejected(self,case):
+        ref,w=self.sequencing_probe(case)
+        self.inventory(self.rows)
+        self.n._replay(self.n.history())
+        prep=self.n.event(ref)['action']['target_preparation_ref']
+        with self.assertRaises(ValueError):
+            self.report(self.n,ref,w,self.inventory(self.rows),self.m)
+        with self.assertRaises(ValueError):
+            self.witness(self.n,ref,self.observe(self.rows))
+        if case!='early_witness':
+            with self.assertRaises(ValueError):
+                self.declare(self.n,prep,self.contract)
+        before=self.path.read_bytes()
+        env={**os.environ,'TRACER_DB':str(self.path)}
+        res=subprocess.run([str(ROOT/'tracer'),'tokens','--scope-ref',str(ref),
+                            '--witness-ref',str(w),'--external',str(self.inv),'--compact'],
+                           env=env,text=True,capture_output=True)
+        self.assertEqual(res.returncode,1,res.stdout)
+        self.assertEqual(res.stdout,'')
+        raw=json.loads(subprocess.check_output([str(ROOT/'tracer'),'tokens','--external',str(self.inv),'--compact'],env=env,text=True))
+        self.assertEqual(raw['criterion_accounting'],'RAW_UNBOUND_INVENTORY')
+        self.assertEqual(self.path.read_bytes(),before)
+
+    def test_late_declaration_after_closure_not_validated(self):
+        self.assert_sequence_rejected('after_close')
+
+    def test_declaration_result_after_abort_not_validated(self):
+        self.assert_sequence_rejected('straddle_close')
+
+    def test_witness_start_before_declaration_result_not_validated(self):
+        self.assert_sequence_rejected('early_witness')
+
+    def test_valid_predeclared_scope_allows_retrospective_witness(self):
+        self.n.finish(1,'done')
+        w=self.witness(self.n,self.ref,self.observe(self.rows))
+        self.assertEqual(self.witness(self.n,self.ref,self.observe(self.rows)),w)
+        a=self.report(self.n,self.ref,w,self.inventory(self.rows),self.m)
+        self.assertEqual(a['validated_tokens'],9)
+
 if __name__=='__main__': unittest.main()

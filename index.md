@@ -7,7 +7,7 @@ Candidate [Dao Agentic Constitution v0.1](Dao-Agentic-Constitution.md) and [retr
 Candidate alignment requirements for humans and AI: [Reciprocal alignment specification v0.1](Dao-Reciprocal-Alignment-Specification.md) (not runtime policy or a validation claim).
 
 Current project: `temporal_notepad_tracer/`; stable standalone release v0.6.13-r11 (unchanged).
-Current separately identified [criterion-bound cohort candidate](temporal_notepad_tracer/criterion-bound/START_HERE.md): `criterion-bound-20261222-token-accounting-r2`. Exact source tree, archive digest and test scope: [manifest.json](manifest.json).
+Current separately identified [criterion-bound cohort candidate](temporal_notepad_tracer/criterion-bound/START_HERE.md): `criterion-bound-20261222-token-scope-r5`. Exact source tree, archive digest and test scope: [manifest.json](manifest.json).
 Dependencies and exposed interfaces: [temporal_notepad_tracer/DEPENDENCIES.md](temporal_notepad_tracer/DEPENDENCIES.md).
 
 Current owners (exact bytes and stated scope retained):

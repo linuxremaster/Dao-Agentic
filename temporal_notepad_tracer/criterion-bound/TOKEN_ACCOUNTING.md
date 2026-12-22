@@ -116,3 +116,80 @@ An operation report or setup summary is not a chat reply. Count it as a
 separately labeled operational/external payload if needed; record a visible
 reply only from exact host message readback. Native Dot/MCP automatic capture
 is still not configured.
+
+## Task-declared scope and comparison integrity
+
+Raw inventory remains available without a declared criterion, labeled
+`RAW_UNBOUND_INVENTORY`. A validated scoped report uses the same tokenizer and
+external source inventory, but requires a prior task-declared contract and a
+separate source witness. Do not derive the required groups or their expected
+counts from the subset being measured.
+
+1. Declare the task's governing criterion during preparation. Then record a
+   scope contract before examining the captured subset:
+   `./tracer tokens --preparation-ref 12 --declare-scope scope.json`.
+   Contract example (use the actual boundary and source names, not these
+   placeholders):
+
+   ```json
+   {"basis":"all visible I/O for the specified request","boundary":"request-1",
+    "encoding":"o200k_base","cohort_policy":"MATCH_COUNTS","required":[
+      {"direction":"input","source":"user","expected_count":1},
+      {"direction":"output","source":"final","expected_count":1},
+      {"direction":"output","source":"tool","expected_count":null}
+    ]}
+   ```
+
+   The declaration binds the existing criterion ID, revision and declaration
+   event. A changed contract requires a separate explicit preparation; a repeat
+   of the identical declaration is safe. The resolver rejects every scoped
+   report on a preparation containing multiple declaration starts, including
+   those introduced by generic imports. Raw records remain accessible.
+
+2. Independently enumerate the required source groups from the observation
+   surface. Record a separate witness, even when one required source is
+   unavailable:
+   `./tracer tokens --scope-ref S --record-witness witness.json`.
+   Shape: `{"source_ref":"host readback locator","groups":[{"direction":"input",
+   "source":"user","status":"COMPLETE_REPORTED","records":[{"id":"message-id",
+   "sha256":"64 lowercase hex characters"}]}]}`. Supply every required group;
+   use `PARTIAL` or `UNAVAILABLE` when warranted. A group with unknown count
+   remains dependent on the reported enumeration. Witnesses are participant
+   imports, not a claim that the host's enumeration is independently complete.
+
+   A scoped report requires the declaration start and result before the
+   preparation's finish or abort, and the witness start strictly after the
+   declaration result. A witness may be recorded after closure. Generic
+   retrospective imports remain readable as evidence; out-of-order scope
+   or witness records cannot produce validated totals or be reused by the
+   declaration/witness helpers.
+
+3. Run the actual report with
+   `./tracer tokens --scope-ref S --witness-ref W --external evidence.json`.
+   The existing external inventory validator checks exact UTF-8 digests and
+   measures text. Required groups, declared counts, occurrence IDs, digests,
+   witness status, tokenizer and unexpected sources are checked. Only
+   `MATCH_DECLARED_WITNESS` has `validated_tokens`; otherwise the observed
+   subtotal remains available and validated total is null. Report scope
+   matching is relative to the declared contract and supplied witness.
+
+4. Declare `cohort_policy` before the witness: `MATCH_COUNTS` compares the
+   independently witnessed occurrence count per required group;
+   `MATCH_OCCURRENCES` additionally requires exact occurrence IDs and digests;
+   `DECLARED_SCOPE_ONLY` deliberately makes no cohort claim. Older declarations
+   without a policy remain readable but cannot support an equivalent-coverage
+   claim. For equivalent coverage supply
+   `--compare equivalent --other-scope-ref S2 --other-witness-ref W2
+   --other-external other.json` along with the first report arguments.
+   Both source inventories are recomputed; different criterion bindings, basis,
+   boundary, required groups, tokenizer, unmatched witness, or mismatched
+   task-required cohort reject (exit 2). Results distinguish
+   `EQUIVALENT_MATCHED_COUNTS` from `EQUIVALENT_MATCHED_OCCURRENCES`.
+   For only matching declarations use `--compare declared_scope`; it labels
+   `DECLARED_SCOPE_COMPARISON` and exposes observed count/occurrence differences.
+   For intentionally different windows or source scopes use
+   `--compare cross_scope`; status is `EXPLICIT_CROSS_SCOPE`, retaining both
+   scopes and observed subtotals. A count match is not an identity match.
+   Token counts remain diagnostic observations.
+
+All records live in the existing append-only ledger; no new state owner.

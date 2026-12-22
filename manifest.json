@@ -71,25 +71,25 @@
       "verification": "temporal_notepad_tracer/verification/PACKAGING_R11.md"
     },
     "criterion_bound_candidate": {
-      "revision": "criterion-bound-20261222-token-accounting-r2",
+      "revision": "criterion-bound-20261222-token-scope-r5",
       "status": "CANDIDATE / COHORT TESTING; distinct from unchanged stable r11",
       "source": "temporal_notepad_tracer/criterion-bound",
-      "source_git_tree": "b0c8552f94a06c13efc2f90b39992b6938bb3a01",
-      "predecessor_git_tree": "89844d880b423779b80b0d5d98e5a34351b6e0c8",
-      "bundle_inventory_sha256": "fac1516fa96953c4b4dfb37cb6630f289c8d5ebeead2777d369f97494ceec947",
-      "standalone_archive": "Temporal-Notepad-Tracer-Token-Accounting-20261222-r2.zip",
-      "standalone_archive_sha256": "e3bbf9b91f81ec43ed3d685f97e3156025c18f78fda6ba29b6d9fa237e4c9f2f",
+      "source_git_tree": "600d9048045a5b4166d4fbbd3f393a636866f262",
+      "predecessor_git_tree": "b0c8552f94a06c13efc2f90b39992b6938bb3a01",
+      "bundle_inventory_sha256": "a66b0011819c012cc842d2bf8cd9f3a250f8068bb101822c4bd4f47dbae949c3",
+      "standalone_archive": "Temporal-Notepad-Tracer-Scope-Binding-20261222-r5.zip",
+      "standalone_archive_sha256": "7fd7eb14dca435e76ce09bfefa1600240d83bf3ac372c7fae6a77fe8fa4d80cf",
       "archive_scope": "Exact standalone cohort ZIP supplied with its SHA-256; not a GitHub source snapshot or stable r11.",
       "launcher_mode": "100755",
       "test_scope": {
-        "host_and_package": 43,
+        "host_and_package": 59,
         "core_runtime": 36,
         "capture_baseline": 19,
         "pre_reply": 10,
-        "total": 108
+        "total": 124
       },
       "exclusions": "No native provider interception, private histories or judgment/continuity efficacy claim; repo-only layout and stable distribution tests are separate.",
-      "optional_tokenizer_verification": "Real reference tokenizer and managed clean offline restore checked separately; optional dependencies absent on default install."
+      "optional_tokenizer_verification": "124 distinct checks passed across default and managed real-tokenizer configurations; independent r5 cross-audit reported 124 with no skips."
     }
   },
   "archive": {
