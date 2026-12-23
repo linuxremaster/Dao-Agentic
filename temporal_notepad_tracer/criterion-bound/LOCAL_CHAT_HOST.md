@@ -9,30 +9,31 @@ python3 -B local_chat_host.py --workspace ./new-workspace init
 python3 -B local_chat_host.py --workspace ./new-workspace send \
   --id first --text "Summarize the next step." \
   --criterion "State only the next verified step" \
-  --backend python3 -c 'import json,sys; print(json.load(sys.stdin)["text"], end="")'
+  --backend python3 -c 'import json,sys; print(json.dumps({"text":json.load(sys.stdin)["text"],"gate_ack":"NOT_NEEDED"}))'
 python3 -B local_chat_host.py --workspace ./new-workspace read --id first
 python3 -B local_chat_host.py --workspace ./new-workspace report
 ```
 
-Replace the echo command with a model adapter. The backend reads one JSON object on stdin with `text` and `correction` (verified card or null) and writes only the reply on stdout. Put `--backend` last. For an authorized handoff, pass `--continue-ref REF --catalog FILE --key KEY`; add `--require-correction` if the turn depends on that correction. See the audit guide for card format. A catalog is not generated silently. No private catalog or transcripts are packaged.
+Replace the echo command with a model adapter. The backend reads one JSON object on stdin with `text` and `correction` (verified card or null) and writes one JSON object with the reply and acknowledgment on stdout (see below). Put `--backend` last. For an authorized handoff, pass `--continue-ref REF --catalog FILE --key KEY`; add `--require-correction` if the turn depends on that correction. See the audit guide for card format. A catalog is not generated silently. No private catalog or transcripts are packaged.
 
-The workspace serializes local writers. Reusing a published ID returns the committed reply without invoking the backend again; use unique IDs per accepted host request. After interruption, inspect `read`, then `report`; a visible reply is not a guarantee of a Tracer receipt. A witnessed but uncommitted ID may need operator reconciliation; this host does not resend automatically. With `--off`, the application still stores its visible reply but makes no new Tracer or witness record. Witness `gap` means no matching capture after settlement, not necessarily that the application published a reply.
+The workspace serializes local writers. Reusing a published ID returns the committed reply without invoking the backend again; use unique IDs per accepted host request. After interruption, inspect `read`, then `report`; a visible reply is not a guarantee of a Tracer receipt. A witnessed but uncommitted ID may need operator reconciliation; this host does not resend automatically. The off toggle has been removed. Legacy workspaces already configured off suspend before calling the backend or publishing until explicitly enabled; their admission journal still records the suspended request. Witness `gap` means no matching capture after settlement, not necessarily that the application published a reply.
 
-## Toggle capture automation without toggling enforcement
+## Mandatory pre-reply loop (no off toggle)
 
-- Default: `python3 -B local_chat_host.py --workspace ./new-workspace automation status`.
-  Use `automation off` or `automation on` to change the workspace default.
-- One turn: add `--automation on` or `--automation off` to `send`, before `--backend`.
-  The workspace default applies again after that turn. The old `--off` spelling still works.
-- Off skips witness capture, correction lookup and Tracer readback for that turn.
-  The witness tracks on/off transitions without storing off-turn IDs, counts or text.
-  The hosting application's own visible reply store still operates.
-- A turn marked `--require-correction` cannot publish with automation off or unavailable.
-  With automation on and no configured requirement, ordinary turns do not block on a correction.
-  If the witness is unavailable, ordinary chat may continue with capture marked unknown.
-- Status distinguishes the configured default from the last recorded effective mode.
-  If interrupted during an override, the next send reapplies the default before handling a new turn.
-  These are controls for the dedicated local host, not global Dot settings.
+The acknowledgment and verified preparation/receipt are mandatory for every new
+publication through this owned host. It initializes enabled. Inspect with
+`automation status`. There is no `automation off`, `--off`, or
+`--automation off` option; those requests are rejected before generation.
+The enable-only `automation on` command allows a deliberately paused legacy
+workspace to resume. A legacy off or unknown state cannot publish and is not
+silently opted in. The old `--automation on` argument is accepted for command
+compatibility but cannot override a paused default; first use the explicit
+enable command. Stop using the host to stop capture; there is no bypass.
+
+The old `--consequential` flag remains accepted but is not needed; all new
+publications require the same check. Already published request IDs remain
+readable/idempotent. This sequence governs the owned host, not native Dot
+settings or mandatory use of the host itself.
 
 ## Reproduce the handoff
 
@@ -44,40 +45,41 @@ The test uses separate handler processes and two deterministic backend programs.
 
 ## Per-turn ACTIVE GATE acknowledgment
 
-Every local backend invocation receives a short pre-reply `gate_check` reminder.
-It asks whether the proposed reply or action still answers the current request
-under the governing criterion. New requests do not inherit old gate criteria
-by default. Use the existing explicit criterion or continuation options to
-supply a specific one. A continuation that cannot be verified does not publish.
+Every local backend invocation receives the existing short `gate_check`
+before it proposes a response. The owned host now requires a verified preparation,
+a valid reported acknowledgment, and an acknowledgment receipt before publishing
+the draft. No separate model call, new policy owner, or case-specific context is
+introduced. New requests do not inherit old gate criteria by default; only explicit
+criterion/continuation options select them.
 
-Use `--backend-output ack-v1` before `--backend` for a JSON-capable adapter.
-The adapter returns one JSON object such as
-`{"text":"The proposed substantive reply","gate_ack":"NOT_NEEDED"}`.
-It should evaluate the **final draft** within the same call. Only the
-`text` field is published. Plain-text adapters still work; the host reports
-`MISSING` rather than assuming they made the check. An omitted or invalid
-acknowledgment in an otherwise valid JSON reply also counts as `MISSING`.
+The default backend protocol is now `ack-v1`. The adapter returns one JSON object,
+e.g. `{"text":"The proposed substantive reply","gate_ack":"NOT_NEEDED"}`.
+Evaluate the final draft within the same call. Only the text field is published.
+An otherwise valid JSON reply with an omitted/invalid acknowledgment is MISSING.
+Legacy text adapters can use `--backend-output text`; their drafts are held as MISSING (the raw output is still accounted for).
 
-- `NOT_NEEDED`: publish normally. This is the backend's report, not proof of judgment.
-- `NEEDED`: withhold that draft for the caller to review through ACTIVE GATE.
-  This wrapper **never runs ACTIVE GATE**. It does not execute backend actions
-  or independently certify a review. See the same-request resume below.
-- `MISSING`: allow ordinary replies and show that the check was missing. Add
-  `--consequential` for an explicitly sensitive turn to hold on missing ack.
-  This flag does not authorize an action or guarantee semantic correctness.
+- NOT_NEEDED + prepared view + committed acknowledgment receipt: publish normally.
+- NEEDED: hold the exact draft for caller review through ACTIVE GATE.
+- MISSING: hold the exact draft for review, including ordinary requests. A missing
+  or malformed acknowledgment never becomes NOT_NEEDED by default.
+- Unverified mode, preparation or criterion, or failure to record the receipt:
+  withhold publication. No invented receipt or automatic retry.
+- Off controls are not exposed. Legacy off or unknown mode suspends before
+  generation; nothing is published and no private capture is forced.
 
-With capture on and a valid witness, the host records the reported ack before
-publication, tied to the request ID and exact draft digest. Only a resumable
-hold retains the private draft in the witness store. Use
-`gate-status --id REQUEST` to distinguish the initial draft match from a
-separately reviewed replacement match. The receipt lives in the existing
-workspace witness store, included when you back up the owned workspace.
-With capture off, the check can still run but no receipt is saved. Historical
-turns without a receipt stay `NOT_RECORDED`. A readback match proves which
-draft was checked, not that the check was correct.
 
-This hook operates in the **local chat host** only. It does not intercept native
-Dot/ChatGPT replies or external actions a backend takes before returning.
+The existing receipt records request ID, exact draft digest and timing and is
+read back from the committed witness before publication. NEEDED and MISSING holds retain the private draft when captured;
+the same existing review/resume path applies to either, including restart.
+The host requires the caller-attested review and exact digest before releasing
+a held draft; it does not run ACTIVE GATE itself or independently prove that
+a substantive review occurred. Publication and readback remain distinct.
+Use `gate-status --id REQUEST` for the reported acknowledgment and exact
+visible match. Historical turns without receipts stay NOT_RECORDED.
+
+This is a deterministic admission/publication sequence in the **owned local host**,
+not a semantic oracle. It cannot intercept native Dot/ChatGPT replies or actions
+taken inside the backend before return. The host exposes no off toggle; a legacy suspended workspace cannot publish. This is not a provider-wide controller.
 
 ### Resume the same request after review
 

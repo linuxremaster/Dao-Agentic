@@ -87,7 +87,7 @@ class WorkspaceBaseline(unittest.TestCase):
         self.assertEqual(plan.read_bytes(),before)
         # Correct host remains accepted after a real turn, and after relocation.
         subprocess.run([sys.executable,'-B',str(ROOT/'local_chat_host.py'),'--workspace',str(a),
-                        'send','--id','a','--text','Fixture','--backend',sys.executable,'-c','print("reply A")'],
+                        'send','--id','a','--text','Fixture','--backend',sys.executable,'-c','import json;print(json.dumps({"text":"reply A","gate_ack":"NOT_NEEDED"}))'],
                        capture_output=True,check=True)
         correct=self.tmp/'correct.zip'
         self.cli(self.live,'backup','--workspace','--installation',self.live,

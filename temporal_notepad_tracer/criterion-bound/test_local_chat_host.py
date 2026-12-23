@@ -11,6 +11,14 @@ import unittest
 from owned_chat_hooks import ROOT
 
 
+def legacy_paused_host(space):
+    # Fixture: an older workspace already configured off before migration.
+    # The new CLI and host setter cannot create this state.
+    with sqlite3.connect(Path(space)/'witness'/'host.db') as con:
+        con.execute('UPDATE capture_default SET enabled=0 WHERE singleton=1')
+        con.execute('INSERT INTO mode(enabled) VALUES (0)')
+
+
 class HostTest(unittest.TestCase):
     def test_resume_checks_committed_revision_and_release_not_abandoned_attempts(self):
         from chat_feedback import Notepad
@@ -71,8 +79,13 @@ class HostTest(unittest.TestCase):
                 if not valid:
                     self.assertIsNone(out['characters']);self.assertIsNone(out['tokens'])
                 reply=json.loads(subprocess.check_output([*command,'read','--id',name],text=True))
-                self.assertEqual(reply['status'],'PUBLISHED' if success else 'NOT_PUBLISHED')
-                if name=='newlines':self.assertEqual(reply['text'],'A\nB\n')
+                self.assertEqual(reply['status'],'NOT_PUBLISHED')
+                if success:
+                    result_json=json.loads(result.stdout)
+                    self.assertEqual((result_json['status'],result_json['gate_check']['hold_reason']),('HELD','ACK_MISSING'))
+                    held=json.loads(subprocess.check_output([*command,'held-draft','--id',name],text=True))
+                    if name=='newlines':self.assertEqual(held['text'],'A\nB\n')
+                    else:self.assertEqual(held['text'],'Valid reply')
 
     def test_actual_process_exit_after_publish_reconciles_on_restart(self):
         with tempfile.TemporaryDirectory() as d:
@@ -96,7 +109,7 @@ sys.exit(host.main())
 """
             r=subprocess.run([sys.executable,'-B','-c',fault,'--workspace',str(space),
                               'send','--id','interrupted','--text','Fixture','--backend',
-                              sys.executable,'-c','print("Published once")'],
+                              sys.executable,'-c','import json;print(json.dumps({"text":"Published once","gate_ack":"NOT_NEEDED"}))'],
                               cwd=ROOT,text=True,capture_output=True)
             self.assertEqual(r.returncode,71,r.stderr)
             old=call('read','--id','interrupted')
@@ -113,13 +126,15 @@ sys.exit(host.main())
             report=call('report')
             self.assertEqual(report['startup_reconciliation']['turn']['result'],'PREPARED_PENDING')
             self.assertEqual(ledger.read_bytes(),before)
-            off=call('send','--id','off-after-crash','--text','Off fixture','--off','--backend',
-                     sys.executable,'-c','print("Opted out")')
+            legacy_paused_host(space)
+            off=call('send','--id','off-after-crash','--text','Off fixture','--backend',
+                     sys.executable,'-c','import json;print(json.dumps({"text":"Opted out","gate_ack":"NOT_NEEDED"}))')
             self.assertEqual(off['startup_reconciliation']['turn']['result'],'PREPARED_PENDING')
             self.assertEqual(off['capture_reconciliation']['turn']['host_capture_outcome'],'OPTED_OUT')
             self.assertEqual(ledger.read_bytes(),before)
+            call('automation','on')
             follow=call('send','--id','next','--text','Next fixture','--backend',
-                        sys.executable,'-c','print("Second reply")')
+                        sys.executable,'-c','import json;print(json.dumps({"text":"Second reply","gate_ack":"NOT_NEEDED"}))')
             self.assertEqual(follow['startup_reconciliation']['turn']['host_capture_outcome'],'OPTED_OUT')
             self.assertEqual(follow['restart_recovery']['status'],'PARKED_INTERRUPTED_PUBLICATION')
             self.assertEqual(follow['restart_recovery']['observation']['turn']['host_capture_outcome'],
@@ -147,7 +162,7 @@ sys.exit(host.main())
 """
             r=subprocess.run([sys.executable,'-B','-c',fault,'--workspace',str(space),
                               'send','--id','unpublished','--text','Fixture','--backend',
-                              sys.executable,'-c','print("Never published")'],
+                              sys.executable,'-c','import json;print(json.dumps({"text":"Never published","gate_ack":"NOT_NEEDED"}))'],
                               cwd=ROOT,text=True,capture_output=True)
             self.assertEqual(r.returncode,72,r.stderr)
             self.assertEqual(call('read','--id','unpublished')['status'],'NOT_PUBLISHED')
@@ -155,7 +170,7 @@ sys.exit(host.main())
             self.assertEqual(pending['result'],'PREPARED_PENDING')
             self.assertEqual(pending['host_capture_outcome'],'NOT_PUBLISHED')
             follow=call('send','--id','next','--text','Next fixture','--backend',
-                        sys.executable,'-c','print("Next answer")')
+                        sys.executable,'-c','import json;print(json.dumps({"text":"Next answer","gate_ack":"NOT_NEEDED"}))')
             parked=follow['restart_recovery']
             self.assertEqual(parked['status'],'PARKED_INTERRUPTED_UNPUBLISHED')
             self.assertEqual(parked['observation']['turn']['result'],'PREPARED_ABORTED')
@@ -163,7 +178,7 @@ sys.exit(host.main())
             self.assertEqual(follow['capture_reconciliation']['turn']['host_capture_outcome'],
                              'CAPTURED_IN_WINDOW')
             call('send','--id','unpublished','--text','Must not resend','--backend',
-                 sys.executable,'-c','print("Would resend")',code=1)
+                 sys.executable,'-c','import json;print(json.dumps({"text":"Would resend","gate_ack":"NOT_NEEDED"}))',code=1)
             self.assertEqual(call('read','--id','unpublished')['status'],'NOT_PUBLISHED')
             complete=call('coverage','--first','unpublished','--last','next')
             self.assertEqual(complete['owned_capture_outcomes']['CONFIRMED_MISS'],0)
@@ -200,7 +215,7 @@ sys.exit(host.main())
                 self.assertEqual(call('read','--id','held')['status'],'NOT_PUBLISHED')
                 if not direct:
                     follow=call('send','--id','next','--text','Next','--backend',
-                                sys.executable,'-c','print("Next response")')
+                                sys.executable,'-c','import json;print(json.dumps({"text":"Next response","gate_ack":"NOT_NEEDED"}))')
                     self.assertEqual(follow['restart_recovery']['status'],'PARKED_INTERRUPTED_GATE_HOLD')
                     self.assertEqual(follow['capture_reconciliation']['turn']['host_capture_outcome'],
                                      'CAPTURED_IN_WINDOW')
@@ -225,11 +240,11 @@ sys.exit(host.main())
                      '--workspace',str(space),*map(str,args)],text=True))
             cli('init')
             a=tmp/'backend_a.py'
-            a.write_text('print("Public / wrong recipient", end="")\n')
+            a.write_text('import json;print(json.dumps({"text":"Public / wrong recipient","gate_ack":"NOT_NEEDED"}))\n')
             b=tmp/'backend_b.py'
             b.write_text('import json,sys\nx=json.load(sys.stdin)\n'
-                         'print(x["correction"]["correction"]["quote"] '
-                         'if x["correction"] else "No verified correction",end="")\n')
+                         'print(json.dumps({"text":x["correction"]["correction"]["quote"] '
+                         'if x["correction"] else "No verified correction","gate_ack":"NOT_NEEDED"}))\n')
             first=cli('send','--id','first','--text','Which audience?',
                       '--criterion','Select the authorized audience','--backend',sys.executable,a)
             h=json.loads(subprocess.check_output(
@@ -264,12 +279,13 @@ sys.exit(host.main())
                          '--require-correction','--backend','nonexistent-backend')
             self.assertEqual(withheld['status'],'HELD')
             self.assertEqual(cli('read','--id','hold')['status'],'NOT_PUBLISHED')
-            cli('send','--id','off','--text','Capture disabled','--off','--backend',sys.executable,a)
-            self.assertEqual(cli('read','--id','off')['status'],'PUBLISHED')
+            legacy_paused_host(space)
+            cli('send','--id','off','--text','Capture disabled','--backend',sys.executable,a)
+            self.assertEqual(cli('read','--id','off')['status'],'NOT_PUBLISHED')
             self.assertEqual(cli('report')['turns'], {
                 'first':'captured','correction':'captured','successor':'captured','hold':'gap'})
             with sqlite3.connect(space/'visible.sqlite') as con:
-                self.assertEqual(con.execute('select count(*) from reply').fetchone()[0],4)
+                self.assertEqual(con.execute('select count(*) from reply').fetchone()[0],3)
 
     def test_persistent_default_and_turn_override_do_not_leak_ids(self):
         with tempfile.TemporaryDirectory() as d:
@@ -281,22 +297,21 @@ sys.exit(host.main())
             def send(id, *options):
                 return cli('send','--id',id,'--text','Synthetic body',*options,
                            '--backend',sys.executable,'-c',
-                           'print("Synthetic reply",end="")')
+                           'import json;print(json.dumps({"text":"Synthetic reply","gate_ack":"NOT_NEEDED"}))')
             cli('init')
             self.assertEqual(cli('automation','status')['default'],'on')
             self.assertEqual(send('on-initial')['status'],'CAPTURED')
             before=(space/'ledger.sqlite').read_bytes()
-            self.assertEqual(send('off-once','--automation','off')['status'],'OFF')
-            self.assertEqual(cli('automation','status'),
-                             {'default':'on','last_recorded_mode':'on'})
+            legacy_paused_host(space)
+            self.assertEqual(send('off-default')['status'],'HELD')
+            self.assertEqual(cli('read','--id','off-default')['status'],'NOT_PUBLISHED')
             self.assertEqual(before,(space/'ledger.sqlite').read_bytes())
-            self.assertEqual(cli('automation','off')['default'],'off')
-            self.assertEqual(send('off-default')['status'],'OFF')
-            self.assertEqual(before,(space/'ledger.sqlite').read_bytes())
-            self.assertEqual(send('on-once','--automation','on')['status'],'CAPTURED')
+            # An explicit enable-only compatibility argument cannot bypass the
+            # paused state; migration requires the dedicated enable command.
+            self.assertEqual(send('on-once','--automation','on')['status'],'HELD')
             self.assertEqual(cli('automation','status'),
                              {'default':'off','last_recorded_mode':'off'})
-            self.assertEqual(send('still-off')['status'],'OFF')
+            self.assertEqual(send('still-off')['status'],'HELD')
             hold=send('off-required','--catalog',space/'irrelevant.json','--key','x',
                       '--require-correction')
             self.assertEqual(hold['status'],'HELD')
@@ -304,13 +319,11 @@ sys.exit(host.main())
             cli('automation','on')
             self.assertEqual(send('on-resumed')['status'],'CAPTURED')
             report=cli('report')
-            self.assertEqual(report['turns'], {'on-initial':'captured','on-once':'captured',
-                                               'on-resumed':'captured'})
-            self.assertEqual(report['mode_history'], ['on','off','on','off','on','off','on'])
-            self.assertEqual(sorted(report['witness_epoch'].values()), [1,5,7])
-            # No off IDs in either evidence store; the app's visible store is separate.
+            self.assertEqual(report['turns'], {'on-initial':'captured','on-resumed':'captured'})
+            self.assertEqual(report['mode_history'], ['on','off','on'])
+            self.assertEqual(sorted(report['witness_epoch'].values()), [1,3])
             for path in (space/'ledger.sqlite',space/'witness'/'host.db'):
-                for id in ('off-once','off-default','still-off','off-required'):
+                for id in ('off-default','on-once','still-off','off-required'):
                     self.assertNotIn(id.encode(),path.read_bytes())
 
     def test_missing_mode_store_does_not_create_unapproved_capture(self):
@@ -323,10 +336,15 @@ sys.exit(host.main())
             before=(space/'ledger.sqlite').read_bytes()
             (space/'witness'/'host.db').rename(space/'witness'/'host.away')
             output=cli('send','--id','unknown-mode','--text','Use ordinary chat',
-                       '--backend',sys.executable,'-c','print("Visible",end="")')
+                       '--backend',sys.executable,'-c','import json;print(json.dumps({"text":"Visible","gate_ack":"NOT_NEEDED"}))')
             self.assertEqual(output['automation'],'unknown')
-            self.assertEqual(output['status'],'UNKNOWN_WITNESS')
-            self.assertEqual(cli('read','--id','unknown-mode')['text'],'Visible')
+            self.assertEqual(output['status'],'HELD')
+            self.assertEqual(output['gate_check']['hold_reason'],'CAPTURE_MODE_UNVERIFIED')
+            self.assertEqual(cli('read','--id','unknown-mode')['status'],'NOT_PUBLISHED')
+            bypass=subprocess.run([*command,'send','--id','explicit-off','--text','Use ordinary chat',
+                                   '--off','--backend-output','text','--backend','must-not-run'],capture_output=True)
+            self.assertEqual(bypass.returncode,2)
+            self.assertEqual(cli('read','--id','explicit-off')['status'],'NOT_PUBLISHED')
             self.assertEqual(before,(space/'ledger.sqlite').read_bytes())
             self.assertFalse((space/'witness'/'host.db').exists())
 
@@ -373,19 +391,32 @@ sys.exit(host.main())
             self.assertEqual(held['gate_check']['hold_reason'],'ACTIVE_GATE_NEEDED')
             self.assertEqual(cli('read','--id','swap')['status'],'NOT_PUBLISHED')
             self.assertEqual(cli('gate-status','--id','swap')['published_draft'],'NOT_PUBLISHED')
-            self.assertEqual(send('legacy','PLAIN')['gate_check']['acknowledgment'],'MISSING')
+            missing=send('legacy','PLAIN')
+            self.assertEqual((missing['status'],missing['gate_check']['acknowledgment']),('HELD','MISSING'))
+            self.assertEqual(cli('read','--id','legacy')['status'],'NOT_PUBLISHED')
+            held_legacy=cli('held-draft','--id','legacy')
+            self.assertEqual(held_legacy['text'],'Plain reply')
+            resumed=cli('resume','--id','legacy','--draft-sha256',held_legacy['draft_sha256'],'--review-source','fixture-review')
+            self.assertEqual(resumed['status'],'RESUMED')
             self.assertEqual(cli('read','--id','legacy')['text'],'Plain reply')
-            self.assertEqual(send('bad-label','not_needed')['gate_check']['acknowledgment'],'MISSING')
+            self.assertEqual(cli('resume','--id','legacy','--draft-sha256',held_legacy['draft_sha256'],'--review-source','fixture-review')['reply_id'],resumed['reply_id'])
+            bad=send('bad-label','not_needed')
+            self.assertEqual((bad['status'],bad['gate_check']['acknowledgment']),('HELD','MISSING'))
+            self.assertEqual(cli('read','--id','bad-label')['status'],'NOT_PUBLISHED')
             self.assertEqual(send('sensitive','PLAIN','--consequential')['status'],'HELD')
             self.assertEqual(cli('read','--id','sensitive')['status'],'NOT_PUBLISHED')
             self.assertEqual(send('after-hold','NOT_NEEDED')['status'],'CAPTURED')
 
             before = (space/'ledger.sqlite').read_bytes()
-            off = send('gate-off','NOT_NEEDED','--off')
-            self.assertEqual((off['status'],off['gate_check']['receipt']),('OFF','NOT_RECORDED'))
+            legacy_paused_host(space)
+            off = send('gate-off','PLAIN')
+            self.assertEqual((off['status'],off['gate_check']['receipt']),('HELD','NOT_RECORDED'))
+            self.assertEqual(off['gate_check']['hold_reason'],'AUTOMATION_SUSPENDED')
+            self.assertEqual(cli('read','--id','gate-off')['status'],'NOT_PUBLISHED')
             self.assertEqual(cli('gate-status','--id','gate-off'),{'receipt':'NOT_RECORDED'})
             self.assertEqual(before,(space/'ledger.sqlite').read_bytes())
             self.assertNotIn(b'gate-off',(space/'witness'/'host.db').read_bytes())
+            cli('automation','on')
 
             with sqlite3.connect(space/'visible.sqlite') as con:
                 con.execute("UPDATE reply SET body=? WHERE request_id=?",('Edited later','clean'))
@@ -394,6 +425,111 @@ sys.exit(host.main())
             self.assertEqual(replay['status'],'ALREADY_PUBLISHED')
             self.assertEqual(replay['gate_check']['published_draft'],'MISMATCH')
 
+
+    def test_no_off_toggle_and_legacy_suspension_cannot_bypass_gate(self):
+        with tempfile.TemporaryDirectory() as d:
+            space=Path(d)/'host'
+            cmd=[sys.executable,'-B',str(ROOT/'local_chat_host.py'),'--workspace',str(space)]
+            def call(*args):
+                return json.loads(subprocess.check_output([*cmd,*args],text=True))
+            call('init')
+            base=(space/'ledger.sqlite').read_bytes()
+            witness=(space/'witness'/'host.db').read_bytes()
+            for request, options in (('one',['--off']),('two',['--automation','off'])):
+                result=subprocess.run([*cmd,'send','--id',request,'--text','Fixture',*options,
+                                       '--backend','must-not-run'],capture_output=True)
+                self.assertEqual(result.returncode,2)
+                self.assertEqual(call('read','--id',request)['status'],'NOT_PUBLISHED')
+                self.assertEqual(call('gate-status','--id',request),{'receipt':'NOT_RECORDED'})
+            result=subprocess.run([*cmd,'automation','off'],capture_output=True)
+            self.assertEqual(result.returncode,2)
+            from local_chat_host import change_capture
+            with self.assertRaises(ValueError): change_capture(space,default=False)
+            with self.assertRaises(ValueError): change_capture(space,turn=False)
+            self.assertEqual(call('automation','status')['default'],'on')
+            self.assertEqual((space/'witness'/'host.db').read_bytes(),witness)
+            legacy_paused_host(space)
+            result=call('send','--id','three','--text','Fixture','--backend','must-not-run')
+            self.assertEqual(result['gate_check']['hold_reason'],'AUTOMATION_SUSPENDED')
+            self.assertEqual(call('read','--id','three')['status'],'NOT_PUBLISHED')
+            self.assertEqual((space/'ledger.sqlite').read_bytes(),base)
+            call('automation','on')
+            result=call('send','--id','four','--text','Fixture','--backend',sys.executable,'-c',
+                'import json;print(json.dumps({"text":"Acknowledged","gate_ack":"NOT_NEEDED"}))')
+            self.assertEqual(result['status'],'CAPTURED')
+            self.assertEqual(call('gate-status','--id','four')['published_draft'],'MATCH')
+
+    def test_required_gate_receipt_write_failure_cannot_publish(self):
+        with tempfile.TemporaryDirectory() as d:
+            space=Path(d)/'host'
+            cmd=[sys.executable,'-B',str(ROOT/'local_chat_host.py'),'--workspace',str(space)]
+            def call(*args):
+                return json.loads(subprocess.check_output([*cmd,*args],text=True))
+            call('init')
+            fault="""import sqlite3,sys,local_chat_host as host
+def fail(*args,**kwargs):
+    raise sqlite3.OperationalError('fixture receipt write failure')
+host.record_gate_ack=fail
+sys.exit(host.main())
+"""
+            backend='import json;print(json.dumps({"text":"Draft","gate_ack":"NOT_NEEDED"}))'
+            result=json.loads(subprocess.check_output([sys.executable,'-B','-c',fault,
+                        '--workspace',str(space),'send','--id','fault','--text','Fixture',
+                        '--backend',sys.executable,'-c',backend],cwd=ROOT,text=True))
+            self.assertEqual(result['status'],'HELD')
+            self.assertEqual(result['gate_check']['hold_reason'],'ACK_RECEIPT_UNAVAILABLE')
+            self.assertEqual(call('read','--id','fault')['status'],'NOT_PUBLISHED')
+            self.assertEqual(call('gate-status','--id','fault')['receipt'],'NOT_RECORDED')
+            # A silent no-op writer is also rejected by readback, not presumed committed.
+            noop=fault.replace("raise sqlite3.OperationalError('fixture receipt write failure')", "return None")
+            result=json.loads(subprocess.check_output([sys.executable,'-B','-c',noop,
+                        '--workspace',str(space),'send','--id','noop','--text','Fixture',
+                        '--backend',sys.executable,'-c',backend],cwd=ROOT,text=True))
+            self.assertEqual((result['status'],result['gate_check']['hold_reason']),
+                             ('HELD','ACK_RECEIPT_UNAVAILABLE'))
+            self.assertEqual(call('read','--id','noop')['status'],'NOT_PUBLISHED')
+            good=call('send','--id','good','--text','Fixture','--backend',sys.executable,'-c',backend)
+            self.assertEqual(good['status'],'CAPTURED')
+            ack=call('gate-status','--id','good')
+            visible=call('read','--id','good')
+            self.assertEqual((ack['receipt'],ack['published_draft']),('RECORDED','MATCH'))
+            self.assertLessEqual(ack['acknowledged_at'],visible['sent_at'])
+
+    def test_missing_ack_hold_survives_interruption_and_review(self):
+        with tempfile.TemporaryDirectory() as d:
+            space=Path(d)/'host'
+            cmd=[sys.executable,'-B',str(ROOT/'local_chat_host.py'),'--workspace',str(space)]
+            def call(*args,code=0):
+                result=subprocess.run([*cmd,*args],text=True,capture_output=True)
+                self.assertEqual(result.returncode,code,result.stderr)
+                return json.loads(result.stdout or result.stderr)
+            call('init')
+            fault="""import os,sys,local_chat_host as host
+original=host.record_gate_ack
+def crash(*args,**kwargs):
+    original(*args,**kwargs)
+    os._exit(73)
+host.record_gate_ack=crash
+sys.exit(host.main())
+"""
+            result=subprocess.run([sys.executable,'-B','-c',fault,'--workspace',str(space),
+                'send','--id','held-missing','--text','Fixture','--backend',sys.executable,'-c',
+                'import json;print(json.dumps({"text":"Unacknowledged draft"}))'],cwd=ROOT)
+            self.assertEqual(result.returncode,73)
+            self.assertEqual(call('read','--id','held-missing')['status'],'NOT_PUBLISHED')
+            held=call('held-draft','--id','held-missing')
+            self.assertEqual(held['text'],'Unacknowledged draft')
+            self.assertEqual(call('resume','--id','held-missing','--draft-sha256','0'*64,
+                                  '--review-source','fixture',code=1)['status'],'RESUME_BLOCKED')
+            resumed=call('resume','--id','held-missing','--draft-sha256',held['draft_sha256'],
+                         '--review-source','fixture-review')
+            self.assertEqual(resumed['status'],'RESUMED')
+            self.assertEqual(resumed['restart_recovery']['status'],'PARKED_INTERRUPTED_GATE_HOLD')
+            self.assertEqual(call('gate-status','--id','held-missing')['acknowledgment'],'MISSING')
+            self.assertEqual(call('read','--id','held-missing')['text'],'Unacknowledged draft')
+            repeated=call('resume','--id','held-missing','--draft-sha256',held['draft_sha256'],
+                          '--review-source','fixture-review')
+            self.assertEqual(repeated['reply_id'],resumed['reply_id'])
 
     def test_same_request_resume_binds_exact_reviewed_draft_once(self):
         with tempfile.TemporaryDirectory() as d:
@@ -422,7 +558,7 @@ sys.exit(host.main())
             self.assertEqual(draft['text'],'Draft same')
             self.assertEqual(run('read','--id','same')['status'],'NOT_PUBLISHED')
             self.assertEqual(resume('same','0'*64,ok=False)['status'],'RESUME_BLOCKED')
-            run('automation','off')
+            legacy_paused_host(space)
             self.assertEqual(resume('same',draft['draft_sha256'],ok=False)['status'],'RESUME_BLOCKED')
             run('automation','on')
             # An unrelated turn can complete while the first is held.
@@ -498,7 +634,7 @@ sys.exit(host.main())
             self.assertIsNone(run('gate-status','--id','old')['acknowledged_at'])
             self.assertEqual(run('held-draft','--id','old',ok=False)['status'],'RESUME_BLOCKED')
             routine=run('send','--id','new','--text','Routine','--backend',
-                        sys.executable,'-c','print("Plain reply",end="")')
+                        sys.executable,'-c','import json;print(json.dumps({"text":"Plain reply","gate_ack":"NOT_NEEDED"}))')
             self.assertEqual(routine['status'],'CAPTURED')
             self.assertIsNone(run('gate-status','--id','old')['backend_ns'])
             self.assertIsNotNone(run('gate-status','--id','new')['acknowledged_at'])

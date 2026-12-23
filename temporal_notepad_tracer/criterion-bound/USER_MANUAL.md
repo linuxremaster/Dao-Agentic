@@ -37,24 +37,28 @@ Run from `tracer-live`. This example uses a tiny backend that echoes the input; 
 python3 -B local_chat_host.py --workspace ../owned-chat init
 python3 -B local_chat_host.py --workspace ../owned-chat send \
   --id first --text 'Verify the first capture.' \
-  --backend python3 -c 'import json,sys; print(json.load(sys.stdin)["text"], end="")'
+  --backend python3 -c 'import json,sys; print(json.dumps({"text":json.load(sys.stdin)["text"],"gate_ack":"NOT_NEEDED"}))'
 python3 -B local_chat_host.py --workspace ../owned-chat read --id first
 python3 -B local_chat_host.py --workspace ../owned-chat report
 ```
 
 **Expected:** `init` returns `READY`. The send returns `CAPTURED`, the visible text matches, and `evidence_index.steps.readback.status` is `MATCH`. The separate `read` returns `PUBLISHED`; the coverage report lists `first` as `captured`. Sending the same request ID again returns `ALREADY_PUBLISHED` rather than calling the backend again. If the command was interrupted, run `read` and `report` before submitting anything again.
 
-To connect a model, replace the command after `--backend` with a program you trust. Keep `--backend` last. The program reads one JSON object from stdin with `text` and `correction` (a verified source card or null), and writes only the reply to stdout. It receives that content in plain text, so only connect services authorized to see it. The starter host serializes work in one local workspace; it is not a distributed service.
+To connect a model, replace the command after `--backend` with a program you trust. Keep `--backend` last. The program reads one JSON object from stdin with `text` and `correction` (a verified source card or null), and returns JSON containing `text` and `gate_ack` on stdout. This acknowledgment is required before an enabled host publishes the reply; see [local chat host](LOCAL_CHAT_HOST.md#per-turn-active-gate-acknowledgment). It receives that content in plain text, so only connect services authorized to see it. The starter host serializes work in one local workspace; it is not a distributed service.
 
-### Turn automation on or off
+### Mandatory pre-reply loop
 
 ```sh
 python3 -B local_chat_host.py --workspace ../owned-chat automation status
-python3 -B local_chat_host.py --workspace ../owned-chat automation off
 python3 -B local_chat_host.py --workspace ../owned-chat automation on
 ```
 
-The default is on. To override just one turn, place `--automation on` or `--automation off` before `--backend` on `send`. Off skips Tracer capture and correction lookup for that turn; the host still stores the visible reply. It does not erase earlier records. An explicitly correction-dependent turn cannot bypass `--require-correction` by turning capture off.
+The owned host initializes with the gate required and has no off toggle.
+A legacy workspace already paused will not invoke the backend or publish until
+explicitly enabled. `automation off`, `--off`, and `--automation off` are
+rejected. The host does not force capture when the mode is unavailable. Stop
+using the host if you do not want to run the mandatory loop. Native Dot chat
+and the manual bridge have separate operational boundaries.
 
 ### Carry a correction forward
 
