@@ -137,10 +137,12 @@ class CaptureWindow(unittest.TestCase):
                 self.assertEqual(q.returncode,0 if ok else 1,q.stderr)
             call('init')
             def send(id,*opts,ok=True):
-                source='print("Fixture reply")' if ok else 'raise SystemExit(1)'
+                source='import json;print(json.dumps({"text":"Fixture reply","gate_ack":"NOT_NEEDED"}))' if ok else 'raise SystemExit(1)'
                 call('send','--id',id,'--text','Private fixture text',*opts,
                      '--backend',sys.executable,'-c',source,ok=ok)
-            send('one');send('failed',ok=False);send('off','--off');send('last')
+            send('one');send('failed',ok=False)
+            from test_local_chat_host import legacy_paused_host
+            legacy_paused_host(host);send('off');call('automation','on');send('last')
             visible=host/'visible.sqlite';ledger=host/'ledger.sqlite'
             report=audit(ledger,None,600,owned_window=(visible,'one','last'))
             self.assertEqual(report['completeness']['status'],'LOCAL_HOST_RANGE_VERIFIED')
@@ -168,7 +170,7 @@ class CaptureWindow(unittest.TestCase):
             cmd=[sys.executable,'-B',str(ROOT/'local_chat_host.py'),'--workspace',str(host)]
             subprocess.run([*cmd,'init'],check=True,capture_output=True)
             subprocess.run([*cmd,'send','--id','one','--text','Fixture','--backend',
-                            sys.executable,'-c','print("Fixture")'],check=True,capture_output=True)
+                            sys.executable,'-c','import json;print(json.dumps({"text":"Fixture","gate_ack":"NOT_NEEDED"}))'],check=True,capture_output=True)
             unrelated=Path(d)/'unrelated.sqlite'
             with closing(Notepad(unrelated)) as n: n.init('Other ledger')
             visible=host/'visible.sqlite'
@@ -192,7 +194,7 @@ class CaptureWindow(unittest.TestCase):
             self.assertEqual(before,expected.read_bytes())
             self.assertEqual(cli(expected)['owned_capture_outcomes']['CAPTURED_IN_WINDOW'],1)
 
-    def test_owned_host_cli_counts_published_miss_without_tracer_write(self):
+    def test_owned_host_cli_withholds_when_preparation_unavailable(self):
         import sqlite3
         with tempfile.TemporaryDirectory() as d:
             host=Path(d)/'host'
@@ -201,7 +203,7 @@ class CaptureWindow(unittest.TestCase):
                 run=subprocess.run([*command,*map(str,args)],text=True,capture_output=True)
                 self.assertEqual(run.returncode,code,run.stderr)
                 return json.loads(run.stdout or run.stderr)
-            def send(key,*options,code=0,backend='print("Test backend reply")'):
+            def send(key,*options,code=0,backend='import json;print(json.dumps({"text":"Test backend reply","gate_ack":"NOT_NEEDED"}))'):
                 return call('send','--id',key,'--text','Synthetic request',*options,
                             '--backend',sys.executable,'-c',backend,code=code)
             def coverage():
@@ -210,32 +212,36 @@ class CaptureWindow(unittest.TestCase):
             self.assertEqual(send('first')['capture']['status'],'MATCH')
             ledger=host/'ledger.sqlite'
             # Model an interrupted local turn with a valid open preparation.
-            # The real host publishes a later ordinary reply even when its
-            # tracer cannot prepare it. Assert zero writes to the ledger.
+            # Required pre-reply path must not publish when preparation is unavailable.
+            # Assert zero writes to the existing pending ledger.
             with closing(Notepad(ledger)) as n:
                 p=n.begin([{'id':'interrupted-fixture','role':'user','content':'Fixture'}])
             before=ledger.read_bytes()
-            self.assertEqual(send('miss')['status'],'CAPTURE_UNVERIFIED')
+            self.assertEqual(send('miss')['status'],'HELD')
             self.assertEqual(ledger.read_bytes(),before)
-            self.assertEqual(call('read','--id','miss')['status'],'PUBLISHED')
+            self.assertEqual(call('read','--id','miss')['status'],'NOT_PUBLISHED')
             with closing(Notepad(ledger)) as n:
                 n.abort(p['turn'],'Test interruption cleared')
             send('failed',code=1,backend='raise SystemExit(1)')
-            self.assertEqual(send('off','--off')['status'],'OFF')
+            from test_local_chat_host import legacy_paused_host
+            legacy_paused_host(host)
+            self.assertEqual(send('off')['status'],'HELD')
+            call('automation','on')
+            self.assertEqual(call('read','--id','off')['status'],'NOT_PUBLISHED')
             self.assertEqual(send('last')['capture']['status'],'MATCH')
             self.assertEqual(send('last',backend='raise SystemExit(1)')['status'],'ALREADY_PUBLISHED')
             r=coverage()
             self.assertEqual(r['completeness']['host_requests'],5)
             self.assertEqual([row['host_capture_outcome'] for row in r['turns']],
-                             ['CAPTURED_IN_WINDOW','CONFIRMED_MISS','NOT_PUBLISHED',
+                             ['CAPTURED_IN_WINDOW','NOT_PUBLISHED','NOT_PUBLISHED',
                               'OPTED_OUT','CAPTURED_IN_WINDOW'])
-            self.assertEqual(r['owned_capture_outcomes']['CONFIRMED_MISS'],1)
+            self.assertEqual(r['owned_capture_outcomes']['CONFIRMED_MISS'],0)
             self.assertNotIn('Test backend reply',json.dumps(r))
             with sqlite3.connect(host/'visible.sqlite') as db:
                 db.execute("UPDATE reply SET body='Changed body' WHERE request_id='first'")
             r=coverage()
             self.assertEqual(r['turns'][0]['host_capture_outcome'],'REPLY_MISMATCH')
-            self.assertEqual(r['owned_capture_outcomes']['CONFIRMED_MISS'],1)
+            self.assertEqual(r['owned_capture_outcomes']['CONFIRMED_MISS'],0)
             with sqlite3.connect(host/'visible.sqlite') as db:
                 db.execute("DELETE FROM request_admission WHERE request_id='miss'")
             r=coverage()

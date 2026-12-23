@@ -79,6 +79,8 @@ def state(con):
 
 
 def change_capture(space, *, default=None, turn=None):
+    if default is False or turn is False:
+        raise ValueError('the mandatory gate has no off toggle')
     path = space/'witness'/'host.db'
     if default is None and turn is None:
         with db(path, mode='ro') as con, con:
@@ -117,6 +119,7 @@ ACK_PROMPT = (
     "Report acknowledgment separately from reply text; do not claim a gate run."
 )
 ACKS = ("NOT_NEEDED", "NEEDED")
+RESUMABLE_ACKS = {"ACTIVE_GATE_NEEDED": "NEEDED", "ACK_MISSING": "MISSING"}
 ACK_SCHEMA = """CREATE TABLE IF NOT EXISTS gate_ack (
     request_id TEXT PRIMARY KEY REFERENCES seen(id),
     acknowledgment TEXT NOT NULL CHECK(acknowledgment IN ('NOT_NEEDED','NEEDED','MISSING')),
@@ -161,7 +164,7 @@ def record_gate_ack(space, request_id, ack, held, draft, timing, prep):
         for key, kind in TIMING_COLUMNS.items():
             if key not in known:
                 con.execute(f'ALTER TABLE gate_ack ADD COLUMN {key} {kind}')
-        retained = held == 'ACTIVE_GATE_NEEDED' and prep is not None
+        retained = RESUMABLE_ACKS.get(held) == ack and prep is not None
         con.execute('INSERT INTO gate_ack (request_id,acknowledgment,draft_sha256,hold_reason,'
                     'acknowledged_at,handler_to_ack_ns,backend_ns,held_draft,held_turn) '
                     'VALUES (?,?,?,?,?,?,?,?,?)',
@@ -227,8 +230,8 @@ def checked_hold(space, request_id):
         con.execute('BEGIN')
         enabled = state(con)
         row = read_ack(con, request_id, include_draft=True)
-    if (row is None or row['hold_reason'] != 'ACTIVE_GATE_NEEDED'
-            or row['acknowledgment'] != 'NEEDED' or not isinstance(row['held_draft'], str)
+    if (row is None or RESUMABLE_ACKS.get(row['hold_reason']) != row['acknowledgment']
+            or not isinstance(row['held_draft'], str)
             or type(row['held_turn']) is not int):
         raise ResumeBlocked('no resumable ACTIVE GATE hold')
     if draft_hash(row['held_draft']) != row['draft_sha256']:
@@ -434,9 +437,9 @@ def park_interrupted_turn(space, incoming, startup, *, resume_hold=False):
         # The same dedicated host recorded this acknowledgment before deciding
         # whether to publish. Preserve the exact verified resumable hold.
         recorded_hold=ack is not None and ack['hold_reason'] in (
-            'ACTIVE_GATE_NEEDED','ACK_MISSING','CRITERION_UNVERIFIED')
+            'ACTIVE_GATE_NEEDED','ACK_MISSING','CRITERION_UNVERIFIED','PREPARATION_UNVERIFIED')
         resumable=(not published and recorded_hold and
-                   ack['hold_reason']=='ACTIVE_GATE_NEEDED' and ack['acknowledgment']=='NEEDED'
+                   RESUMABLE_ACKS.get(ack['hold_reason'])==ack['acknowledgment']
                    and type(ack['held_turn']) is int and ack['held_turn']==prep['turn']
                    and isinstance(ack['held_draft'],str)
                    and draft_hash(ack['held_draft'])==ack['draft_sha256'])
@@ -444,7 +447,7 @@ def park_interrupted_turn(space, incoming, startup, *, resume_hold=False):
             return None
         if published and recorded_hold:
             return None
-        if recorded_hold and ack['hold_reason']=='ACTIVE_GATE_NEEDED' and not resumable:
+        if recorded_hold and ack['hold_reason'] in RESUMABLE_ACKS and not resumable:
             return None
         if recorded_hold:
             reason=GATE_HOLD_REASON
@@ -584,18 +587,33 @@ def submit(space, args):
 
         def before_send(draft, witnessed, prep):
             ack = pending_ack['value']
-            reason = ('CRITERION_UNVERIFIED' if pending_ack['unavailable'] else
+            # Every new publication through this owned host must follow the
+            # prepared, acknowledged path. Suspension never bypasses it.
+            reason = ('CAPTURE_MODE_UNVERIFIED' if not available else
+                      'PREPARATION_UNVERIFIED' if not witnessed or prep is None else
+                      'CRITERION_UNVERIFIED' if pending_ack['unavailable'] else
                       'ACTIVE_GATE_NEEDED' if ack == 'NEEDED' else
-                      'ACK_MISSING' if args.consequential and ack == 'MISSING' else None)
+                      'ACK_MISSING' if ack == 'MISSING' else None)
             timing=(utc_now(),perf_counter_ns()-started,pending_ack['backend_ns'])
             observation.update(acknowledgment=ack, hold_reason=reason,
                                acknowledged_at=timing[0],handler_to_ack_ns=timing[1],backend_ns=timing[2])
             if witnessed:
                 try:
                     record_gate_ack(space,args.id,ack,reason,draft,timing,prep)
+                    # Read the committed witness independently before release.
+                    with db(space/'witness'/'host.db', mode='ro') as con:
+                        saved = read_ack(con, args.id)
+                    if (saved is None or saved['acknowledgment'] != ack
+                            or saved['draft_sha256'] != draft_hash(draft)
+                            or saved['hold_reason'] != reason
+                            or saved['acknowledged_at'] != timing[0]):
+                        raise ValueError('acknowledgment receipt readback mismatch')
                     observation['receipt'] = 'RECORDED'
                 except (OSError, ValueError, sqlite3.Error):
                     observation['receipt'] = 'UNAVAILABLE'
+                    if reason is None:
+                        reason = 'ACK_RECEIPT_UNAVAILABLE'
+                        observation['hold_reason'] = reason
             return reason is None
 
         def send(draft):
@@ -606,45 +624,43 @@ def submit(space, args):
             # The committed row, not the draft, is what the readback consumes.
             return rid
 
-        requested = None if args.automation is None else args.automation == 'on'
         try:
             default, current = change_capture(space)
-            should_enable = default if requested is None else requested
-            if should_enable != current:
-                change_capture(space, turn=should_enable)
+            should_enable = default
+            if should_enable and not current:
+                # Recover the effective mode of a legacy interrupted override.
+                change_capture(space, turn=True)
             available = True
         except (OSError, ValueError, sqlite3.Error):
-            # Never capture if we cannot verify the mode. Ordinary chat can proceed.
+            # Never capture or publish if we cannot verify the mode.
             default = should_enable = available = False
         result = None
         recovery = None
         if available and should_enable:
             recovery=park_interrupted_turn(space,args.id,startup)
-        try:
-            admit_request(space,args.id,('on' if should_enable else 'off') if available else 'unknown')
-            result = hooks(space, enabled=should_enable).handle(
+        admit_request(space,args.id,('on' if should_enable else 'off') if available else 'unknown')
+        if not available or not should_enable:
+            # Pausing automation stops the publication path before invoking
+            # the backend; do not force capture or create a bypass.
+            reason = 'AUTOMATION_SUSPENDED' if available else 'CAPTURE_MODE_UNVERIFIED'
+            observation['hold_reason'] = reason
+            result = {'status':'HELD','pre_reply':reason}
+        else:
+            result = hooks(space, enabled=True).handle(
                 args.id,text,generate=generate,send=send,
                 read_visible=lambda rid: read_visible(space,rid),
                 criterion=args.criterion,continue_ref=args.continue_ref,
                 catalog=args.catalog,key=args.key,require_correction=args.require_correction,
                 with_projection=True,before_send=before_send)
-            result['gate_check'] = observation
-            result['token_accounting'] = token_status
-            result['automation'] = ('on' if should_enable else 'off') if available else 'unknown'
-            if not available:
-                if result['status'] == 'OFF':
-                    result['status'] = 'UNKNOWN_WITNESS'
-                elif result['status'] == 'HELD':
-                    result['pre_reply'] = 'UNKNOWN_WITNESS'
-        finally:
-            if available and should_enable != default:
-                try:
-                    change_capture(space, turn=default)
-                except (OSError, ValueError, sqlite3.Error):
-                    # Default remains intact; the next call repairs the effective mode.
-                    # Never turn a published reply into a retry because restoration failed.
-                    if result is not None:
-                        result['mode_restore'] = 'UNVERIFIED'
+        result['gate_check'] = observation
+        result['token_accounting'] = token_status
+        result['automation'] = ('on' if should_enable else 'off') if available else 'unknown'
+        if not available:
+            if result['status'] == 'OFF':
+                result['status'] = 'UNKNOWN_WITNESS'
+            elif result['status'] == 'HELD':
+                result['pre_reply'] = 'UNKNOWN_WITNESS'
+
         persisted = None
         if result.get('reply_id'):
             persisted = read_visible(space,result['reply_id'])
@@ -675,8 +691,8 @@ def main():
     coverage = commands.add_parser('coverage', help='reconcile a bounded host-owned request range')
     coverage.add_argument('--first', required=True)
     coverage.add_argument('--last', required=True)
-    control = commands.add_parser('automation', help='inspect or set the local capture default')
-    control.add_argument('setting', choices=['status','on','off'])
+    control = commands.add_parser('automation', help='inspect or set the local operating/suspended default')
+    control.add_argument('setting', choices=['status','on'])
     read = commands.add_parser('read')
     read.add_argument('--id', required=True)
     gate = commands.add_parser('gate-status', help='read the pre-send acknowledgment evidence')
@@ -698,15 +714,13 @@ def main():
     send.add_argument('--catalog', type=Path)
     send.add_argument('--key')
     send.add_argument('--require-correction', action='store_true')
-    switch = send.add_mutually_exclusive_group()
-    switch.add_argument('--automation', choices=['on','off'], help='override for this turn')
-    switch.add_argument('--off', dest='automation', action='store_const', const='off',
-                        help='alias for --automation off')
+    send.add_argument('--automation', choices=['on'],
+                      help='compatibility; use automation on to enable a legacy paused host')
     send.add_argument('--token-encoding', default=os.environ.get('TRACER_TOKEN_ENCODING',DEFAULT_ENCODING),
                       help='local cached reference tokenizer (no download in the request path)')
     send.add_argument('--model-mode', help='operator-observed model/reasoning setting, not inferred')
-    send.add_argument('--backend-output', choices=['text','ack-v1'], default='text')
-    send.add_argument('--consequential', action='store_true', help='hold when the required acknowledgment is missing')
+    send.add_argument('--backend-output', choices=['text','ack-v1'], default='ack-v1')
+    send.add_argument('--consequential', action='store_true', help='compatibility flag; acknowledgment is required for every publication')
     send.add_argument('--backend', nargs=argparse.REMAINDER)
     args=parser.parse_args()
     space=args.workspace.resolve()

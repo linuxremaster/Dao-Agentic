@@ -145,7 +145,7 @@ class TokenAccounting(unittest.TestCase):
             def host(base,*args):
                 return call(sys.executable,base/'local_chat_host.py','--workspace',space,*args,env=env)
             host(installation,'init');host(installation,'send','--id','one','--text','Hello world',
-                                          '--backend',sys.executable,'-c','print("Answer",end="")')
+                                          '--backend',sys.executable,'-c','import json;print(json.dumps({"text":"Answer","gate_ack":"NOT_NEEDED"}))')
             rec=read_host(space)['invocations'][0]
             self.assertIsNotNone(rec['backend_input']['tokens'])
             self.assertEqual(rec['tokenizer']['status'],'AVAILABLE')
@@ -163,7 +163,7 @@ class TokenAccounting(unittest.TestCase):
             self.assertEqual((restored/'evidence/tokenizer/manifest.json').read_bytes(),(installation/'evidence/tokenizer/manifest.json').read_bytes())
             space=restored/'owned'
             self.assertEqual(read_host(space)['invocations'][0],rec)
-            host(restored,'send','--id','two','--text','Hello world','--backend',sys.executable,'-c','print("Answer",end="")')
+            host(restored,'send','--id','two','--text','Hello world','--backend',sys.executable,'-c','import json;print(json.dumps({"text":"Answer","gate_ack":"NOT_NEEDED"}))')
             rec=read_host(space)['invocations'][1]
             self.assertIsNotNone(rec['backend_input']['tokens'])
             direct=call(sys.executable,restored/'token_accounting.py','--db',space/'ledger.sqlite','--compact',env=env)
@@ -182,7 +182,10 @@ class TokenAccounting(unittest.TestCase):
             r=call('send','--id','a','--text','Hello world','--model-mode','Instant',*args)
             self.assertEqual(r['token_accounting'],'RECORDED')
             call('send','--id','a','--text','Hello world',*args)
-            call('send','--id','off','--text','Off','--off',*args)
+            from test_local_chat_host import legacy_paused_host
+            legacy_paused_host(space)
+            call('send','--id','off','--text','Off',*args)
+            call('automation','on')
             hold=code.replace('NOT_NEEDED','NEEDED')
             call('send','--id','held','--text','Hold','--model-mode','Max','--backend-output','ack-v1','--backend',sys.executable,'-c',hold)
             report=read_host(space)

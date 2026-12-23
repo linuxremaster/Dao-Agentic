@@ -34,7 +34,7 @@ class FirstRun(unittest.TestCase):
             self.assertEqual(cli('init')['status'],'READY')
             self.assertEqual(cli('automation','status')['default'],'on')
             self.assertEqual(cli('send','--id','first','--text','Verify capture.',
-                                 '--backend',sys.executable,'-c','print("Verified.",end="")')['status'],'CAPTURED')
+                                 '--backend',sys.executable,'-c','import json;print(json.dumps({"text":"Verified.","gate_ack":"NOT_NEEDED"}))')['status'],'CAPTURED')
             self.assertEqual(cli('read','--id','first')['text'],'Verified.')
             self.assertEqual(cli('report')['turns'],{'first':'captured'})
             result=subprocess.run([str(dst/'tracer'),'relay-read'],capture_output=True,text=True)
