@@ -87,17 +87,27 @@ class HooksTest(unittest.TestCase):
         temp = self.db.with_suffix('.away')
         self.db.rename(temp)
         r = self.turn('gap')
-        self.assertEqual(r['status'],'CAPTURE_UNVERIFIED')
+        self.assertEqual(r['status'],'HELD')
+        self.assertEqual(r['pre_reply'],'PREPARATION_UNVERIFIED')
+        self.assertEqual(self.calls,[])
         self.assertEqual(self.hooks.report()['turns'], {'gap':'unknown'})
         temp.rename(self.db)
         self.assertEqual(self.hooks.report()['turns'], {'gap':'gap'})
 
-    def test_capture_off_leaves_no_id_or_ledger_change(self):
+    def test_capture_off_rejected_before_any_action(self):
         before = self.db.read_bytes()
-        self.hooks = ChatHooks(self.db, self.root/'off-witness',run='off',enabled=False)
-        r = self.turn('off-id')
-        self.assertEqual(r['status'],'OFF')
-        self.assertFalse(self.hooks.witness.exists())
+        with self.assertRaisesRegex(ValueError, 'capture required'):
+            ChatHooks(self.db, self.root/'off-witness',run='off',enabled=False)
+        self.assertFalse((self.root/'off-witness').exists())
+        self.assertEqual(self.calls,[])
+        self.assertEqual(before,self.db.read_bytes())
+
+    def test_unavailable_witness_holds_before_generation(self):
+        self.hooks.witness.rename(self.root/'away-witness')
+        before=self.db.read_bytes()
+        result=self.turn('no-witness')
+        self.assertEqual(result,{'status':'HELD','pre_reply':'UNKNOWN_WITNESS'})
+        self.assertEqual(self.calls,[])
         self.assertEqual(before,self.db.read_bytes())
 
     def test_repeated_host_id_does_not_send_twice(self):

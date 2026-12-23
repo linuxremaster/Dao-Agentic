@@ -1,4 +1,4 @@
-"""Optional manual-host bridge. Does not send replies or subscribe to the Dot."""
+"""Mandatory capture on invocation. Does not send replies or subscribe to the Dot."""
 import argparse
 import hashlib
 import struct
@@ -19,8 +19,8 @@ LEGACY = 'manual-chat-hook/v1'
 
 
 def switch(raw):
-    if raw not in ('on', 'off'):
-        raise ValueError('set manual capture to on or off')
+    if raw != 'on':
+        raise ValueError('manual capture cannot be disabled')
     return raw
 
 
@@ -118,8 +118,8 @@ def migrate_ticket(args,ticket):
 
 def execute(args):
     if args.phase == 'before':
-        if switch(args.automation or os.environ.get('TRACER_MANUAL_AUTOMATION', 'off')) == 'off':
-            return {'schema': SCHEMA, 'status': 'OFF'}
+        switch(os.environ.get('TRACER_MANUAL_AUTOMATION', 'on'))
+        switch(args.automation or 'on')
         require(args.request, 'before with capture on needs the host request JSON')
         require((args.correction_catalog is None) == (args.correction_key is None),
                 'supply both catalog and correction key')
@@ -210,7 +210,7 @@ def main():
                    default=Path(os.environ.get('TRACER_DB', ROOT/'state/operational.sqlite')))
     cmd = p.add_subparsers(dest='phase', required=True)
     b = cmd.add_parser('before')
-    b.add_argument('--automation', choices=['on','off'])
+    b.add_argument('--automation', choices=['on'])
     b.add_argument('--request')
     scope=b.add_mutually_exclusive_group()
     scope.add_argument('--criterion')

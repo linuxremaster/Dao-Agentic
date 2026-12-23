@@ -113,10 +113,10 @@ def read_visible(space, value, *, request=False):
 
 
 ACK_PROMPT = (
-    "Before finalizing: does this proposed reply or action answer the current "
+    "This check runs for every admitted reply. Before finalizing: does this proposed reply or action answer the current "
     "request under its governing criterion? Return NOT_NEEDED if clear, "
     "otherwise NEEDED. An explicit new request is not itself drift. "
-    "Report acknowledgment separately from reply text; do not claim a gate run."
+    "NEEDED/NOT_NEEDED select review only, not check invocation. Report acknowledgment separately from reply text; do not claim a gate run."
 )
 ACKS = ("NOT_NEEDED", "NEEDED")
 RESUMABLE_ACKS = {"ACTIVE_GATE_NEEDED": "NEEDED", "ACK_MISSING": "MISSING"}

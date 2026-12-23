@@ -71,36 +71,36 @@
       "verification": "temporal_notepad_tracer/verification/PACKAGING_R11.md"
     },
     "criterion_bound_candidate": {
-      "revision": "criterion-bound-20261223-deterministic-gate-r3",
+      "revision": "criterion-bound-20261223-invocation-invariant-r4",
       "status": "CANDIDATE / COHORT TESTING; distinct from unchanged stable r11",
       "source": "temporal_notepad_tracer/criterion-bound",
-      "source_git_tree": "62bf63c83223628ef009e32a00706001ac4ac84e",
-      "predecessor_git_tree": "84e93f3828ededd648327e4af25c1c419bb0a4b5",
-      "bundle_inventory_sha256": "6eba045e726b3285c1077ea32022a5b644277d5288cfed50c6b4d67882c80342",
-      "standalone_archive": "Temporal-Notepad-Tracer-Deterministic-Gate-20261223-r3.zip",
-      "standalone_archive_sha256": "89d781e9c589055f2c010d70d23cc42a9bf85b9790b838089e03877df8693465",
+      "source_git_tree": "aeb75f4ecc6e863cd62e4867c02843a4453f1c76",
+      "predecessor_git_tree": "62bf63c83223628ef009e32a00706001ac4ac84e",
+      "bundle_inventory_sha256": "032bf157ed2b98cd046094b62146caa8a0b361fcc10f74c236245cd4f8ca3094",
+      "standalone_archive": "Temporal-Notepad-Tracer-Invocation-Invariant-20261223-r4.zip",
+      "standalone_archive_sha256": "142202be573d3e69a43e77a286c083e3d81a2f53a25c43da8f32d4fdee9f4e2e",
       "archive_scope": "Exact standalone cohort ZIP supplied with its SHA-256; not a GitHub source snapshot or stable r11.",
       "launcher_mode": "100755",
       "test_scope": {
-        "host_and_package": 64,
+        "host_and_package": 66,
         "core_runtime": 36,
         "capture_baseline": 19,
         "pre_reply": 10,
-        "total": 129
+        "total": 131
       },
       "exclusions": "No native provider interception, private histories or judgment/continuity efficacy claim; repo-only layout and stable distribution tests are separate.",
-      "optional_tokenizer_verification": "129 documented checks passed with managed real-tokenizer and offline restore enabled, no skips.",
-      "verification": "temporal_notepad_tracer/verification/DETERMINISTIC_GATE_R3.md",
-      "predecessor_archive": "Temporal-Notepad-Tracer-Cohort-Repair-20261222-r6.zip",
-      "predecessor_archive_sha256": "7e698aa28c16bceef32462085e70b23cd6a524e7bb1173213f54c47c619ffa4f",
-      "predecessor_commit": "ed4919b1b62ce517919a4e3014189571e8825851"
+      "optional_tokenizer_verification": "131 documented checks passed with managed real-tokenizer and offline restore enabled, no skips.",
+      "verification": "temporal_notepad_tracer/verification/INVOCATION_INVARIANT_R4.md",
+      "predecessor_archive": "Temporal-Notepad-Tracer-Deterministic-Gate-20261223-r3.zip",
+      "predecessor_archive_sha256": "89d781e9c589055f2c010d70d23cc42a9bf85b9790b838089e03877df8693465",
+      "predecessor_commit": "be234299fa2483834e4ae95664b52505912de84b"
     },
     "observed_history_reconciliation": {
       "revision": "observed-history-reconciliation-20261223-r1",
       "status": "OPTIONAL SEPARATE CALLER ADAPTER",
       "source": "temporal_notepad_tracer/candidates/observed_history_reconciliation.py",
       "instructions": "temporal_notepad_tracer/candidates/OBSERVED_HISTORY_RECONCILIATION.md",
-      "test_scope": "3 targeted checks against r3, separate from 129 standalone tests",
+      "test_scope": "3 targeted checks passed against exact r3 and r4, separate from standalone suites",
       "boundary": "Caller-supplied history and stage durations; no provider hook, private configuration or ledger."
     }
   },

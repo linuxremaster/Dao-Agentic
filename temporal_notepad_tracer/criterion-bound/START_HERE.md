@@ -25,7 +25,7 @@ See [prepared evidence](runtime/CRITERION_PROJECTION.md), [audit guide](AUDIT.md
 
 [Runnable local host](LOCAL_CHAT_HOST.md): use the hooks through real SQLite-backed publishing and readback, with your own backend command.
 
-[Optional manual Dot capture wrapper](MANUAL_CHAT_HOOK.md).
+[Manual Dot capture entry](MANUAL_CHAT_HOOK.md).
 
 [Consolidated turn evidence index](TURN_COLLECTOR.md).
 

@@ -1,0 +1,346 @@
+diff -ruN r3-baseline/BUNDLE_SHA256SUMS.txt temporal_notepad_tracer/BUNDLE_SHA256SUMS.txt
+--- r3-baseline/BUNDLE_SHA256SUMS.txt	2026-12-23 11:32:13.000000000 -0500
++++ temporal_notepad_tracer/BUNDLE_SHA256SUMS.txt	2026-12-23 15:03:19.897403952 -0500
+@@ -1,22 +1,22 @@
+ 1856d5026ad4be2492bea29a288eaa179fdfd89be4e7888a37191e842a65ca16  AUDIT.md
+ 3134a52430b9de34210965af5a21ad2162d748cac366ff6104a444d4f01e235d  CODEX_HOOKS.md
+ 3f3d9e0024b1921b067d6f7f88deb4a60cbe7a78e76c64e3f1d7fc3b779b9d04  LICENSE
+-ccc7e93b29a9a45baddff4b1ed664d0514438e847e3d01fa3cc6b4274e929a2d  LOCAL_CHAT_HOST.md
+-196a300c8122b84aad559d69733d2d7c49696e864f390803c677a8963cb86afc  MANUAL_CHAT_HOOK.md
+-9a41c7519d04fff3bb77acd39f7d45c4e617a7178284c7aa2ea45cba8b5175f2  OWNED_CHAT_HOOKS.md
+-42c9a0e0902aec1c1b7377b84b5a752e2f16f93d1d2e4ed2efee6d8bdfd6a3b6  START_HERE.md
++09a3e0965632085aff463df40b231072e977596d22241c502f3abd1d87106f6c  LOCAL_CHAT_HOST.md
++9b6eb4e8355bd0a9dff54b03f19704f8aa71b2958eeaf69c2c8d9c77e08e1a14  MANUAL_CHAT_HOOK.md
++a4a1572e45098d9094fcfbde19d9c560e4a723877970dcee2606a2ad8280c7ee  OWNED_CHAT_HOOKS.md
++e7529a336a10ed20a3c65d7ff88632196e91918eea35d7612394d5b438e39612  START_HERE.md
+ 2049a4c3703b3678effdb49437d29620c6cce6a30ad6a96fe3237deef97e64da  TOKEN_ACCOUNTING.md
+ 951cf1c6e4c35b90573b1787609d12489a08c6e24929e41aa50f5e30b60be26a  TURN_COLLECTOR.md
+-dbae79246de73f65912b67bc97b0a88662ce6f2611ea51a280b5e8020c91d188  USER_MANUAL.md
++c5c089e63d38f97d499ef8d84d744e901a4b94f8e74c5937f1d7d5869e1e11c6  USER_MANUAL.md
+ fc1a0125bbbfbdfe97fa8e9a1909f8614939793ba992e29fb044d5dbff2e023e  capture_window.py
+ 092d752f653d3f7fc149e2d987d3ad969ec27fd441218676cdb21a9948d4be00  chat_feedback.py
+ 3a73251ec12505b2345740ac7d6e032343f47fb733170cfe9041538d2ad4d599  codex-hooks.example.json
+ 2e4149df083fc63a6fbdf20cfbf865d6cb04b00f0d80b2960ff6357fdd2f1100  codex_feedback_hook.py
+ 94bde412c71122a486048281f90df57d96d7cbbd32b4ad7fd3a2b372f0526af4  history/README.md
+ 94470114df603c2ae1c7c9526fd14223ab680b07163357760d581720fbc44675  install.py
+-b19a8dd1ab297276c167e2f98cd83ab7e0e90e254adf8b5369a537a2df0c95c9  local_chat_host.py
+-f67096811701ca78cb8767486a2b9a59957726e8b3c5e319fd2ff039bb1fdf3a  manual_chat_hook.py
+-3d7539b3c39c6443ab3ce2210e8da38b71b3dc18cc576e32b733938be605d728  owned_chat_hooks.py
++96dd50a2e0bd151d4d3e6f36ee0cf440415a59352a3a7661262b10343a84dc5a  local_chat_host.py
++577304ea1cdbac9892470d2a452fb313f7c3b2eba1fac52edff9a6db18d5f099  manual_chat_hook.py
++675256377d5b087fce0821f8a7794bce932583dc392df1d2b28d521b1cc0342f  owned_chat_hooks.py
+ e043c51aeed406b31721b83aef15b2ea67de7615887d29296961c0f5c5f7c02c  policy/repository_stewardship.md
+ 0944b9474ca803311044742bb68ffb057ad2fb1f7328ac3d340fc137d42b59f0  runtime/.gitignore
+ 8b42e8686411c432f091378bff8af664f622b6dfe064c1d83b9f451943132900  runtime/CRITERION_IDENTITY.md
+@@ -48,9 +48,9 @@
+ c32f9c44289ab4838e9448982ab75a25367e1cf620ca94bcac2f1ff89f87874b  runtime/test_operational_handoff.py
+ 3eb151ff7af4f738f23a99834ecb3d06cbd8bca7e9e6fe14ce5eb4542a8fadde  runtime/trace_graph.py
+ aa296edd0e7b80d11829b7c58968af479d01380064df1d0f1fc62d0cee9800df  seed/initial.sqlite
+-4294535a6cddf0583b63aebb7617993e9b094f44223ce1900bb787d802395e9b  test_capture_window.py
++8e30dcb47234f0a7552e5d1d63115cfcf5cfe7cd1f23058575ec14ca9e0b6724  test_capture_window.py
+ d3eef96353906feb53473e8c3bb5d37e7dde2f6658b8907a2113bcb786e85791  test_local_chat_host.py
+-bc3b097a537e9df0162719ffb877adaf9aa39e23764f00ab9b9e70155e71c5fc  test_owned_chat_hooks.py
++2b16c4df0419c3b49919ca2a69d7a1b4821935d4b4c99bad3be3701a51d591f6  test_owned_chat_hooks.py
+ 1915d4737fa5350670d6476a55d11f59a99a617b21223a0ec67ff503d8340608  test_package_first_run.py
+ 2634d3d186510a6a87555756d2c63b610babd1ea21fba8265c04e4ef47d8a236  test_token_accounting.py
+ 16555555a8d068bdf6b06d9d90daf0561cbed59512acf1fe9d99c42f4ce6571e  test_workspace_baseline.py
+diff -ruN r3-baseline/LOCAL_CHAT_HOST.md temporal_notepad_tracer/LOCAL_CHAT_HOST.md
+--- r3-baseline/LOCAL_CHAT_HOST.md	2026-12-23 11:32:12.000000000 -0500
++++ temporal_notepad_tracer/LOCAL_CHAT_HOST.md	2026-12-23 15:03:19.814618409 -0500
+@@ -41,7 +41,7 @@
+ python3 -B -m unittest -v test_local_chat_host
+ ```
+ 
+-The test uses separate handler processes and two deterministic backend programs. The second gets an exact source-linked correction before generation despite receiving only a fresh request. It commits the corrected answer to the actual host database; an independent CLI read confirms the visible reply and the Tracer receipt matches. The test also checks an invalid correction is held, duplicate submission does not call the backend again, and capture-off creates no witness ID. This verifies the local path, not reasoning quality across real models or performance at swarm scale. This is one local, authorized workspace, not a shared service or a design for thousands of direct SQLite writers.
++The test uses separate handler processes and two deterministic backend programs. The second gets an exact source-linked correction before generation despite receiving only a fresh request. It commits the corrected answer to the actual host database; an independent CLI read confirms the visible reply and the Tracer receipt matches. The test also checks an invalid correction is held, duplicate submission does not call the backend again, and a legacy paused host does not generate or publish. This verifies the local path, not reasoning quality across real models or performance at swarm scale. This is one local, authorized workspace, not a shared service or a design for thousands of direct SQLite writers.
+ 
+ ## Per-turn ACTIVE GATE acknowledgment
+ 
+@@ -54,7 +54,7 @@
+ 
+ The default backend protocol is now `ack-v1`. The adapter returns one JSON object,
+ e.g. `{"text":"The proposed substantive reply","gate_ack":"NOT_NEEDED"}`.
+-Evaluate the final draft within the same call. Only the text field is published.
++Evaluate the final draft within the same call. Invoke for every admitted turn. NEEDED/NOT_NEEDED determine review, never whether the invocation happens. Only the text field is published.
+ An otherwise valid JSON reply with an omitted/invalid acknowledgment is MISSING.
+ Legacy text adapters can use `--backend-output text`; their drafts are held as MISSING (the raw output is still accounted for).
+ 
+diff -ruN r3-baseline/MANUAL_CHAT_HOOK.md temporal_notepad_tracer/MANUAL_CHAT_HOOK.md
+--- r3-baseline/MANUAL_CHAT_HOOK.md	2026-12-22 10:14:22.000000000 -0500
++++ temporal_notepad_tracer/MANUAL_CHAT_HOOK.md	2026-12-23 15:03:19.810374842 -0500
+@@ -1,18 +1,18 @@
+-# Optional wrapper for manual Dot capture
++# Manual Dot capture entry: mandatory on invocation
+ 
+ The wrapper automates preparation, closure and exact receipt verification when invoked. It does not call the model, send a reply, fetch Dot history, or receive a native turn event. The caller must supply request and visible reply JSON obtained independently from the host. Do not use draft text or a success acknowledgment as readback. Keep the ticket private: it contains the prepared view.
+ 
+-With an initialized ledger, run before composing the reply:
++For every admitted turn using this path, run before composing the reply. Do not classify chat, materiality, or expected review need before deciding whether to invoke it:
+ 
+ ```sh
+ umask 077
+-python3 -B manual_chat_hook.py before --automation on --request request.json > ticket.json
++python3 -B manual_chat_hook.py before --request request.json > ticket.json
+ # Use the prepared view; supply a criterion or exact existing criterion reference if needed.
+ # After the host has sent the reply, fetch its actual visible message JSON:
+ python3 -B manual_chat_hook.py after --ticket ticket.json --reply visible-reply.json
+ ```
+ 
+-Default is off for this optional wrapper, not for the existing Dot or local host. Set `TRACER_MANUAL_AUTOMATION=on` for repeated use by a caller; `before --automation off` overrides it for one turn without reading the request or writing the ledger. A turn's mode is fixed by its ticket. If a prepared turn cannot be finished, `abort --ticket ticket.json` records a discontinuation rather than inventing a receipt. Off has no turn ID and no ledger write. Run serially per ledger. Optional pre-send criterion review remains a separate action; `MATCH` is receipt verification, not evidence of improved judgment or comprehensive coverage.
++Every new preparation requires capture. `--automation on` remains compatible; `--automation off` and legacy environment value off are rejected rather than treated as successful invocation. If a prepared turn cannot be finished, `abort --ticket ticket.json` records a discontinuation rather than inventing a receipt. Historic off tickets are not new preparations. Run serially per ledger. Substantive review is conditional on the actual gate result; the invocation is not conditional. `MATCH` verifies the receipt, not judgment or comprehensive coverage.
+ 
+ For host-verified pairing, send a direct reply to the request, then fetch the host record. The hook checks `reply_to_id` against the prepared request ID before any receipt or closure write. A top-level reply without a parent, a reply to a different message, a missing or unreadable reply, or a matching thread root alone does not close as captured. The default `after` parks an open preparation, returns `PARKED_UNRESOLVED` with its reason, and exits 2. This frees the serial ledger for the next capture without inventing a reply. Add `--keep-open` only when deliberately waiting for exact host evidence; it returns `PAIRING_UNRESOLVED` and exits 2. The caller must not invent or normalize a parent into a match. This is evidence from the host's readback, not an automatic Dot trigger.
+ 
+diff -ruN r3-baseline/OWNED_CHAT_HOOKS.md temporal_notepad_tracer/OWNED_CHAT_HOOKS.md
+--- r3-baseline/OWNED_CHAT_HOOKS.md	2026-12-21 21:51:32.000000000 -0500
++++ temporal_notepad_tracer/OWNED_CHAT_HOOKS.md	2026-12-23 15:03:19.812434122 -0500
+@@ -25,8 +25,8 @@
+ coverage = hooks.report()
+ ```
+ 
+-For ordinary turns omit the catalog, key and criterion if none governs. A withheld or failed capture is not proof of a bad answer. If a selected correction cannot be verified, the ordinary handler can proceed without it; a correction-dependent handler returns `HELD` before generation or send. If readback is absent or belongs to a different request, the witness remains pending. Use host recovery rather than sending again. After an unknown send or interruption, do not infer delivery, retry, or settle from elapsed time. Actual visible bytes, not draft bytes, are captured. A retrieved correction is evidence supplied to the generator, not proof it was used.
++Every admitted request invokes the hooks before generation, including ordinary chat. Omit the catalog, key and criterion only when none governs; do not omit the invocation. The direct hook is a capture integration, not the local host acknowledgment protocol. A withheld or failed capture is not proof of a bad answer. If a selected correction cannot be verified, the ordinary handler can proceed without it; a correction-dependent handler returns `HELD` before generation or send. If readback is absent or belongs to a different request, the witness remains pending. Use host recovery rather than sending again. After an unknown send or interruption, do not infer delivery, retry, or settle from elapsed time. Actual visible bytes, not draft bytes, are captured. A retrieved correction is evidence supplied to the generator, not proof it was used.
+ 
+-The witness stores IDs and settled status, not transcript text. The Tracer ledger stores the request and observed reply when enabled. With capture off the hooks create no new witness or ledger records. This reference uses one serial worker per ledger; the application owns authentication, durable send idempotency, restart reconciliation and retention. Do not use an untrusted client payload as the visible reply source.
++The witness stores IDs and settled status, not transcript text. The Tracer ledger stores the request and observed reply. False capture configuration is rejected; unavailable witness or preparation holds before generation and publication. This reference uses one serial worker per ledger; the application owns authentication, durable send idempotency, restart reconciliation and retention. Do not use an untrusted client payload as the visible reply source.
+ 
+ Verify in the extracted or newly installed folder: `python3 -B -m unittest -v test_owned_chat_hooks`.
+diff -ruN r3-baseline/START_HERE.md temporal_notepad_tracer/START_HERE.md
+--- r3-baseline/START_HERE.md	2026-12-22 09:13:14.000000000 -0500
++++ temporal_notepad_tracer/START_HERE.md	2026-12-23 15:03:19.812750007 -0500
+@@ -25,7 +25,7 @@
+ 
+ [Runnable local host](LOCAL_CHAT_HOST.md): use the hooks through real SQLite-backed publishing and readback, with your own backend command.
+ 
+-[Optional manual Dot capture wrapper](MANUAL_CHAT_HOOK.md).
++[Manual Dot capture entry](MANUAL_CHAT_HOOK.md).
+ 
+ [Consolidated turn evidence index](TURN_COLLECTOR.md).
+ 
+diff -ruN r3-baseline/USER_MANUAL.md temporal_notepad_tracer/USER_MANUAL.md
+--- r3-baseline/USER_MANUAL.md	2026-12-23 11:32:12.000000000 -0500
++++ temporal_notepad_tracer/USER_MANUAL.md	2026-12-23 15:03:19.813817864 -0500
+@@ -73,7 +73,7 @@
+ 
+    ```sh
+    umask 077
+-   python3 -B manual_chat_hook.py before --automation on --request request.json \
++   python3 -B manual_chat_hook.py before --request request.json \
+      --criterion 'State the next verified action' > ticket.json
+    ```
+ 
+@@ -87,7 +87,7 @@
+ 
+    **Expected:** `status: MATCH`, `request_pairing: HOST_PARENT_MATCH`, and a finish event. Optionally pass `--send-receipt send.json` to index the host acceptance separately. The collector still shows review as not recorded if none occurred.
+ 
+-Set `TRACER_MANUAL_AUTOMATION=on` for a caller that invokes this bridge repeatedly, or use the flag on each new turn. **Neither enables an unattended pre-reply hook in an existing Dot.** That requires a host or integration that calls the bridge before generation. If you cannot obtain the exact host envelopes, use the local host for your first run instead of fabricating them.
++Invoke preparation on every admitted request, before evaluating whether deeper review is needed. Off configuration is rejected. **This does not install an unattended native Dot hook.** The host or caller still must invoke the bridge before generation. If you cannot obtain the exact host envelopes, use the local host for your first run instead of fabricating them.
+ 
+ ## 4. Recover without resending
+ 
+diff -ruN r3-baseline/local_chat_host.py temporal_notepad_tracer/local_chat_host.py
+--- r3-baseline/local_chat_host.py	2026-12-23 11:31:05.000000000 -0500
++++ temporal_notepad_tracer/local_chat_host.py	2026-12-23 15:03:03.489371177 -0500
+@@ -113,10 +113,10 @@
+ 
+ 
+ ACK_PROMPT = (
+-    "Before finalizing: does this proposed reply or action answer the current "
++    "This check runs for every admitted reply. Before finalizing: does this proposed reply or action answer the current "
+     "request under its governing criterion? Return NOT_NEEDED if clear, "
+     "otherwise NEEDED. An explicit new request is not itself drift. "
+-    "Report acknowledgment separately from reply text; do not claim a gate run."
++    "NEEDED/NOT_NEEDED select review only, not check invocation. Report acknowledgment separately from reply text; do not claim a gate run."
+ )
+ ACKS = ("NOT_NEEDED", "NEEDED")
+ RESUMABLE_ACKS = {"ACTIVE_GATE_NEEDED": "NEEDED", "ACK_MISSING": "MISSING"}
+diff -ruN r3-baseline/manual_chat_hook.py temporal_notepad_tracer/manual_chat_hook.py
+--- r3-baseline/manual_chat_hook.py	2026-12-21 21:51:32.000000000 -0500
++++ temporal_notepad_tracer/manual_chat_hook.py	2026-12-23 15:03:03.484720894 -0500
+@@ -1,4 +1,4 @@
+-"""Optional manual-host bridge. Does not send replies or subscribe to the Dot."""
++"""Mandatory capture on invocation. Does not send replies or subscribe to the Dot."""
+ import argparse
+ import hashlib
+ import struct
+@@ -19,8 +19,8 @@
+ 
+ 
+ def switch(raw):
+-    if raw not in ('on', 'off'):
+-        raise ValueError('set manual capture to on or off')
++    if raw != 'on':
++        raise ValueError('manual capture cannot be disabled')
+     return raw
+ 
+ 
+@@ -118,8 +118,8 @@
+ 
+ def execute(args):
+     if args.phase == 'before':
+-        if switch(args.automation or os.environ.get('TRACER_MANUAL_AUTOMATION', 'off')) == 'off':
+-            return {'schema': SCHEMA, 'status': 'OFF'}
++        switch(os.environ.get('TRACER_MANUAL_AUTOMATION', 'on'))
++        switch(args.automation or 'on')
+         require(args.request, 'before with capture on needs the host request JSON')
+         require((args.correction_catalog is None) == (args.correction_key is None),
+                 'supply both catalog and correction key')
+@@ -210,7 +210,7 @@
+                    default=Path(os.environ.get('TRACER_DB', ROOT/'state/operational.sqlite')))
+     cmd = p.add_subparsers(dest='phase', required=True)
+     b = cmd.add_parser('before')
+-    b.add_argument('--automation', choices=['on','off'])
++    b.add_argument('--automation', choices=['on'])
+     b.add_argument('--request')
+     scope=b.add_mutually_exclusive_group()
+     scope.add_argument('--criterion')
+diff -ruN r3-baseline/owned_chat_hooks.py temporal_notepad_tracer/owned_chat_hooks.py
+--- r3-baseline/owned_chat_hooks.py	2026-12-21 21:51:32.000000000 -0500
++++ temporal_notepad_tracer/owned_chat_hooks.py	2026-12-23 15:03:03.487141639 -0500
+@@ -1,4 +1,4 @@
+-"""Opt-in hooks for a serial, application-owned chat handler."""
++"""Mandatory capture within a serial, application-owned chat handler."""
+ from dataclasses import dataclass
+ import json
+ import os
+@@ -27,13 +27,11 @@
+     def __init__(self, ledger, witness, *, run, enabled):
+         self.ledger = Path(ledger).resolve()
+         self.witness = Path(witness).resolve()
+-        if not isinstance(enabled, bool) or not isinstance(run, str) or not run:
+-            raise ValueError("explicit Boolean capture setting and run name required")
+-        self.run, self.enabled = run, enabled
++        if enabled is not True or not isinstance(run, str) or not run:
++            raise ValueError("capture required; valid run name required")
++        self.run = run
+ 
+     def initialize_witness(self):
+-        if not self.enabled:
+-            raise ValueError("capture is off")
+         self.witness.mkdir(mode=0o700, exist_ok=False)
+         baseline.initialize(self.witness / "host.db", self.run, baseline.HOST)
+ 
+@@ -84,16 +82,6 @@
+         def admitted(draft, witnessed, prep=None):
+             return before_send is None or before_send(draft, witnessed, prep)
+ 
+-        def untraced(status):
+-            draft = produce(None, None)
+-            if not admitted(draft, False):
+-                return {"status": "HELD", "pre_reply": status}
+-            return {"status": status, "reply_id": send(draft)}
+-
+-        if not self.enabled:
+-            if require_correction:
+-                return {"status": "HELD", "pre_reply": "CAPTURE_OFF"}
+-            return untraced("OFF")
+         observed = False
+         prep = None
+         pre_reply = "NOT_REQUESTED" if catalog is None else "NOT_VERIFIED"
+@@ -106,9 +94,7 @@
+             # A repeated turn is owned by the application's idempotency handler.
+             raise ValueError("host request already witnessed; do not resend") from exc
+         except (sqlite3.Error, ValueError, OSError):
+-            if require_correction:
+-                return {"status": "HELD", "pre_reply": "UNKNOWN_WITNESS"}
+-            return untraced("UNKNOWN_WITNESS")
++            return {"status": "HELD", "pre_reply": "UNKNOWN_WITNESS"}
+ 
+         def abort_pending(reason):
+             if prep is None:
+@@ -140,7 +126,10 @@
+                 prep = self._cli("chat-begin", "--request", req, *scope, *options)
+             except (subprocess.SubprocessError, OSError, ValueError):
+                 pass
+-            correction = None if prep is None else prep["criterion_projection"].get("correction")
++            if prep is None:
++                settle()
++                return {"status": "HELD", "pre_reply": "PREPARATION_UNVERIFIED"}
++            correction = prep["criterion_projection"].get("correction")
+             if correction is not None:
+                 pre_reply = "SOURCE_VERIFIED"
+             if require_correction and correction is None:
+@@ -149,7 +138,7 @@
+                 return {"status": "HELD", "pre_reply": pre_reply}
+ 
+             try:
+-                draft = produce(correction, None if prep is None else prep["criterion_projection"])
++                draft = produce(correction, prep["criterion_projection"])
+                 if not admitted(draft, True, prep):
+                     abort_pending(GATE_HOLD_REASON)
+                     settle()
+diff -ruN r3-baseline/test_capture_window.py temporal_notepad_tracer/test_capture_window.py
+--- r3-baseline/test_capture_window.py	2026-12-23 11:31:59.000000000 -0500
++++ temporal_notepad_tracer/test_capture_window.py	2026-12-23 15:03:03.490445024 -0500
+@@ -276,6 +276,25 @@
+             self.assertEqual(out['turn_window_coverage'],{'matches':1,'eligible':2})
+             self.assertEqual(out['before_next_request_coverage'],{'matches':0,'eligible':1})
+ 
++    def test_manual_capture_no_off_or_implicit_materiality_exception(self):
++        with tempfile.TemporaryDirectory() as d:
++            base=Path(d);ledger=base/'bridge.sqlite'
++            with closing(Notepad(ledger)) as n:n.init('Bridge mandatory capture')
++            request=base/'request.json'
++            request.write_text(json.dumps({'room_id':'fixture-room','message':
++                {'channel':'chatgpt','author':'user','message_id':'ordinary',
++                 'content':{'text':'ordinary chat'}}}))
++            cmd=[sys.executable,'-B',str(ROOT/'manual_chat_hook.py'),'--db',str(ledger),'before']
++            before=ledger.read_bytes()
++            for args, env in [(['--automation','off'],dict(os.environ)),
++                              ([],{**os.environ, 'TRACER_MANUAL_AUTOMATION':'off'})]:
++                r=subprocess.run(cmd+args+['--request',str(request)],env=env,text=True,capture_output=True)
++                self.assertNotEqual(r.returncode,0)
++                self.assertEqual(ledger.read_bytes(),before)
++            env=dict(os.environ);env.pop('TRACER_MANUAL_AUTOMATION',None)
++            r=subprocess.run(cmd+['--request',str(request)],env=env,text=True,capture_output=True,check=True)
++            self.assertEqual(json.loads(r.stdout)['status'],'PREPARED')
++
+     def test_bridge_parks_unresolved_and_captures_next_direct_reply(self):
+         with tempfile.TemporaryDirectory() as d:
+             base=Path(d);ledger=base/'bridge.sqlite'
+@@ -296,7 +315,7 @@
+             def before(n):
+                 request=envelope(f'req-{n}.json','user',f'req{n}')
+                 ticket=base/f'ticket-{n}.json'
+-                ticket.write_text(json.dumps(call('before','--automation','on','--request',request)))
++                ticket.write_text(json.dumps(call('before','--request',request)))
+                 return ticket
+             t1=before(1)
+             top=envelope('top.json','aeon','rep1')
+diff -ruN r3-baseline/test_owned_chat_hooks.py temporal_notepad_tracer/test_owned_chat_hooks.py
+--- r3-baseline/test_owned_chat_hooks.py	2026-12-21 21:51:32.000000000 -0500
++++ temporal_notepad_tracer/test_owned_chat_hooks.py	2026-12-23 15:03:03.489932933 -0500
+@@ -87,17 +87,27 @@
+         temp = self.db.with_suffix('.away')
+         self.db.rename(temp)
+         r = self.turn('gap')
+-        self.assertEqual(r['status'],'CAPTURE_UNVERIFIED')
++        self.assertEqual(r['status'],'HELD')
++        self.assertEqual(r['pre_reply'],'PREPARATION_UNVERIFIED')
++        self.assertEqual(self.calls,[])
+         self.assertEqual(self.hooks.report()['turns'], {'gap':'unknown'})
+         temp.rename(self.db)
+         self.assertEqual(self.hooks.report()['turns'], {'gap':'gap'})
+ 
+-    def test_capture_off_leaves_no_id_or_ledger_change(self):
++    def test_capture_off_rejected_before_any_action(self):
+         before = self.db.read_bytes()
+-        self.hooks = ChatHooks(self.db, self.root/'off-witness',run='off',enabled=False)
+-        r = self.turn('off-id')
+-        self.assertEqual(r['status'],'OFF')
+-        self.assertFalse(self.hooks.witness.exists())
++        with self.assertRaisesRegex(ValueError, 'capture required'):
++            ChatHooks(self.db, self.root/'off-witness',run='off',enabled=False)
++        self.assertFalse((self.root/'off-witness').exists())
++        self.assertEqual(self.calls,[])
++        self.assertEqual(before,self.db.read_bytes())
++
++    def test_unavailable_witness_holds_before_generation(self):
++        self.hooks.witness.rename(self.root/'away-witness')
++        before=self.db.read_bytes()
++        result=self.turn('no-witness')
++        self.assertEqual(result,{'status':'HELD','pre_reply':'UNKNOWN_WITNESS'})
++        self.assertEqual(self.calls,[])
+         self.assertEqual(before,self.db.read_bytes())
+ 
+     def test_repeated_host_id_does_not_send_twice(self):

@@ -1,4 +1,4 @@
-"""Opt-in hooks for a serial, application-owned chat handler."""
+"""Mandatory capture within a serial, application-owned chat handler."""
 from dataclasses import dataclass
 import json
 import os
@@ -27,13 +27,11 @@ class ChatHooks:
     def __init__(self, ledger, witness, *, run, enabled):
         self.ledger = Path(ledger).resolve()
         self.witness = Path(witness).resolve()
-        if not isinstance(enabled, bool) or not isinstance(run, str) or not run:
-            raise ValueError("explicit Boolean capture setting and run name required")
-        self.run, self.enabled = run, enabled
+        if enabled is not True or not isinstance(run, str) or not run:
+            raise ValueError("capture required; valid run name required")
+        self.run = run
 
     def initialize_witness(self):
-        if not self.enabled:
-            raise ValueError("capture is off")
         self.witness.mkdir(mode=0o700, exist_ok=False)
         baseline.initialize(self.witness / "host.db", self.run, baseline.HOST)
 
@@ -84,16 +82,6 @@ class ChatHooks:
         def admitted(draft, witnessed, prep=None):
             return before_send is None or before_send(draft, witnessed, prep)
 
-        def untraced(status):
-            draft = produce(None, None)
-            if not admitted(draft, False):
-                return {"status": "HELD", "pre_reply": status}
-            return {"status": status, "reply_id": send(draft)}
-
-        if not self.enabled:
-            if require_correction:
-                return {"status": "HELD", "pre_reply": "CAPTURE_OFF"}
-            return untraced("OFF")
         observed = False
         prep = None
         pre_reply = "NOT_REQUESTED" if catalog is None else "NOT_VERIFIED"
@@ -106,9 +94,7 @@ class ChatHooks:
             # A repeated turn is owned by the application's idempotency handler.
             raise ValueError("host request already witnessed; do not resend") from exc
         except (sqlite3.Error, ValueError, OSError):
-            if require_correction:
-                return {"status": "HELD", "pre_reply": "UNKNOWN_WITNESS"}
-            return untraced("UNKNOWN_WITNESS")
+            return {"status": "HELD", "pre_reply": "UNKNOWN_WITNESS"}
 
         def abort_pending(reason):
             if prep is None:
@@ -140,7 +126,10 @@ class ChatHooks:
                 prep = self._cli("chat-begin", "--request", req, *scope, *options)
             except (subprocess.SubprocessError, OSError, ValueError):
                 pass
-            correction = None if prep is None else prep["criterion_projection"].get("correction")
+            if prep is None:
+                settle()
+                return {"status": "HELD", "pre_reply": "PREPARATION_UNVERIFIED"}
+            correction = prep["criterion_projection"].get("correction")
             if correction is not None:
                 pre_reply = "SOURCE_VERIFIED"
             if require_correction and correction is None:
@@ -149,7 +138,7 @@ class ChatHooks:
                 return {"status": "HELD", "pre_reply": pre_reply}
 
             try:
-                draft = produce(correction, None if prep is None else prep["criterion_projection"])
+                draft = produce(correction, prep["criterion_projection"])
                 if not admitted(draft, True, prep):
                     abort_pending(GATE_HOLD_REASON)
                     settle()

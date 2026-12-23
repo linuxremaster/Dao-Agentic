@@ -41,7 +41,7 @@ settings or mandatory use of the host itself.
 python3 -B -m unittest -v test_local_chat_host
 ```
 
-The test uses separate handler processes and two deterministic backend programs. The second gets an exact source-linked correction before generation despite receiving only a fresh request. It commits the corrected answer to the actual host database; an independent CLI read confirms the visible reply and the Tracer receipt matches. The test also checks an invalid correction is held, duplicate submission does not call the backend again, and capture-off creates no witness ID. This verifies the local path, not reasoning quality across real models or performance at swarm scale. This is one local, authorized workspace, not a shared service or a design for thousands of direct SQLite writers.
+The test uses separate handler processes and two deterministic backend programs. The second gets an exact source-linked correction before generation despite receiving only a fresh request. It commits the corrected answer to the actual host database; an independent CLI read confirms the visible reply and the Tracer receipt matches. The test also checks an invalid correction is held, duplicate submission does not call the backend again, and a legacy paused host does not generate or publish. This verifies the local path, not reasoning quality across real models or performance at swarm scale. This is one local, authorized workspace, not a shared service or a design for thousands of direct SQLite writers.
 
 ## Per-turn ACTIVE GATE acknowledgment
 
@@ -54,7 +54,7 @@ criterion/continuation options select them.
 
 The default backend protocol is now `ack-v1`. The adapter returns one JSON object,
 e.g. `{"text":"The proposed substantive reply","gate_ack":"NOT_NEEDED"}`.
-Evaluate the final draft within the same call. Only the text field is published.
+Evaluate the final draft within the same call. Invoke for every admitted turn. NEEDED/NOT_NEEDED determine review, never whether the invocation happens. Only the text field is published.
 An otherwise valid JSON reply with an omitted/invalid acknowledgment is MISSING.
 Legacy text adapters can use `--backend-output text`; their drafts are held as MISSING (the raw output is still accounted for).
 

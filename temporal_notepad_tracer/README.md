@@ -1,6 +1,6 @@
 # Temporal Notepad Tracer
 
-**For cohort audit:** [criterion-bound distribution](criterion-bound/START_HERE.md) packages the executable projection core, capture and pre-reply in one installable tree (owner policy context is supplied separately from [policy/](policy/)). [Audit guide](criterion-bound/AUDIT.md). Candidate revision: `criterion-bound-20261223-deterministic-gate-r3` (see [source and archive binding](../manifest.json)). It is a review candidate, not an in-place upgrade. The r11 release below remains available unchanged.
+**For cohort audit:** [criterion-bound distribution](criterion-bound/START_HERE.md) packages the executable projection core, capture and pre-reply in one installable tree (owner policy context is supplied separately from [policy/](policy/)). [Audit guide](criterion-bound/AUDIT.md). Candidate revision: `criterion-bound-20261223-invocation-invariant-r4` (see [source and archive binding](../manifest.json)). It is a review candidate, not an in-place upgrade. The r11 release below remains available unchanged.
 
 Optional [observed-history reconciliation and timing adapter](candidates/OBSERVED_HISTORY_RECONCILIATION.md) is separately tested and requires an authorized caller.
 
