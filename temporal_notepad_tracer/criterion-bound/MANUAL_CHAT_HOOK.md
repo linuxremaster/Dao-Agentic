@@ -1,18 +1,18 @@
-# Optional wrapper for manual Dot capture
+# Manual Dot capture entry: mandatory on invocation
 
 The wrapper automates preparation, closure and exact receipt verification when invoked. It does not call the model, send a reply, fetch Dot history, or receive a native turn event. The caller must supply request and visible reply JSON obtained independently from the host. Do not use draft text or a success acknowledgment as readback. Keep the ticket private: it contains the prepared view.
 
-With an initialized ledger, run before composing the reply:
+For every admitted turn using this path, run before composing the reply. Do not classify chat, materiality, or expected review need before deciding whether to invoke it:
 
 ```sh
 umask 077
-python3 -B manual_chat_hook.py before --automation on --request request.json > ticket.json
+python3 -B manual_chat_hook.py before --request request.json > ticket.json
 # Use the prepared view; supply a criterion or exact existing criterion reference if needed.
 # After the host has sent the reply, fetch its actual visible message JSON:
 python3 -B manual_chat_hook.py after --ticket ticket.json --reply visible-reply.json
 ```
 
-Default is off for this optional wrapper, not for the existing Dot or local host. Set `TRACER_MANUAL_AUTOMATION=on` for repeated use by a caller; `before --automation off` overrides it for one turn without reading the request or writing the ledger. A turn's mode is fixed by its ticket. If a prepared turn cannot be finished, `abort --ticket ticket.json` records a discontinuation rather than inventing a receipt. Off has no turn ID and no ledger write. Run serially per ledger. Optional pre-send criterion review remains a separate action; `MATCH` is receipt verification, not evidence of improved judgment or comprehensive coverage.
+Every new preparation requires capture. `--automation on` remains compatible; `--automation off` and legacy environment value off are rejected rather than treated as successful invocation. If a prepared turn cannot be finished, `abort --ticket ticket.json` records a discontinuation rather than inventing a receipt. Historic off tickets are not new preparations. Run serially per ledger. Substantive review is conditional on the actual gate result; the invocation is not conditional. `MATCH` verifies the receipt, not judgment or comprehensive coverage.
 
 For host-verified pairing, send a direct reply to the request, then fetch the host record. The hook checks `reply_to_id` against the prepared request ID before any receipt or closure write. A top-level reply without a parent, a reply to a different message, a missing or unreadable reply, or a matching thread root alone does not close as captured. The default `after` parks an open preparation, returns `PARKED_UNRESOLVED` with its reason, and exits 2. This frees the serial ledger for the next capture without inventing a reply. Add `--keep-open` only when deliberately waiting for exact host evidence; it returns `PAIRING_UNRESOLVED` and exits 2. The caller must not invent or normalize a parent into a match. This is evidence from the host's readback, not an automatic Dot trigger.
 

@@ -276,6 +276,25 @@ class CaptureWindow(unittest.TestCase):
             self.assertEqual(out['turn_window_coverage'],{'matches':1,'eligible':2})
             self.assertEqual(out['before_next_request_coverage'],{'matches':0,'eligible':1})
 
+    def test_manual_capture_no_off_or_implicit_materiality_exception(self):
+        with tempfile.TemporaryDirectory() as d:
+            base=Path(d);ledger=base/'bridge.sqlite'
+            with closing(Notepad(ledger)) as n:n.init('Bridge mandatory capture')
+            request=base/'request.json'
+            request.write_text(json.dumps({'room_id':'fixture-room','message':
+                {'channel':'chatgpt','author':'user','message_id':'ordinary',
+                 'content':{'text':'ordinary chat'}}}))
+            cmd=[sys.executable,'-B',str(ROOT/'manual_chat_hook.py'),'--db',str(ledger),'before']
+            before=ledger.read_bytes()
+            for args, env in [(['--automation','off'],dict(os.environ)),
+                              ([],{**os.environ, 'TRACER_MANUAL_AUTOMATION':'off'})]:
+                r=subprocess.run(cmd+args+['--request',str(request)],env=env,text=True,capture_output=True)
+                self.assertNotEqual(r.returncode,0)
+                self.assertEqual(ledger.read_bytes(),before)
+            env=dict(os.environ);env.pop('TRACER_MANUAL_AUTOMATION',None)
+            r=subprocess.run(cmd+['--request',str(request)],env=env,text=True,capture_output=True,check=True)
+            self.assertEqual(json.loads(r.stdout)['status'],'PREPARED')
+
     def test_bridge_parks_unresolved_and_captures_next_direct_reply(self):
         with tempfile.TemporaryDirectory() as d:
             base=Path(d);ledger=base/'bridge.sqlite'
@@ -296,7 +315,7 @@ class CaptureWindow(unittest.TestCase):
             def before(n):
                 request=envelope(f'req-{n}.json','user',f'req{n}')
                 ticket=base/f'ticket-{n}.json'
-                ticket.write_text(json.dumps(call('before','--automation','on','--request',request)))
+                ticket.write_text(json.dumps(call('before','--request',request)))
                 return ticket
             t1=before(1)
             top=envelope('top.json','aeon','rep1')

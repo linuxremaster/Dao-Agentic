@@ -73,7 +73,7 @@ Use a **dedicated initialized ledger**, not the database of another running agen
 
    ```sh
    umask 077
-   python3 -B manual_chat_hook.py before --automation on --request request.json \
+   python3 -B manual_chat_hook.py before --request request.json \
      --criterion 'State the next verified action' > ticket.json
    ```
 
@@ -87,7 +87,7 @@ Use a **dedicated initialized ledger**, not the database of another running agen
 
    **Expected:** `status: MATCH`, `request_pairing: HOST_PARENT_MATCH`, and a finish event. Optionally pass `--send-receipt send.json` to index the host acceptance separately. The collector still shows review as not recorded if none occurred.
 
-Set `TRACER_MANUAL_AUTOMATION=on` for a caller that invokes this bridge repeatedly, or use the flag on each new turn. **Neither enables an unattended pre-reply hook in an existing Dot.** That requires a host or integration that calls the bridge before generation. If you cannot obtain the exact host envelopes, use the local host for your first run instead of fabricating them.
+Invoke preparation on every admitted request, before evaluating whether deeper review is needed. Off configuration is rejected. **This does not install an unattended native Dot hook.** The host or caller still must invoke the bridge before generation. If you cannot obtain the exact host envelopes, use the local host for your first run instead of fabricating them.
 
 ## 4. Recover without resending
 
