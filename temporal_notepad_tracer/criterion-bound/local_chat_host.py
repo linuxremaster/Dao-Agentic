@@ -526,6 +526,7 @@ def submit(space, args):
                        'gate_check': {'instruction': ACK_PROMPT,
                                       'criterion': criterion if criterion is not None else args.criterion,
                                       'criterion_identity': scoped.get('criterion_identity') if scoped else None,
+                                      'criterion_provenance': scoped.get('criterion_provenance') if scoped else None,
                                       'criterion_unavailable': pending_ack['unavailable'],
                                       'reply_format': args.backend_output}}
             wire=json.dumps(payload)

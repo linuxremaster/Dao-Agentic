@@ -186,6 +186,9 @@ def projected_packet(events, prep):
     packet = prep['packet']
     binding = identity_at(events, criterion_anchor(prep, packet.get('prior_criterion')))
     output = {**packet, 'criterion_identity': binding} if binding else dict(packet)
+    from evidence_authority import selection, criterion_provenance
+    output['criterion_selection'] = selection(prep)
+    output['criterion_provenance'] = criterion_provenance(events[:prep['seq']], criterion_anchor(prep, packet.get('prior_criterion')))
     # Historical validation stays available through event/raw-event; don't surface old prompts.
     output.pop('epistemic_gate', None)
     output.pop('kernel', None)
@@ -203,6 +206,8 @@ def projected_packet(events, prep):
         if record.get('correction') is not None:
             output['criterion_projection']['history_selection'] = 'EXPLICIT'
         output['criterion_projection']['supplied_inputs'] = output['criterion_projection'].pop('current_inputs')
+        # Carry the same status to consumers that receive only this projection.
+        output['criterion_projection']['criterion_provenance'] = output['criterion_provenance']
     return output
 
 
@@ -934,6 +939,18 @@ class Notepad:
                     if version == VERSION:
                         expected['previous_inference'] = previous_inference(closure)
                     check(encode(packet) == encode(expected), 'packet/event mismatch')
+                if 'criterion_selection' in e:
+                    selection = e['criterion_selection']
+                    check(isinstance(selection, dict) and set(selection)=={'mode'}, 'invalid selection fields')
+                    mode=selection['mode']
+                    status=e['declaration']['status']
+                    check((status=='DECLARED' and mode in ('DECLARED','REVISION')) or
+                          (status=='RELEASED' and mode=='RELEASED') or
+                          (status=='NO_NEW_DECLARATION' and mode in ('RETAINED','CAPTURE_ONLY','EXPLICIT_CONTINUATION')), 'invalid selection/declaration')
+                    check(mode!='EXPLICIT_CONTINUATION' or prior and prior['status']=='DECLARED', 'unbound continuation')
+                    if mode in ('DECLARED','REVISION'):
+                        relation=e.get('criterion_identity',{}).get('relation')
+                        check((mode=='REVISION')==(relation=='revise'), 'selection/identity mismatch')
                 if 'criterion_projection' in e:
                     check(version == VERSION, 'criterion projection requires current format')
                     p = e['criterion_projection']
@@ -981,6 +998,7 @@ class Notepad:
         return prepared, completed, closed, prior, pending, closure
 
     def _view(self, events, replay=None):
+        from evidence_authority import criterion_provenance
         prepared, completed, closed, prior, pending, closure = self._replay(events) if replay is None else replay
         return {'original_run_purpose': events[0]['purpose'], 'current_purpose': None,
                 'current_question': None, 'unresolved_distinction': None,
@@ -990,6 +1008,7 @@ class Notepad:
                 'current_declaration': {'status': 'NO_NEW_DECLARATION', 'value': None},
                 'prior_criterion': prior,
                 'active_criterion_identity': identity_at(events, criterion_anchor(prepared, prior) if pending else prior),
+                'criterion_provenance': criterion_provenance(events, criterion_anchor(prepared, prior) if pending else prior),
                 'latest_preparation_declaration': historical(prepared),
                 'turn': prepared['turn'] if prepared else 0,
                 'pending': pending, 'latest_preparation_ref': prepared['seq'] if prepared else None,
@@ -1070,7 +1089,7 @@ class Notepad:
                                 'comparison': c['arguments']['relationship'] if matched else 'NOT_RECORDED'})
         return {'through_event': events[-1]['seq'], 'rows': rows, 'local_actions': actions}
 
-    def begin(self, blocks, current=KEEP, feedback=True, *, purpose=None, purpose_source=None, observations=None, recover=None, cycles=None, academic_urls=None, revise_criterion_ref=None, continue_criterion_ref=None, projection_sources=None, correction_card=None, bridge_request_id=None):
+    def begin(self, blocks, current=KEEP, feedback=True, *, purpose=None, purpose_source=None, observations=None, recover=None, cycles=None, academic_urls=None, revise_criterion_ref=None, continue_criterion_ref=None, projection_sources=None, correction_card=None, bridge_request_id=None, selection_mode=None):
         manifest(blocks)
         check(not any(b['id'].startswith('academic:') for b in blocks), 'academic source IDs reserved for host retrieval')
         urls = [] if academic_urls is None else academic_urls
@@ -1098,6 +1117,12 @@ class Notepad:
                       and prior['status'] == 'DECLARED' and prior['event_ref'] == continue_criterion_ref,
                       'continuation must name the exact governing declaration')
             d = declaration(current)
+            mode = ('REVISION' if revise_criterion_ref is not None else
+                    'DECLARED' if d['status']=='DECLARED' else
+                    'RELEASED' if d['status']=='RELEASED' else
+                    'EXPLICIT_CONTINUATION' if continue_criterion_ref is not None else 'RETAINED')
+            check(selection_mode is None or (selection_mode=='CAPTURE_ONLY' and mode=='RETAINED'), 'invalid selection mode')
+            mode = selection_mode or mode
             ident = new_identity(events, prior, d, revise_criterion_ref)
             purpose = purpose_record(blocks, purpose, purpose_source)
             links = observation_links(events, blocks, [] if observations is None else observations)
@@ -1126,7 +1151,7 @@ class Notepad:
             data = {'turn': packet['turn'], 'declaration': d, 'manifest': m,
                     'comparisons': comparisons, 'packet': packet, 'purpose': purpose,
                     'observations': links, 'feedback_selections': selections, 'cycle_selections': cycle_selections,
-                    'academic_receipts': receipts, **({'criterion_identity': ident} if ident else {})}
+                    'academic_receipts': receipts, 'criterion_selection': {'mode':mode}, **({'criterion_identity': ident} if ident else {})}
             data['criterion_projection'] = criterion_projection(
                 events, {**data, 'seq': len(events) + 1, 'kind': 'begin', 'format_version': VERSION},
                 prior, [] if projection_sources is None else projection_sources, correction_card)

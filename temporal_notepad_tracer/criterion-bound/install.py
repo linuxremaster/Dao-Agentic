@@ -18,9 +18,9 @@ import zipfile
 from datetime import datetime, timezone
 
 ROOT = Path(__file__).resolve().parent
-PIN = '1707e2ed56baf09cb46d3fe0eea137d6544b9b391d62af2fd49e68a6de29a7c8'
+PIN = 'b6584b95b9d78e60705735cb703769c309c96e7b060020d6a4b918160c2211a1'
 INVENTORY = 'BUNDLE_SHA256SUMS.txt'
-BASE = ('runtime', 'seed', 'history', 'install.py', 'START_HERE.md', 'LICENSE',
+BASE = ('R1_CANDIDATE.md', 'test_r1_authority.py', 'test_r1_corrections.py', 'test_r1_c2_review.py', 'runtime', 'seed', 'history', 'install.py', 'START_HERE.md', 'LICENSE',
         'tracer', 'chat_feedback.py', 'codex_feedback_hook.py', 'CODEX_HOOKS.md',
         'codex-hooks.example.json', 'policy', 'AUDIT.md', 'owned_chat_hooks.py',
         'OWNED_CHAT_HOOKS.md', 'test_owned_chat_hooks.py',
