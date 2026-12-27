@@ -4,7 +4,8 @@ import json
 from pathlib import Path
 from types import SimpleNamespace
 
-from chat_feedback import Notepad, PROPOSAL, bindings, message, readback, require, timestamp
+from chat_feedback import Notepad, NAME, PROPOSAL, bindings, message, readback, require, timestamp
+import evidence_authority as authority
 
 SCHEMA = 'turn-evidence-index/v3'
 PARK_REASON = 'Manual wrapper parked unresolved reply for later host readback'
@@ -67,7 +68,8 @@ def collect(n, request_id, *, request=None, sent=None, visible=None, local_reply
             steps['request']=item('LEDGER_ONLY',prep)
         proj=prep.get('criterion_projection', {})
         steps['preparation']=item('RECORDED',prep,criterion=proj.get('criterion_identity'),
-                                  history_selection=proj.get('history_selection'))
+                                  history_selection=proj.get('history_selection'),
+                                  selection=authority.selection(prep))
         card=proj.get('correction')
         steps['correction']=(item('SOURCE_PAIR_RECORDED',prep,source_refs=[
             card[x]['finish_event'] for x in ('mistake','correction')])
@@ -80,33 +82,43 @@ def collect(n, request_id, *, request=None, sent=None, visible=None, local_reply
                               'ABORTED' if end else 'OPEN',end)
     start, received = None,None
     if prep:
-        pairs=[(a,b) for a,b in bindings(events) if a['action']['target_preparation_ref']==prep['seq']]
-        require(len(pairs)<=1, 'ambiguous visible reply binding')
-        start,received=next(iter(pairs),(None,None))
-        if start:
-            require(start['action']['arguments'].get('request_id')==request_id, 'receipt request conflict')
+        pairs=[(a,b) for a,b in authority.pairs(events,NAME) if a['action']['target_preparation_ref']==prep['seq']]
+        start,received=pairs[0] if len(pairs)==1 else (None,None)
+        body=end['response'] if end and end['kind']=='finish' else None
+        qualified_receipt=authority.receipt(events,prep,body=body)
+        receipt_id=(start['action']['arguments'].get('reply_id') if start and isinstance(start['action']['arguments'],dict) else None)
+        host_time=(received['action']['result'].get('host_sent_at')
+                   if qualified_receipt['status']=='COMPLETE' else None)
         results={e['action']['start_ref']:e for e in events if e['kind']=='action_result'}
+        v=authority.review(events,prep,body,host_time,receipt_id)
+        steps['proposal']=item('RECORDED' if v['start'] else 'NOT_RECORDED',v['start'])
+        steps['review']=item('RECORDED' if v['status']=='QUALIFIED' else v['status'],v['result'],
+                             disposition=v['disposition'],reason=v['reason'],causal_status=v['causal_status'],
+                             retrospective_refs=v['retrospective_refs'])
+        if len(pairs)>1 or qualified_receipt['status']=='INVALID':
+            refs=[e for a,b in pairs for e in (a,b) if e]
+            steps['readback']=item('AMBIGUOUS' if len(pairs)>1 else 'RECEIPT_UNVERIFIED',*refs,
+                                  receipt_status=qualified_receipt['status'],reason=qualified_receipt['reason'])
         for e in events:
             if e['kind']!='action_start' or e['action']['target_preparation_ref']!=prep['seq']:
                 continue
             action=e['action']
             result=results.get(e['seq'])
-            if action['name']==PROPOSAL:
-                steps['proposal']=item('RECORDED',e)
-                steps['review']=item('RECORDED' if result else 'UNREVIEWED',result)
             if action['name']==RECOVERY_ACTION:
+                arguments=action['arguments'] if isinstance(action['arguments'],dict) else {}
                 steps['recovery']=item('RECOVERED_RETROSPECTIVELY'
-                    if result and result['action']['status']=='RETURNED' else 'RECOVERY_OPEN',
-                    e,result,reply_id=action['arguments'].get('reply_id'),park_ref=action['arguments'].get('park_ref'))
+                    if authority.recovery(events,prep,e,result)['status']=='QUALIFIED' else 'RECOVERY_UNVERIFIED',
+                    e,result,reply_id=arguments.get('reply_id'),park_ref=arguments.get('park_ref'))
             if action['name']==LOCAL_GATE_RESUME:
+                arguments=action['arguments'] if isinstance(action['arguments'],dict) else {}
                 steps['recovery']=item('LOCAL_RESUME_RECORDED'
-                    if result and result['action']['status']=='RETURNED' else 'RECOVERY_OPEN',
-                    e,result,reply_id=action['arguments'].get('reply_id'),
-                    hold_ref=action['arguments'].get('hold_ref'))
+                    if authority.recovery(events,prep,e,result)['status']=='QUALIFIED' else 'RECOVERY_UNVERIFIED',
+                    e,result,reply_id=arguments.get('reply_id'),hold_ref=arguments.get('hold_ref'))
             if action['origin']=='LOCAL_EXECUTION':
                 out['local_actions'].append(item(result['action']['status'] if result else 'OPEN',e,result,
                      returncode=(result['action'].get('result') or {}).get('returncode') if result else None))
-    bound = start['action']['arguments']['reply_id'] if start else None
+    bound = (receipt_id if start and
+             qualified_receipt['status'] in ('STARTED','RETURNED','COMPLETE') else None)
     if sent:
         try:
             ack=json.loads(Path(sent).read_text(encoding='utf-8'))
@@ -127,8 +139,10 @@ def collect(n, request_id, *, request=None, sent=None, visible=None, local_reply
                            id_binding='MATCH' if bound==local_reply.reply_id else 'UNBOUND' if not bound else 'CONFLICT')
     elif start:
         steps['send']=item('OUTCOME_UNKNOWN',start,reply_id=bound,id_binding='LEDGER_ONLY')
-    if received:
-        steps['readback']=item('LEDGER_RECEIPT_ONLY',start,received)
+    if received and qualified_receipt['status']!='INVALID':
+        steps['readback']=item('LEDGER_RECEIPT_ONLY' if qualified_receipt['status']=='COMPLETE'
+                              else 'RECEIPT_UNVERIFIED',start,received,
+                              receipt_status=qualified_receipt['status'],reason=qualified_receipt['reason'])
     if visible or local_reply:
         if local_reply:
             require(local_reply.request_id==request_id, 'local visible reply belongs to another request')

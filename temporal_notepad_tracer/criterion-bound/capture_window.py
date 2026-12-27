@@ -8,6 +8,7 @@ from pathlib import Path
 import sqlite3
 
 from chat_feedback import Notepad, bindings, require, sha, timestamp
+import evidence_authority as authority
 from turn_collector import LOCAL_GATE_RESUME, RECOVERY_ACTION
 
 SCHEMA = 'tracer-host-window/v1'
@@ -64,10 +65,17 @@ def records(ledger):
     active=defaultdict(list)
     retrospective=defaultdict(list)
     reply_owners=defaultdict(set)
-    for e,res in bindings(events):
+    claims=authority.occurrence_claims(events)
+    for c in claims:
+        reply_owners[c['reply_id']].add(c['request_id'])
+    for c in claims:
+        e,res=c['start'],c['result']
+        if e['action']['name']!=authority.RECEIPT:continue
         a=e['action']; x=a['arguments']; ref=a['target_preparation_ref']
         prep=events[ref-1]
-        block=prep['packet']['context'][0]
+        blocks=prep['packet']['context']
+        if not blocks:continue
+        block=blocks[0]
         req,rep=x.get('request_id'),x.get('reply_id')
         if not identifier(req) or not identifier(rep) or block.get('id')!=req or block.get('role')!='user':
             continue
@@ -75,29 +83,33 @@ def records(ledger):
         r=res['action'] if res else {}
         out=r.get('result',{})
         h=x.get('body_sha256')
-        verified=(f is not None and isinstance(out,dict) and r.get('status')=='RETURNED'
-                  and a.get('origin')==r.get('origin')=='PARTICIPANT_IMPORTED'
-                  and out.get('message_id')==rep and out.get('body_sha256')==h==sha(f['response']))
-        reply_owners[rep].add(req)
+        qualified=authority.receipt(events,prep,rep,f['response'] if f else None)
+        verified=qualified['status']=='COMPLETE'
+        if verified:
+            out={**out,'observation_time_status':authority.timing(qualified)['status']}
         active[req].append((rep,prep,e,res,f,out,verified))
-    for e in events:
-        if e['kind']!='action_start':
-            continue
+    for c in claims:
+        e,res=c['start'],c['result']
         a=e['action']
         if a['name'] not in (RECOVERY_ACTION,LOCAL_GATE_RESUME):
             continue
-        x=a['arguments']; req,rep=x.get('request_id'),x.get('reply_id')
+        x=a['arguments']
+        if not isinstance(x,dict):continue
+        req,rep=x.get('request_id'),x.get('reply_id')
         res=results.get(e['seq'])
         out=res['action'].get('result',{}) if res else {}
         if not (identifier(req) and identifier(rep) and res and res['action']['status']=='RETURNED'
                 and isinstance(out,dict) and isinstance(out.get('visible_text'),str)):
             continue
         prep=events[a['target_preparation_ref']-1]
-        block=prep['packet']['context'][0]
+        blocks=prep['packet']['context']
+        if not blocks:continue
+        block=blocks[0]
         h=x.get('released_sha256') if a['name']==LOCAL_GATE_RESUME else x.get('body_sha256')
-        if block.get('id')==req and block.get('role')=='user' and sha(out['visible_text'])==h:
+        if authority.recovery(events,prep,e,res)['status']=='QUALIFIED':
+            # Compatible partial capture and recovery describe one occurrence.
+            active[req]=[m for m in active[req] if m[0]!=rep]
             retrospective[req].append((rep,res['seq'],h))
-            reply_owners[rep].add(req)
     return active,retrospective,reply_owners,preparations,events[-1]['seq'] if events else None
 
 
@@ -125,6 +137,8 @@ def classify(row, matches, recoveries, owners, prepared, grace, *, host_body=Non
     if host_body is not None and host_body!=sha(finish['response']):
         return 'PUBLISHED_BODY_MISMATCH',None
     anchor=finish['seq']
+    if out.get('observation_time_status')=='CONFLICT':
+        return 'MATCH_TIMING_UNKNOWN',anchor
     req_time=timestamp(row['request_at'])
     reply_time=timestamp(row['reply_at'])
     prior=timestamp(prep.get('time'))

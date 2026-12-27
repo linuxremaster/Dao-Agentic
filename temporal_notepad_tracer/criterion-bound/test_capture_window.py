@@ -51,11 +51,13 @@ class CaptureWindow(unittest.TestCase):
                                                            'host_sent_at':stamp(i*20+5)})
                     n.finish(p['turn'],body)
                 at(82);p=n.begin(block(4));prep=n.history()[-1]['seq']
-                at(83);n.abort(p['turn'],'Explicit synthetic park')
+                from evidence_authority import PARK
+                at(83);n.abort(p['turn'],PARK);park=n.history()[-1]['seq']
                 at(120);body='recovered'
                 start=n.import_action_start(prep,RECOVERY_ACTION,
-                                            {'request_id':'req4','reply_id':'rep4','body_sha256':sha(body)})
-                n.import_action_result(start,'RETURNED',{'visible_text':body})
+                                            {'request_id':'req4','reply_id':'rep4','body_sha256':sha(body),
+                                             'park_ref':park,'room_id':'fixture','direct_parent':'req4'})
+                n.import_action_result(start,'RETURNED',{'visible_text':body,'pairing':'HOST_PARENT_MATCH'})
             document=manifest(row(1,'ORDER_REVIEWED'),row(2),row(3),row(4),row(5),
                               row(6,'UNKNOWN'),row(7,'OPTED_OUT'))
             input_path=tmp/'window.json';input_path.write_text(json.dumps(document))

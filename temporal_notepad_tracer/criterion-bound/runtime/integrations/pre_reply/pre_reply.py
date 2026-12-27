@@ -30,7 +30,8 @@ def verify(db, source, floor):
     require(type(start) is int and 0 < start < end)
     b = event(db, start)
     require(b["kind"] == "begin" and b["turn"] == f["turn"])
-    user, = [b["manifest"][0]]
+    require(isinstance(b.get('manifest'),list) and bool(b['manifest']))
+    user = b["manifest"][0]
     require(user["role"] == "user")
     if role == "user":
         require(user["id"] == uid)

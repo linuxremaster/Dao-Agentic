@@ -1,0 +1,7 @@
+test_managed_tokenizer_clean_snapshot_restore (test_token_accounting.TokenAccounting.test_managed_tokenizer_clean_snapshot_restore) ... ok
+test_offline_real_reference_tokenizer_if_available (test_token_accounting.TokenAccounting.test_offline_real_reference_tokenizer_if_available) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 16.393s
+
+OK

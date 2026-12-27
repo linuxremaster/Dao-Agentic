@@ -76,7 +76,8 @@ def reconcile(root, run="demo", ledger=None):
 
     try:
         if ledger is not None:
-            saved = verified_ledger_receipts(ledger, {key for key, _, _ in seen})
+            uncertain=set()
+            saved = verified_ledger_receipts(ledger, {key for key, _, _ in seen}, uncertain=uncertain)
             evidence = "available"
         else:
             receipt_run, (rows,) = read(root / "receipts.db", [
@@ -91,7 +92,7 @@ def reconcile(root, run="demo", ledger=None):
         evidence = "unknown_receipts"
 
     turns = {
-        key: ("unknown" if evidence != "available" else
+        key: ("unknown" if evidence != "available" or ledger is not None and key in uncertain else
               "captured" if key in saved else
               "gap" if settled else "pending")
         for key, settled, epoch in seen
@@ -103,43 +104,34 @@ def reconcile(root, run="demo", ledger=None):
     ], "turns": turns, "witness_epoch": {key: epoch for key, _, epoch in seen}}
 
 
-def verified_ledger_receipts(path, witnessed):
+def verified_ledger_receipts(path, witnessed, *, uncertain=None):
     # Read only independently witnessed IDs. No criterion is needed to record a turn.
     import sys
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
     from notepad import Notepad
-    import hashlib
+    import evidence_authority as authority
     n = Notepad(path, readonly=True)
     try:
         events = n.history()
         n._replay(events)
     finally:
         n.close()
-    eligible = {}
-    finished = {e['turn']: e for e in events if e['kind'] == 'finish'}
-    results = {e['action']['start_ref']: e['action'] for e in events if e['kind'] == 'action_result'}
+    eligible=set();by_request={}
     for e in events:
-        if e['kind'] != 'action_start' or e['action']['name'] != 'chatgpt_visible_reply':
+        if e['kind']!='begin':continue
+        try:req=authority.request(e)
+        except (ValueError,KeyError,TypeError,IndexError):continue
+        if req in witnessed:by_request.setdefault(req,[]).append(e)
+    for req,preps in by_request.items():
+        if len(preps)!=1:
+            if uncertain is not None:uncertain.add(req)
             continue
-        a = e['action']
-        req = a['arguments'].get('request_id')
-        if req not in witnessed:
-            continue
-        prep = events[a['target_preparation_ref'] - 1]
-        f = finished.get(prep['turn'])
-        r = results.get(e['seq'])
-        blocks = prep['packet']['context']
-        if not (f and r and blocks and blocks[0]['role'] == 'user' and blocks[0]['id'] == req):
-            continue
-        h = hashlib.sha256(f['response'].encode()).hexdigest()
-        if (a['origin'] == r['origin'] == 'PARTICIPANT_IMPORTED' and r['status'] == 'RETURNED'
-                and a['arguments'].get('body_sha256') == h
-                and {k: v for k, v in r['result'].items() if k != 'host_sent_at'}
-                == {'message_id': a['arguments'].get('reply_id'), 'body_sha256': h}):
-            eligible[req] = eligible.get(req, 0) + 1
-    if any(n != 1 for n in eligible.values()):
-        raise ValueError("ambiguous receipt")
-    return set(eligible)
+        p=preps[0];ends=authority.closures(events,p)
+        body=ends[0]['response'] if len(ends)==1 and ends[0]['kind']=='finish' else None
+        rec=authority.receipt(events,p,body=body)
+        if rec['status']=='COMPLETE':eligible.add(req)
+        elif rec['status']=='INVALID' and uncertain is not None:uncertain.add(req)
+    return eligible
 
 
 DEMO = [

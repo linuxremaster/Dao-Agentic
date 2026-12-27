@@ -70,81 +70,42 @@ def begin(n, args):
         if ref not in refs:
             refs.append(ref)
     continued = getattr(args, 'continue_criterion', None)
+    import inspect
+    selection=({'selection_mode':'CAPTURE_ONLY'} if getattr(args,'capture_only',False)
+               and 'selection_mode' in inspect.signature(n.begin).parameters else {})
     return n.begin(blocks, KEEP if continued is not None or getattr(args, 'capture_only', False) else args.criterion, feedback=False,
                    cycles=args.recover_sequence, continue_criterion_ref=continued,
                    revise_criterion_ref=getattr(args, 'revise_criterion_ref', None), projection_sources=refs,
-                   correction_card=select_correction(args.correction_catalog, args.correction_key))
+                   correction_card=select_correction(args.correction_catalog, args.correction_key),**selection)
+
+
+def _primary():
+    # Use this bridge's adapter with the already imported, explicitly selected
+    # core. This does not replace or promote that runtime's Notepad implementation.
+    companion=Path(__file__).resolve().parents[2]
+    require((companion/'protocol_bridge.py').is_file(), 'bridge companion is missing')
+    sys.path.insert(0,str(companion))
+    import protocol_bridge
+    return protocol_bridge
 
 
 def bindings(events):
-    results = {e['action']['start_ref']: e for e in events if e['kind'] == 'action_result'}
-    for event in events:
-        if event['kind'] == 'action_start' and event['action']['name'] == NAME:
-            yield event, results.get(event['seq'])
+    return _primary().bindings(events)
 
 
-def finish(n, args):
-    ident, body = message(args.reply, 'aeon')
-    note = Path(args.next_inference_note).read_bytes().decode('utf-8') if args.next_inference_note is not None else None
-    state = n.state()
-    events = n.history()
-    prepares = [e for e in events if e['kind'] == 'begin' and e['turn'] == args.turn]
-    require(len(prepares) == 1, 'unknown or ambiguous preparation')
-    prep = prepares[0]
-    endings = [e for e in events if e.get('turn') == args.turn and e['kind'] in ('finish', 'abort')]
-    require(not endings or (len(endings) == 1 and endings[0]['kind'] == 'finish'
-                            and endings[0]['response'] == body), 'conflicting or aborted closure')
-    require(endings or (state['pending'] and state['turn'] == args.turn), 'no matching pending turn')
-    require(note is None or not endings or endings[0].get('next_inference_note') == note,
-            'note conflicts with recorded closure')
-    first = prep['packet']['context'][0]
-    require(first['role'] == 'user' and first['id'] == args.request_id, 'reply request does not match preparation')
-    pairs = list(bindings(events))
-    matching = [(a, b) for a, b in pairs if a['action']['arguments'].get('reply_id') == ident
-                or a['action']['target_preparation_ref'] == prep['seq']]
-    refs = {'request_id': args.request_id, 'reply_id': ident, 'body_sha256': sha(body)}
-    require(len(matching) <= 1, 'ambiguous reply binding')
-    if matching:
-        start, result = matching[0]
-        require(start['action']['arguments'] == refs and start['action']['target_preparation_ref'] == prep['seq'],
-                'reply ID or body conflicts with the recorded binding')
-    else:
-        require(not endings, 'cannot attach a new reply binding retrospectively')
-        start = {'seq': n.import_action_start(prep['seq'], NAME, refs)}
-        result = None
-    expected = {'message_id': ident, 'body_sha256': sha(body)}
-    if result is None:
-        n.import_action_result(start['seq'], 'RETURNED', expected)
-    else:
-        require(result['action']['status'] == 'RETURNED' and {k: v for k, v in result['action']['result'].items() if k != 'host_sent_at'} == expected,
-                'stored result conflicts with supplied reply')
-    completed = [e for e in n.history() if e['kind'] == 'finish' and e['turn'] == args.turn]
-    if not completed:
-        n.finish(args.turn, body, **({'next_inference_note': note} if note is not None else {}))
-        completed = [e for e in n.history() if e['kind'] == 'finish' and e['turn'] == args.turn]
-    require(len(completed) == 1 and completed[0]['response'] == body, 'recorded finish differs from reply')
-    return readback(n, args, observed=(ident, body))
+def finish(n,args):
+    from types import SimpleNamespace
+    values=vars(args).copy()
+    values['_strict_note_conflicts']=True
+    values['_capture_only']=True
+    values['next_inference_note']=(Path(args.next_inference_note).read_bytes().decode('utf-8')
+                                   if args.next_inference_note is not None else None)
+    return _primary().finish(n,SimpleNamespace(**values))
 
 
-def readback(n, args, observed=None):
-    ident, body = observed if observed is not None else message(args.reply, 'aeon')
-    events = n.history()
-    n.state()  # validate recorded history without changing it
-    starts = [(a,b) for a,b in bindings(events) if a['action']['arguments'].get('reply_id') == ident]
-    if not starts:
-        return {'reply_id': ident, 'status': 'NO_BOUND_RECORD'}
-    require(len(starts) == 1, 'ambiguous reply binding')
-    start, result = starts[0]
-    turn = start['action']['turn']
-    ends = [e for e in events if e['kind'] == 'finish' and e['turn'] == turn]
-    if not result or not ends:
-        return {'reply_id': ident, 'status': 'INCOMPLETE'}
-    require(len(ends) == 1 and start['action']['arguments']['body_sha256'] == sha(body)
-            and result['action']['status'] == 'RETURNED'
-            and {k: v for k, v in result['action']['result'].items() if k != 'host_sent_at'} == {'message_id': ident, 'body_sha256': sha(body)}
-            and ends[0]['response'] == body, 'record differs from supplied reply')
-    return {'reply_id': ident, 'request_id': start['action']['arguments']['request_id'],
-            'finish_event': ends[0]['seq'], 'status': 'MATCH'}
+def readback(n,args,observed=None):
+    # Preserve legacy two-field observed API; root adds optional host timing.
+    return _primary().readback(n,args,observed=(*observed,None) if observed else None)
 
 
 def main():

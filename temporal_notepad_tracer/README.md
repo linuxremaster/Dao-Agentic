@@ -1,6 +1,6 @@
 # Temporal Notepad Tracer
 
-**For cohort audit:** [criterion-bound distribution](criterion-bound/START_HERE.md) packages the executable projection core, capture and pre-reply in one installable tree (owner policy context is supplied separately from [policy/](policy/)). [Audit guide](criterion-bound/AUDIT.md). Candidate revision: `criterion-bound-20261223-invocation-invariant-r4` (see [source and archive binding](../manifest.json)). It is a review candidate, not an in-place upgrade. The r11 release below remains available unchanged.
+**Accepted R1 source:** [criterion-bound distribution](criterion-bound/START_HERE.md) packages projection, capture and pre-reply in one installable tree. Revision: `r1-authority-20261227-c3`; [publication, evidence and limits](verification/R1_C3_PUBLICATION.md); [source/archive binding](../manifest.json). Owner context remains in [policy/](policy/). This is separately identified source, not an in-place upgrade. Stable r11 below remains unchanged.
 
 Optional [observed-history reconciliation and timing adapter](candidates/OBSERVED_HISTORY_RECONCILIATION.md) is separately tested and requires an authorized caller.
 
