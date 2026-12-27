@@ -36,6 +36,7 @@ class ProjectLayoutTests(unittest.TestCase):
         self.assertIn(variant, ('private','public'))
         expected={'archive','temporal_notepad_tracer','README.md','index.md','COHORT_HANDOFF.md','LICENSE','manifest.json','SHA256SUMS.txt',
                   'Dao-Agentic-Constitution.md','Dao-Constitution-Retrospective-Audit.md','Dao-Reciprocal-Alignment-Specification.md'}
+        expected.add('Temporal-Notepad-Tracer-R1-C3-20261227.zip')
         expected.add('experiments' if variant=='private' else 'ledger')
         self.assertEqual(set(distribution['root_entries']),expected)
         self.assertEqual({p.name for p in REPO.iterdir() if p.name!='.git'},expected)
