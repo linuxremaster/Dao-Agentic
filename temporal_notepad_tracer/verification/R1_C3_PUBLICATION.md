@@ -67,6 +67,46 @@ forward and backward against exact endpoint bytes, filesets and normalized modes
 The publication preparation also verifies its whole Git delta in both directions,
 including metadata and archive additions. No predecessor file was removed.
 
+## Audit-guide erratum - 2026-12-27
+
+This supplement is bound to the exact c3 source tree and archive digest above.
+The embedded `criterion-bound/AUDIT.md` is retained unchanged as part of those
+accepted bytes. Its Reproduce commands and six-module standalone command
+select 131 distinct cases. From the same extracted package root, also run:
+
+```sh
+python3 -B -m unittest -v test_r1_authority test_r1_corrections test_r1_c2_review
+```
+
+These modules select 36 R1 cases (22, 8 and 6 respectively), bringing the union
+to the 167 cases described above. They overlap the retained full-run evidence;
+they are not 36 additional cases beyond 167. SOC-THREAD-134's retained independent
+c3 review evidence, `replay/root-frozen.txt.command.json`, includes this module
+selection with all 36 R1 cases passing within its 102-case host/package run.
+The detailed review record remains private; no private handoff is published here.
+The original full run's 165 passes and two skips and the separate successful
+two-case tokenizer preflight remain distinct observations. This erratum corrects
+the reproduction instructions; it does not report a fresh full-suite execution.
+
+## Predecessor source and archive recovery
+
+The exact r4 predecessor ZIP named above is privately retained and digest-bound.
+No public retrieval locator for those original archive bytes was identified;
+the archive name and digest alone are not a public download path. No private
+handoff is published by this clarification.
+
+The r4 source remains recoverable at
+`temporal_notepad_tracer/criterion-bound/` in the respective pre-publication
+main commits:
+
+- Private: `28779d49116210e17db2096f6f0338b1fd71da7a`.
+- Public: `7f6a2e43e46044981078b84d547da2168af8c2e9`.
+
+The verified bidirectional `R1_R4_TO_C3.patch` above also reconstructs the
+exact r4 source from c3 and c3 from r4, including filesets and normalized modes.
+Source recovery does not reproduce the original ZIP container bytes. The
+public archive-locator gap does not establish loss of the r4 source.
+
 ## Distribution and limits
 
 The accepted standalone source/archive, public-safe synthetic observations,
