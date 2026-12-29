@@ -51,9 +51,11 @@ distribution, capture coverage and independent criterion outcomes.
 Owned host additionally records one receipt per actual backend invocation
 while capture is on, even when a draft is withheld. It measures serialized JSON
 stdin and decoded stdout, not hidden provider prompts or hidden reasoning.
-The existing host SQLite store retains counts, digests, request and invocation
-IDs, operator-supplied `--model-mode`, tokenizer identity and invocation state,
-not copies of backend text. `--token-encoding` selects the reference tokenizer.
+The token receipt in `visible.sqlite` retains counts, digests, request and
+invocation IDs, preparation reference, operator-supplied `--model-mode`,
+tokenizer identity, backend state and protocol outcome. Original bytes live
+separately in the [private witness](LOCAL_CHAT_HOST.md#protocol-failures-and-private-recovery-evidence)
+even when token receipts are unavailable. `--token-encoding` selects the reference tokenizer.
 The ack-v1 backend may include an optional standardized `usage` object with
 nonnegative integer `input_tokens`, `output_tokens`, `total_tokens`,
 `reasoning_tokens`, `cached_input_tokens`.
@@ -61,6 +63,27 @@ This is labeled ADAPTER_REPORTED, with known totals and reporting denominators;
 reasoning and cached tokens are subsets, not extra tokens to add. Invalid
 or absent reports remain visible. An interrupted attempt can retain input
 without output. Opted-out invocations do not create token receipts.
+
+For an unambiguous envelope, an inconsistent or malformed supplied usage
+report (including explicit null) records `INVALID_REPORT` and contributes
+nothing to provider totals. Omitted usage records `NOT_REPORTED`. Neither
+changes the gate decision. Duplicate members anywhere, including in usage,
+still invalidate the envelope for ordinary publication.
+
+`backend_state` records subprocess outcome. The v1 measurement fields
+`state` and `complete` retain their historical treatment of undecodable bytes
+as failed text measurement. A returned stream may fail protocol validation.
+Byte and character counts cover observed stdout, including withheld drafts.
+If a counter raises, known sizes and digests survive with null tokens and
+`COUNTER_FAILED`. A receipt or token count establishes no publication,
+review, or transcript match. Check the host and ledger separately.
+
+Ambiguous output earns no provider credit. The reader excludes duplicate-key
+or misbound receipt rows and counts them in `rejected_observations`. Older
+adapter reports lack evidence of unique source keys. The detail view retains
+their original values in `recorded_provider_usage`, classifies otherwise
+plausible reports as `LEGACY_UNVERIFIED` and excludes them from provider
+totals. No historical SQLite row is rewritten by this reader.
 
 ```sh
 TRACER_DB=/path/to/host/ledger.sqlite ./tracer tokens --owned /path/to/host

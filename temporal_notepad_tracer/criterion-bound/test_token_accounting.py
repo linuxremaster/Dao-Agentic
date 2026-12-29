@@ -70,6 +70,32 @@ class TokenAccounting(unittest.TestCase):
             self.assertEqual(report['by_mode_and_encoding'][0]['provider_status'],{'INVALID_REPORT':1})
             self.assertEqual(db.read_bytes(),before)
 
+    def test_historical_and_duplicate_receipts_have_no_provider_credit(self):
+        import sqlite3
+        from token_accounting import host_receipt, store_host_receipt
+        with tempfile.TemporaryDirectory() as d:
+            space = Path(d)
+            db = space/'visible.sqlite'
+            db.touch()
+            old = host_receipt(Meter('fixture',counter=list),'q','i','prompt','reply',state='RETURNED')
+            for k in ('protocol','backend_state','preparation_ref'):
+                old.pop(k)
+            old['provider_usage'] = {'status':'ADAPTER_REPORTED','input_tokens':4}
+            store_host_receipt(db,old)
+            with sqlite3.connect(db) as con:
+                duplicate = json.dumps(dict(old,invocation_id='j',request_id='r')).replace(
+                    '"input_tokens": 4','"input_tokens": 4, "input_tokens": 99')
+                con.execute('INSERT INTO token_observation VALUES (?,?,?)',('j','r',duplicate))
+            before = db.read_bytes()
+            report = read_host(space)
+            self.assertEqual(report['rejected_observations'],1)
+            rec, = report['invocations']
+            self.assertEqual(rec['recorded_provider_usage'],old['provider_usage'])
+            self.assertEqual(rec['provider_usage']['status'],'LEGACY_UNVERIFIED')
+            self.assertNotIn('protocol',rec)
+            self.assertEqual(report['by_mode_and_encoding'][0]['provider_usage'],{})
+            self.assertEqual(db.read_bytes(),before)
+
     def test_raw_partial_output_and_unknown_invalid_utf8(self):
         meter=Meter('fixture',counter=list)
         a=output_measurement(meter,b'partial output!','FAILED')
@@ -105,6 +131,10 @@ class TokenAccounting(unittest.TestCase):
             report=read_host(space);rec=report['invocations'][0]
             self.assertEqual(rec['state'],'FAILED')
             self.assertEqual(rec['backend_output']['bytes'],15)
+            import sqlite3
+            with sqlite3.connect(space/'witness/host.db') as witness:
+                self.assertEqual(witness.execute('SELECT stdout,invocation_id FROM backend_output').fetchone(),
+                                 (b'partial output!',rec['invocation_id']))
             self.assertFalse(rec['backend_output']['complete'])
             self.assertEqual(calls.count(rec['backend_input']['sha256']),1)
             self.assertEqual(calls.count(rec['backend_output']['sha256']),1)
