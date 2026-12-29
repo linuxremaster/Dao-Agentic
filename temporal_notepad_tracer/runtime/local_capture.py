@@ -117,10 +117,12 @@ def review_read(target_ref, draft_ref, source_refs):
                record(i).get("turn")==b["turn"] for i in raw if i>target_ref):
             raise ValueError("manual pre-send read requires pending turn")
         draft=base64.b64decode(a["result"]["stdout_base64"],validate=True)
-        packet=b["packet"]
+        packet=json.loads(checked([sys.executable, "-B", str(NOTEPAD), "--db", str(DB),
+                                   "packet", "--turn", str(b["turn"])]).stdout)
         context=packet["context"]
         return {"mode":"MANUAL_PRE_SEND_READ","turn":b["turn"],"preparation":stamped(target_ref),
-                "context":context,"active_gate":packet.get("epistemic_gate"),
+                "context":context,
+                "criterion_projection": packet.get("criterion_projection"),
                 "previous_inference":packet.get("previous_inference"),
                 "draft_start":stamped(a["start_ref"]),"draft_result":stamped(draft_ref),
                 "draft_text":draft.decode("utf-8"),"draft_sha256":hashlib.sha256(draft).hexdigest(),
@@ -136,8 +138,8 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     s = p.add_subparsers(dest='cmd', required=True)
     s.add_parser('status')
-    q = s.add_parser('begin'); q.add_argument('--context', required=True); q.add_argument('--purpose', required=True); q.add_argument('--purpose-source', default='operator_request'); q.add_argument('--criterion', required=True); q.add_argument('--packet-out', required=True)
-    q = s.add_parser('action'); q.add_argument('--target-ref', type=int, required=True); q.add_argument('argv', nargs=argparse.REMAINDER)
+    q = s.add_parser('begin'); q.add_argument('--context', required=True); q.add_argument('--purpose', required=True); q.add_argument('--purpose-source', default='operator_request'); selection=q.add_mutually_exclusive_group(required=True); selection.add_argument('--criterion'); selection.add_argument('--continue-criterion', type=int); q.add_argument('--revise-criterion-ref', type=int); q.add_argument('--packet-out', required=True); q.add_argument('--projection-source', action='append', default=[]); q.add_argument('--correction-catalog'); q.add_argument('--correction-key')
+    q = s.add_parser('action'); q.add_argument('--target-ref', type=int, required=True); q.add_argument('--criterion-observation'); q.add_argument('argv', nargs=argparse.REMAINDER)
     q = s.add_parser('claims'); q.add_argument('--target-ref', type=int, required=True); q.add_argument('--out')
     q = s.add_parser('finish'); q.add_argument('--turn', type=int, required=True); q.add_argument('--target-ref', type=int, required=True); q.add_argument('--response', required=True); q.add_argument('--decisions'); q.add_argument('--next-inference-note', required=True)
     q = s.add_parser("review-read"); q.add_argument("--target-ref", type=int, required=True); q.add_argument("--draft-ref", type=int, required=True); q.add_argument("--source-ref", type=int, action="append", default=[])
@@ -148,8 +150,17 @@ def main():
         r = checked([sys.executable, '-B', str(CHECKPOINT), '--db', str(DB), '--receipts', str(RECEIPTS), 'status'])
         print(r.stdout, end='')
     elif a.cmd == 'begin':
+        selection = ['--criterion', a.criterion] if a.continue_criterion is None else ['--continue-criterion', str(a.continue_criterion)]
+        if a.revise_criterion_ref is not None:
+            selection += ['--revise-criterion-ref', str(a.revise_criterion_ref)]
+        for flag in ('correction_catalog', 'correction_key'):
+            value = getattr(a, flag)
+            if value is not None:
+                selection += ['--' + flag.replace('_','-'), value]
+        for ref in a.projection_source:
+            selection += ['--projection-source', ref]
         r = checked([sys.executable, '-B', str(CHECKPOINT), '--db', str(DB), '--receipts', str(RECEIPTS), 'run', 'begin',
-                     '--context', a.context, '--purpose', a.purpose, '--purpose-source', a.purpose_source, '--criterion', a.criterion])
+                     '--context', a.context, '--purpose', a.purpose, '--purpose-source', a.purpose_source, *selection])
         Path(a.packet_out).write_text(r.stdout, encoding='utf-8')
         packet = json.loads(r.stdout)
         print(json.dumps({'turn': packet['turn'], 'begin_ref': last_event(), 'packet': a.packet_out}, indent=2))
@@ -160,7 +171,8 @@ def main():
         with tempfile.NamedTemporaryFile('w', suffix='.json', delete=False, encoding='utf-8') as f:
             json.dump(argv, f); argv_path = f.name
         try:
-            r = checked([sys.executable, '-B', str(NOTEPAD), '--db', str(DB), 'run-action', '--target-ref', str(a.target_ref), '--argv', argv_path])
+            flags = ['--criterion-observation', a.criterion_observation] if a.criterion_observation else []
+            r = checked([sys.executable, '-B', str(NOTEPAD), '--db', str(DB), 'run-action', '--target-ref', str(a.target_ref), '--argv', argv_path, *flags])
         finally:
             os.unlink(argv_path)
         result = json.loads(r.stdout)

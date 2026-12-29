@@ -2,6 +2,13 @@
 
 ## Start here
 
+Check [checkpoint status](START_HERE.md#checkpoint-on-entry-and-after-closure)
+on entry, including after restore or r11 continuation. Follow the installed
+[checkpoint instructions](runtime/integrations/recovery_checkpoint/AGENTS.md)
+and [command guide](runtime/integrations/recovery_checkpoint/README.md) for
+each due ten-closure milestone. Use the ledger and receipt directory for the
+same run. Receipts and evidence stay private.
+
 **Choose the local chat host for your first run.** It exercises the hooks from request through visible reply without accounts, API keys, or a model. Once that works, connect a backend you trust. This guide assumes Linux, Python 3.11+, Bash, and `unzip`. Use a private folder you control.
 
 | What you want | Use | What runs automatically |
@@ -11,7 +18,7 @@
 | Trace a shell operation | Local command wrapper | Captures the command and result when you run it through the wrapper. See [local capture](runtime/LOCAL_CAPTURE_PROCEDURE.md). |
 | Use Codex lifecycle events | Codex adapter | Only where your Codex host is configured to emit the supported events. See [Codex hooks](CODEX_HOOKS.md). |
 
-The local host asks for an [ACTIVE GATE acknowledgment](LOCAL_CHAT_HOST.md#per-turn-active-gate-acknowledgment) before each backend reply. It does not run the gate itself.
+Read [current review and historical recovery](START_HERE.md) before continuing a run. The local host supplies the current review instruction and asks for an [ACTIVE GATE acknowledgment](LOCAL_CHAT_HOST.md#per-turn-active-gate-acknowledgment) before each backend reply. It does not run the gate itself.
 
 Tracer keeps the full record recoverable and selects evidence relevant to the decision at hand. It is not a controller by default. A matching receipt verifies recorded evidence, not the quality of the answer, whether a model used a correction, or whether every turn was captured.
 
@@ -40,7 +47,12 @@ python3 -B local_chat_host.py --workspace ../owned-chat send \
   --backend python3 -c 'import json,sys; print(json.dumps({"text":json.load(sys.stdin)["text"],"gate_ack":"NOT_NEEDED"}))'
 python3 -B local_chat_host.py --workspace ../owned-chat read --id first
 python3 -B local_chat_host.py --workspace ../owned-chat report
+python3 -B runtime/integrations/recovery_checkpoint/checkpoint.py --db ../owned-chat/ledger.sqlite --receipts evidence/checkpoint-receipts/owned status
 ```
+
+After that first capture, the local host has one closure. The core count is
+independent. At a due milestone use the [workspace ledger procedure](runtime/integrations/recovery_checkpoint/README.md#workspace-ledgers)
+with the same host and receipt directory.
 
 **Expected:** `init` returns `READY`. The send returns `CAPTURED`, the visible text matches, and `evidence_index.steps.readback.status` is `MATCH`. The separate `read` returns `PUBLISHED`; the coverage report lists `first` as `captured`. Sending the same request ID again returns `ALREADY_PUBLISHED` rather than calling the backend again. If the command was interrupted, run `read` and `report` before submitting anything again.
 

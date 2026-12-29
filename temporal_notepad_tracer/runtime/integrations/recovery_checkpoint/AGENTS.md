@@ -1,9 +1,27 @@
-# LLM recovery entry point - MPL-2.0
+# Active checkpoint instructions
 
-r_t = P(X_t, B_t) = W_t
+Start at [START_HERE](../../../START_HERE.md) and the latest dated handoff in
+`evidence/`. Use the [existing commands](README.md) from the installation
+root. Check `status` on entry, after restoring or continuing an installation
+and before dependent work. Recover a pending packet or the last closure from
+the actual ledger. Preserve the recorded criterion and evidence.
 
-Restore the newest private snapshot in a fresh directory. Read START_HERE.md and the latest handoff; recover pending packet or previous closure before dependent work. Preserve source; expose only material deltas. Use the actual recorded criterion, current evidence and operator authorization. Do not infer a missing event or host ID.
+Use `checkpoint.py run` around begin, finish and abort, or `run --bridge`
+for bridge calls. Read status on stderr before and after the invocation.
+For direct calls, check status after closure and before the next work.
+Count only recorded finishes and aborts. Never interrupt a pending turn
+to manufacture a closure.
 
-Use checkpoint.py run for begin/finish/abort (or run --bridge for host readback); it emits the derived count and due milestone to stderr before and after invocation. For direct CLI use, invoke status after closure and before next work. Every 10 recorded finish/abort events, perform a full current-purpose, criterion, evidence/currentness and context review under the existing kernel; recalibrate only at a material trigger. Save concrete changes or no-change findings and outstanding gaps in a dated handoff in evidence/. Back up the whole installation with SQLite online backup, publish the private archive to operator-approved durable storage, retrieve it independently, compare bytes and acknowledge with its exact locator and handoff path. Publish only shared operational content to both repositories. A due milestone stays due until an archive covering it has a matching receipt; missing receipts can be recovered separately. Off-cycle handoffs are allowed and do not reset the next multiple of ten. Do not interrupt an actual pending inference to manufacture a closure. Resume overdue work at next available entry.
+At every 10 closures, review purpose, criterion, current evidence, uncertainty
+and context against the [pinned kernel](../../DAO_ENVIRONMENT_PLUS_NOTEPAD.md).
+Recalibrate only on a material trigger. Record changes or a no-change finding,
+remaining gaps and recovery steps in a dated `evidence/HANDOFF-*.md`.
+Resume overdue work at the next available entry. Off-cycle backups do not
+reset the count.
 
-Host invocations and remote receipt delivery are explicit. Counter measures recorded closures, not unseen host turns. Do not treat count, hash, note, or checkpoint as evidence of judgment quality. Retain the original database and captures; do not replace a lost run with a seed under the same identity. No new evaluator or kernel change.
+Pause writers. Back up the required workspace outside the installation.
+Use authorized private storage and retrieve an independent copy. Follow
+the guide's `ack` procedure with the exact locator and archived handoff.
+Keep the receipt beside the archive and restore it to the matching receipt
+directory. Recheck `status`. A missing or rejected receipt leaves the
+milestone due. A receipt establishes no judgment quality or authority.

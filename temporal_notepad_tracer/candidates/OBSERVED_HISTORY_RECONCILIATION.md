@@ -5,7 +5,7 @@ in the existing Tracer ledger, not another state store. It is a parameterized, p
 form of the private operational adapter. The exact r3 standalone archive does not contain
 this optional repository-level adapter, nor an automatic native provider hook.
 
-Use an existing criterion-bound installation and authorized, single-room ledger. Select
+Use the installation from the project root and authorized, single-room ledger. Select
 an existing preparation event as the explicit action-record target. Establish the initial
 observed boundary from actual host history rather than guessing a message ID. Supply the
 same room and anchor on subsequent calls. Read the current boundary before fetching

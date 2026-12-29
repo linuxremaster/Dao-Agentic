@@ -11,7 +11,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'runtime'))
-from notepad import KEEP, Notepad, projection_source, projection_ref, select_correction, same_record
+from notepad import ACTIVE_GATE, KEEP, Notepad, projection_source, projection_ref, select_correction, same_record
 import evidence_authority as authority
 
 NAME = 'chatgpt_visible_reply'
@@ -21,6 +21,32 @@ PROPOSAL = 'dot_criterion_proposal_v1'
 def require(condition, reason):
     if not condition:
         raise ValueError(reason)
+
+
+def generation_instruction(packet, criterion, continuation):
+    """Use the prepared selection, including in adapters with only a text channel."""
+    view = packet['criterion_projection']
+    gate = view['active_gate']['instruction']
+    require(gate == ACTIVE_GATE, 'missing current review instruction')
+    if criterion is None and continuation is None:
+        require(view.get('correction') is None,
+                'select the governing declaration before applying a scoped correction')
+        return gate
+    anchor = view['criterion']
+    mode = packet['criterion_selection']['mode']
+    require(view['status'] == 'BOUND' and isinstance(anchor, dict)
+            and anchor['status'] == 'DECLARED' and isinstance(anchor.get('value'), str)
+            and anchor['value'].strip(),
+            'missing governing criterion')
+    if continuation is not None:
+        require(mode == 'EXPLICIT_CONTINUATION' and same_record(anchor['event_ref'], continuation),
+                'wrong continuation')
+    else:
+        require(mode in ('DECLARED', 'REVISION') and anchor['value'] == criterion
+                and anchor['event_ref'] == view['history_through_event'] + 1,
+                'wrong declaration')
+    selected = {k: view[k] for k in ('criterion', 'criterion_identity', 'criterion_provenance')}
+    return gate + '\n\nGoverning criterion (prepared context):\n' + json.dumps(selected, ensure_ascii=False)
 
 
 def message(path, author, *, with_timestamp=False):

@@ -1,6 +1,6 @@
 import pathlib, tempfile, unittest
 import observed_history_reconciliation as adapter
-ROOT=pathlib.Path(__file__).resolve().parents[1]/"criterion-bound"
+ROOT=pathlib.Path(__file__).resolve().parents[1]
 class ObservationAdapter(unittest.TestCase):
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory()

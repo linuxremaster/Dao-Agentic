@@ -6,11 +6,15 @@ Candidate [Dao Agentic Constitution v0.1](Dao-Agentic-Constitution.md) and [retr
 
 Candidate alignment requirements for humans and AI: [Reciprocal alignment specification v0.1](Dao-Reciprocal-Alignment-Specification.md) (not runtime policy or a validation claim).
 
-Current project: `temporal_notepad_tracer/`; stable standalone release v0.6.13-r11 (unchanged).
-Current separately identified [criterion-bound cohort candidate](temporal_notepad_tracer/criterion-bound/START_HERE.md): `r2-r5a-output-integrity-c2` (accepted R2/R5a C2, [publication and limits](temporal_notepad_tracer/verification/R2_R5A_C2_PUBLICATION.md)). Exact source tree, archive digest and test scope: [manifest.json](manifest.json).
-Optional [observed-history reconciliation and timing adapter](temporal_notepad_tracer/candidates/OBSERVED_HISTORY_RECONCILIATION.md) is separately tested and requires an authorized caller.
+Use the single [operational tree](temporal_notepad_tracer/START_HERE.md) at
+`temporal_notepad_tracer/` for the accepted release `consolidation-20261229-c3`.
+[Download C3](Temporal-Notepad-Tracer-consolidation-20261229-c3.zip) or [verify the release](temporal_notepad_tracer/verification/CONSOLIDATION_20261229_C3.md).
+See [pre-action review and recovery](temporal_notepad_tracer/START_HERE.md),
+[dependencies](temporal_notepad_tracer/DEPENDENCIES.md) and [manifest](manifest.json).
+Keep [R2/R5a C2](Temporal-Notepad-Tracer-R2-R5a-C2-20261228.zip) and
+[r11](temporal_notepad_tracer/dist/README.md) for exact historical recovery.
 
-Dependencies and exposed interfaces: [temporal_notepad_tracer/DEPENDENCIES.md](temporal_notepad_tracer/DEPENDENCIES.md).
+Optional [observed-history reconciliation and timing adapter](temporal_notepad_tracer/candidates/OBSERVED_HISTORY_RECONCILIATION.md) is separately tested and requires an authorized caller.
 
 Current owners (exact bytes and stated scope retained):
 - [Environment v0.1.34](temporal_notepad_tracer/policy/environment.md)

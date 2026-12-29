@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Passive Tracer hooks for Codex, with an explicit bridge for Dot turns."""
+"""Tracer preparation context and capture for Codex, with an explicit Dot bridge."""
 import argparse
 import hashlib
 import json
@@ -9,7 +9,7 @@ import sqlite3
 import sys
 import time
 
-from chat_feedback import KEEP, Notepad, begin, finish, dot_propose, dot_review, require, ROOT
+from chat_feedback import KEEP, Notepad, begin, finish, dot_propose, dot_review, generation_instruction, require, ROOT
 
 
 def codex_event(event, *, criterion=None, continuation=None, revision=None, projection_sources=(), correction_card=None):
@@ -30,7 +30,8 @@ def codex_event(event, *, criterion=None, continuation=None, revision=None, proj
     n = Notepad(path)
     try:
         if fresh:
-            n.init('Ordinary-work memory for this Codex session')
+            n.init('Ordinary-work memory for this Codex session',
+                   ROOT / 'runtime/DAO_ENVIRONMENT_PLUS_NOTEPAD.md')
         events = n.history()
         entries = [e for e in events if e['kind'] == 'begin'
                    and e['packet']['context'] and e['packet']['context'][0]['id'] == ident]
@@ -41,11 +42,18 @@ def codex_event(event, *, criterion=None, continuation=None, revision=None, proj
             if entries:
                 require(entries[0]['packet']['context'][0]['content'] == prompt,
                         'this Codex turn ID is already bound to different prompt text')
+                if n.state()['pending_packet_ref'] != entries[0]['seq']:
+                    return {}
+                packet = n.packet()
             else:
-                n.begin([{'id': ident, 'role': 'user', 'content': prompt}],
+                packet = n.begin([{'id': ident, 'role': 'user', 'content': prompt}],
                         KEEP if criterion is None else criterion, feedback=False,
                         continue_criterion_ref=continuation, revise_criterion_ref=revision,
                         projection_sources=list(projection_sources), correction_card=correction_card)
+            # Include explicitly selected context, never arbitrary prior prose.
+            instruction = generation_instruction(packet, criterion, continuation)
+            return {'hookSpecificOutput': {'hookEventName': name,
+                                           'additionalContext': instruction}}
         else:
             require(entries, 'no matching preparation for this Codex turn')
             prior = entries[0]

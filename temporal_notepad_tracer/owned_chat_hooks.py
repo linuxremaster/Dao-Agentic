@@ -1,5 +1,6 @@
 """Mandatory capture within a serial, application-owned chat handler."""
 from contextlib import closing
+from copy import deepcopy
 from dataclasses import dataclass
 import json
 import os
@@ -8,7 +9,7 @@ import sqlite3
 import subprocess
 import tempfile
 
-from chat_feedback import Notepad, authority
+from chat_feedback import Notepad, authority, generation_instruction, same_record
 from runtime.integrations.capture_baseline import baseline
 
 ROOT = Path(__file__).resolve().parent
@@ -108,9 +109,11 @@ class ChatHooks:
                 or (catalog is None) != (key is None)
                 or (require_correction and catalog is None)):
             raise ValueError("invalid criterion or correction selection")
-        def produce(correction, projection):
+        def produce(correction, projection, instruction):
+            # The two-argument adapter has no separate context channel.
+            # Keep the actual request intact in the preparation and readback.
             draft = (generate(text, correction, projection) if with_projection
-                     else generate(text, correction))
+                     else generate(instruction + "\n\nUser request:\n" + text, correction))
             if not isinstance(draft, str):
                 raise TypeError("generate must return text")
             return draft
@@ -161,7 +164,41 @@ class ChatHooks:
                     self.settle_if_terminal(request_id)
             if prep is None:
                 return {"status": "HELD", "pre_reply": "PREPARATION_UNVERIFIED"}
-            correction = prep["criterion_projection"].get("correction")
+            # A projected callback needs a verified mode even on capture-only turns.
+            if with_projection or criterion is not None or continue_ref is not None or catalog is not None:
+                try:
+                    with closing(Notepad(self.ledger, readonly=True)) as n:
+                        committed = n.packet()
+                    if committed['context'][0] != {'role': 'user', 'id': request_id, 'content': text}:
+                        raise ValueError('pending request mismatch')
+                except (sqlite3.Error, OSError, ValueError, KeyError, IndexError, TypeError):
+                    return {"status": "HELD", "pre_reply": "PREPARATION_UNVERIFIED"}
+                if not same_record(prep, committed):
+                    # Close only the preparation read back for this request.
+                    prep = committed
+                    abort_pending("Required generation context did not match the preparation")
+                    return {"status": "HELD", "pre_reply": "CRITERION_UNVERIFIED",
+                            "witness_settled": settle()}
+            try:
+                instruction = generation_instruction(prep, criterion, continue_ref)
+                projection = prep["criterion_projection"]
+                if with_projection:
+                    expected = ("DECLARED" if criterion is not None else
+                                "EXPLICIT_CONTINUATION" if continue_ref is not None else "CAPTURE_ONLY")
+                    selection = prep["criterion_selection"]
+                    if selection != {"mode": expected}:
+                        raise ValueError("unexpected criterion selection for request")
+                    # Only the delivery copy is scoped. Preserve the original
+                    # preparation for admission, closure and historical readback.
+                    projection = deepcopy(dict(projection, criterion_selection=selection))
+                    if selection["mode"] == "CAPTURE_ONLY":
+                        projection.update(status="CAPTURE_ONLY", criterion=None,
+                                          criterion_identity=None, criterion_provenance=None)
+            except (ValueError, KeyError, TypeError, AttributeError):
+                abort_pending("Required generation context was unavailable")
+                return {"status": "HELD", "pre_reply": "CRITERION_UNVERIFIED",
+                        "witness_settled": settle()}
+            correction = projection.get("correction")
             if correction is not None:
                 pre_reply = "SOURCE_VERIFIED"
             if require_correction and correction is None:
@@ -170,7 +207,7 @@ class ChatHooks:
                 return {"status": "HELD", "pre_reply": pre_reply}
 
             try:
-                draft = produce(correction, prep["criterion_projection"])
+                draft = produce(correction, projection, instruction)
             except OutputBlocked:
                 abort_pending("Backend output blocked before publication")
                 return {"status": "OUTPUT_BLOCKED", "pre_reply": pre_reply,

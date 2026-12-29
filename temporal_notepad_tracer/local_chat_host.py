@@ -46,7 +46,8 @@ def initialize(space):
     with db(host_db, mode='rw') as con, con:
         con.execute(HOST_SCHEMA)
     subprocess.run([str(ROOT/'tracer'), 'init', '--purpose',
-                    'Preserve criterion-linked corrections across handler processes'],
+                    'Preserve criterion-linked corrections across handler processes',
+                    '--kernel', str(ROOT/'runtime/DAO_ENVIRONMENT_PLUS_NOTEPAD.md')],
                    env={**os.environ, 'TRACER_DB': str(space/'ledger.sqlite')},
                    stdout=subprocess.DEVNULL, check=True)
     hooks(space).initialize_witness()
@@ -114,10 +115,9 @@ def read_visible(space, value, *, request=False):
 
 
 ACK_PROMPT = (
-    "This check runs for every admitted reply. Before finalizing: does this proposed reply or action answer the current "
-    "request under its governing criterion? Return NOT_NEEDED if clear, "
-    "otherwise NEEDED. An explicit new request is not itself drift. "
-    "NEEDED/NOT_NEEDED select review only, not check invocation. Report acknowledgment separately from reply text; do not claim a gate run."
+    "Apply this check on every turn. An explicit new request alone does not indicate drift. "
+    "After checking the final draft, report NOT_NEEDED only if clear to proceed, otherwise "
+    "NEEDED for further review. Return gate_ack separately from text. Do not claim a gate run."
 )
 ACKS = ("NOT_NEEDED", "NEEDED")
 
@@ -680,12 +680,14 @@ def submit(space, args):
             # Only an explicit declaration or continuation may pull a prior
             # criterion into this acknowledgment. A new task starts with its request.
             scoped = projection if args.criterion is not None or args.continue_ref is not None else None
-            criterion = scoped.get('criterion') if scoped else None
+            criterion = scoped['criterion'] if scoped is not None else None
             pending_ack.update(value='MISSING',
-                               unavailable=args.continue_ref is not None and criterion is None)
+                               unavailable=scoped is not None and criterion is None)
+            if pending_ack['unavailable']:
+                raise OutputBlocked
             payload = {'text':prompt, 'correction':correction,
-                       'gate_check': {'instruction': ACK_PROMPT,
-                                      'criterion': criterion if criterion is not None else args.criterion,
+                       'gate_check': {'instruction': projection['active_gate']['instruction'] + ' ' + ACK_PROMPT,
+                                      'criterion': criterion,
                                       'criterion_identity': scoped.get('criterion_identity') if scoped else None,
                                       'criterion_provenance': scoped.get('criterion_provenance') if scoped else None,
                                       'criterion_unavailable': pending_ack['unavailable'],

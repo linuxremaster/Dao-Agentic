@@ -25,6 +25,16 @@ class FirstRun(unittest.TestCase):
                             '--destination',str(dst)],check=True,capture_output=True,text=True)
             self.assertFalse(os.access(src/'tracer',os.X_OK))
             self.assertTrue(os.access(dst/'tracer',os.X_OK))
+            checkpoint=Path('runtime/integrations/recovery_checkpoint')
+            for guide in ('START_HERE.md','USER_MANUAL.md'):
+                for note in ('AGENTS.md','README.md'):
+                    self.assertIn(str(checkpoint/note),(dst/guide).read_text())
+                    self.assertTrue((dst/checkpoint/note).is_file())
+            current=json.loads(subprocess.check_output(
+                [sys.executable,'-B',dst/checkpoint/'checkpoint.py','--db','state/operational.sqlite',
+                 '--receipts','evidence/checkpoint-receipts','status'],cwd=dst,text=True))
+            self.assertEqual(current['next_milestone'],10)
+            self.assertIsNone(current['due_milestone'])
             view=json.loads(subprocess.check_output([str(dst/'tracer'),'view'],text=True))
             self.assertFalse(view['pending'])
             host=base/'owned'
