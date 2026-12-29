@@ -7,7 +7,7 @@ For every admitted turn using this path, run before composing the reply. Do not 
 ```sh
 umask 077
 python3 -B manual_chat_hook.py before --request request.json > ticket.json
-# Use the prepared view; supply a criterion or exact existing criterion reference if needed.
+# Read view.criterion_projection.active_gate.instruction and the relevant prepared evidence before acting.
 # After the host has sent the reply, fetch its actual visible message JSON:
 python3 -B manual_chat_hook.py after --ticket ticket.json --reply visible-reply.json
 ```

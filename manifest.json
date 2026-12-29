@@ -1,7 +1,7 @@
 {
   "project": "Temporal Notepad Tracer",
   "project_root": "temporal_notepad_tracer/",
-  "layout_revision": 2,
+  "layout_revision": 3,
   "harness_name": "dao-agentic-unified-runtime",
   "version": "0.1.4-unified-repo",
   "compatibility_identifiers": "Historical harness_name/version retained for compatibility; not current project names.",
@@ -53,6 +53,81 @@
       "role": "primary project for operational work, development and chat",
       "status": "CURRENT PROJECT / ACTIVE DEVELOPMENT AND ORDINARY USE",
       "version": "0.6.13",
+      "package_revision": "consolidation-20261229-c3",
+      "capture_revision": 3,
+      "executable": "temporal_notepad_tracer/runtime/notepad.py",
+      "executable_sha256": "1bcb8a2b31b9031fc3d60eeceeda543816f364941f0bd1b471ed99d138cd6885",
+      "kernel": "temporal_notepad_tracer/runtime/DAO_ENVIRONMENT_PLUS_NOTEPAD.md",
+      "kernel_sha256": "b0cf08e3c114baaf0d45c1365b6d82ab33abc872a65cac8b39b496343598d9d4",
+      "offline_installation": {
+        "version": "consolidation-20261229-c3",
+        "installer": "temporal_notepad_tracer/install.py",
+        "instructions": "temporal_notepad_tracer/START_HERE.md",
+        "launcher_mode": "100755",
+        "payload_git_tree": "ccfcecc6bfbfc0639f36f8f3469b183b9ce1417a",
+        "bundle_inventory_sha256": "e191b28f57507ae87edad0f65b94e936181920e593ded8ad1769309ddd4e0f39",
+        "runtime_inventory_sha256": "256832ec765e78805f3d36fe3d29b9db83049ec8532db2cb05a7bbc8a59302f8",
+        "standalone_archive": "Temporal-Notepad-Tracer-consolidation-20261229-c3.zip",
+        "standalone_archive_sha256": "3d61429e2448bc387e4ae5f106ec3ed56ec4ea34a847340d609070b9a7a038bf"
+      },
+      "dependencies": "temporal_notepad_tracer/DEPENDENCIES.md",
+      "verification": "temporal_notepad_tracer/verification/CONSOLIDATION_20261229_C3.md",
+      "source": "temporal_notepad_tracer",
+      "baseline": "consolidation-20261229-c2",
+      "scope": "Accepted Consolidation C3 with a single operational source and offline installation. Existing workspaces remain unchanged.",
+      "baseline_payload_git_tree": "7799a58a643e2cdbaf58576006d51a1800ebdafe",
+      "publication_date": "2026-12-29",
+      "source_delta": {
+        "path": "temporal_notepad_tracer/verification/R2_R5A_C2_TO_CONSOLIDATION_C3.patch",
+        "sha256": "aedb75255bd80654743361608bd22794c6a528f80a8db7fcfef4471aea69a7d9",
+        "predecessor_git_tree": "42b21b45c061de4ab117bf68b93706696d7c5dcd",
+        "forward_reverse_verified": true
+      }
+    },
+    "observed_history_reconciliation": {
+      "revision": "observed-history-reconciliation-20261223-r1",
+      "status": "OPTIONAL SEPARATE CALLER ADAPTER",
+      "source": "temporal_notepad_tracer/candidates/observed_history_reconciliation.py",
+      "instructions": "temporal_notepad_tracer/candidates/OBSERVED_HISTORY_RECONCILIATION.md",
+      "test_scope": "3 targeted checks passed against exact r3 and r4, separate from standalone suites",
+      "boundary": "Caller-supplied history and stage durations; no provider hook, private configuration or ledger."
+    }
+  },
+  "archive": {
+    "root": "archive/before-tracer-root-2026-12-18/",
+    "path_map": "archive/PATH_MAP.json",
+    "baseline_commit": "ee0cd3f36879c5d10f2e5547e5b8388ce2d702e4",
+    "baseline_tree": "9e43a5f0e224c8ea6ae5785019132fe0e9c48d5d"
+  },
+  "distribution": {
+    "shared": "Consolidation C3 operational source, owner artifacts and portable ZIP. Preserve the R1 C3 and R2/R5a C2 archives and the pinned r11, r10 and r9 downloads.",
+    "private_only": "optional retrieval_live extension and its corpus/provenance, private experiments, and private predecessor archive contents; never copied into public; detailed private review and coordination records",
+    "repository_variant": "public",
+    "root_entries": [
+      "COHORT_HANDOFF.md",
+      "Dao-Agentic-Constitution.md",
+      "Dao-Constitution-Retrospective-Audit.md",
+      "Dao-Reciprocal-Alignment-Specification.md",
+      "LICENSE",
+      "README.md",
+      "SHA256SUMS.txt",
+      "Temporal-Notepad-Tracer-R1-C3-20261227.zip",
+      "Temporal-Notepad-Tracer-R2-R5a-C2-20261228.zip",
+      "Temporal-Notepad-Tracer-consolidation-20261229-c3.zip",
+      "archive",
+      "index.md",
+      "ledger",
+      "manifest.json",
+      "temporal_notepad_tracer"
+    ]
+  },
+  "preserved_releases": {
+    "paths_at_commit": "d6f61d4a58695aefb3649bbd65682e14bdc4e078",
+    "r11": {
+      "name": "temporal_notepad_tracer/README.md",
+      "role": "primary project for operational work, development and chat",
+      "status": "CURRENT PROJECT / ACTIVE DEVELOPMENT AND ORDINARY USE",
+      "version": "0.6.13",
       "package_revision": 11,
       "capture_revision": 3,
       "executable": "temporal_notepad_tracer/runtime/notepad.py",
@@ -70,7 +145,7 @@
       "dependencies": "temporal_notepad_tracer/DEPENDENCIES.md",
       "verification": "temporal_notepad_tracer/verification/PACKAGING_R11.md"
     },
-    "criterion_bound_candidate": {
+    "c2": {
       "revision": "r2-r5a-output-integrity-c2",
       "status": "ACCEPTED R2/R5a C2 / PUBLISHED SOURCE. Stable r11 unchanged. No live migration.",
       "source": "temporal_notepad_tracer/criterion-bound",
@@ -158,41 +233,6 @@
           "predecessor_commit": "be234299fa2483834e4ae95664b52505912de84b"
         }
       }
-    },
-    "observed_history_reconciliation": {
-      "revision": "observed-history-reconciliation-20261223-r1",
-      "status": "OPTIONAL SEPARATE CALLER ADAPTER",
-      "source": "temporal_notepad_tracer/candidates/observed_history_reconciliation.py",
-      "instructions": "temporal_notepad_tracer/candidates/OBSERVED_HISTORY_RECONCILIATION.md",
-      "test_scope": "3 targeted checks passed against exact r3 and r4, separate from standalone suites",
-      "boundary": "Caller-supplied history and stage durations; no provider hook, private configuration or ledger."
     }
-  },
-  "archive": {
-    "root": "archive/before-tracer-root-2026-12-18/",
-    "path_map": "archive/PATH_MAP.json",
-    "baseline_commit": "ee0cd3f36879c5d10f2e5547e5b8388ce2d702e4",
-    "baseline_tree": "9e43a5f0e224c8ea6ae5785019132fe0e9c48d5d"
-  },
-  "distribution": {
-    "shared": "core, stable r11 installation and retained r9/r10 ZIPs, separately identified criterion-bound candidate, owner bytes and public-safe organization/verification; accepted R2/R5a C2 source and archive, retained R1 C3 archive, reversible source deltas and public-safe verification",
-    "private_only": "optional retrieval_live extension and its corpus/provenance, private experiments, and private predecessor archive contents; never copied into public; detailed private review and coordination records",
-    "repository_variant": "public",
-    "root_entries": [
-      "COHORT_HANDOFF.md",
-      "Dao-Agentic-Constitution.md",
-      "Dao-Constitution-Retrospective-Audit.md",
-      "Dao-Reciprocal-Alignment-Specification.md",
-      "LICENSE",
-      "README.md",
-      "SHA256SUMS.txt",
-      "Temporal-Notepad-Tracer-R1-C3-20261227.zip",
-      "Temporal-Notepad-Tracer-R2-R5a-C2-20261228.zip",
-      "archive",
-      "index.md",
-      "ledger",
-      "manifest.json",
-      "temporal_notepad_tracer"
-    ]
   }
 }

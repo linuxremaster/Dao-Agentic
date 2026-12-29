@@ -15,7 +15,8 @@ hooks.initialize_witness()
 # In the handler, AFTER its existing authentication and idempotency check:
 result = hooks.handle(
     request.id, request.text,
-    generate=generate,       # (text, verified_correction_or_None) -> draft
+    generate=generate,       # (original text, verified correction or None, projection) -> draft
+    with_projection=True,
     send=publish,            # draft -> committed reply ID (called at most once)
     read_visible=read_visible, # ID -> VisibleReply from the host store, not the draft
     continue_ref=criterion_ref,
@@ -24,6 +25,27 @@ result = hooks.handle(
 )
 coverage = hooks.report()
 ```
+
+Pass `projection["active_gate"]["instruction"]` and applicable evidence to the
+decision maker before generating. With the two-argument callback, the first
+argument contains the review instruction, the explicitly selected governing
+criterion as JSON when applicable, and `User request:` followed by a newline
+and the original text. Declarations and continuations are checked against
+the committed pending packet before either callback runs. A missing or
+misbound required projection holds before generation and send. Select the
+governing declaration explicitly when using a criterion-scoped correction.
+Ordinary capture-only calls need no declaration. Choose `with_projection=True`
+when the first argument must stay byte-exact. Both forms record the original
+request unchanged. These callbacks do not implement the local host publication
+protocol or establish that review occurred.
+
+With `with_projection=True`, read `projection["criterion_selection"]["mode"]`.
+The handler verifies the pending packet and requested mode before generation.
+`DECLARED` and `EXPLICIT_CONTINUATION` carry the selected criterion, identity
+and provenance. For `CAPTURE_ONLY`, the delivery copy has status `CAPTURE_ONLY`
+and sets those three fields to null. The gate is still present. The stored
+preparation retains the historical declaration for recovery. Changes to the
+callback's copy do not change the preparation passed to admission.
 
 Every admitted request invokes the hooks before generation, including ordinary chat. Omit the catalog, key and criterion only when none governs; do not omit the invocation. The direct hook is a capture integration, not the local host acknowledgment protocol. A withheld or failed capture is not proof of a bad answer. If a selected correction cannot be verified, the ordinary handler can proceed without it; a correction-dependent handler returns `HELD` before generation or send. If readback is absent or belongs to a different request, the witness remains pending. Use host recovery rather than sending again. After an unknown send or interruption, do not infer delivery, retry, or settle from elapsed time. Actual visible bytes, not draft bytes, are captured. A retrieved correction is evidence supplied to the generator, not proof it was used.
 

@@ -1,6 +1,8 @@
 """New-user workspace inventory and conservative recovery smoke tests."""
+import hashlib
 import json
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -47,6 +49,72 @@ class WorkspaceBaseline(unittest.TestCase):
         restored,result=self.snapshot_restore('core')
         self.assertEqual(result['workspace_plan'],'UNVERIFIED_NOT_CREATED')
         self.assertFalse((restored/'workspace-expected.json').exists())
+
+    def test_checkpoint_receipts_distinguish_members_with_identical_events(self):
+        from runtime.integrations.recovery_checkpoint import checkpoint as cp
+        core = self.live/'state/operational.sqlite'
+        session = self.live/'state/codex/session.sqlite'
+        session.parent.mkdir()
+        # Even an identical cloned event prefix must not grant cross-store credit.
+        from contextlib import closing
+        from chat_feedback import Notepad
+        with closing(Notepad(core)) as n:
+            for i in range(1,11):
+                n.begin([{'role':'user','id':str(i),'content':'Fixture'}])
+                n.finish(i,'Observed')
+        shutil.copyfile(core, session)
+        clone = session.with_name('other.sqlite')
+        shutil.copyfile(core, clone)
+        note = 'HANDOFF-test.md'
+        (self.live/'evidence'/note).write_text('Synthetic check')
+        archive = self.tmp/'workspace.zip'
+        self.cli(self.live,'backup','--installation',self.live,'--workspace','--output',archive)
+        copy = self.tmp/'readback.zip'
+        shutil.copyfile(archive, copy)
+        receipts = self.tmp/'receipts'
+        def acknowledge(db, readback=copy):
+            return cp.acknowledge(db, receipts, archive, readback, 'fixture:private', note)
+        alias = self.tmp/'alias.zip'
+        alias.hardlink_to(archive)
+        with self.assertRaisesRegex(ValueError, 'independent archive readback'):
+            acknowledge(session, alias)
+        for db, member in [(core,'snapshot/state.sqlite'),
+                           (session,'snapshot/workspace/state/codex/session.sqlite'),
+                           (clone,'snapshot/workspace/state/codex/other.sqlite')]:
+            self.assertEqual(cp.status(db, receipts)['due_milestone'],10)
+            receipt = acknowledge(db)
+            self.assertEqual(receipt, acknowledge(db))
+            self.assertEqual(receipt['ledger_member'],member)
+            with zipfile.ZipFile(archive) as z:
+                self.assertEqual(receipt['ledger_sha256'],hashlib.sha256(z.read(member)).hexdigest())
+            self.assertIsNone(cp.status(db, receipts)['due_milestone'])
+        self.assertEqual(len(list(receipts.glob('*.json'))),3)
+        absent = session.with_name('absent.sqlite')
+        shutil.copyfile(core, absent)
+        with self.assertRaisesRegex(ValueError, 'selected ledger missing'):
+            acknowledge(absent)
+        self.assertEqual(cp.status(absent,receipts)['due_milestone'],10)
+
+    def test_checkpoint_binds_owned_ledger_and_rejects_another_host(self):
+        from runtime.integrations.recovery_checkpoint import checkpoint as cp
+        first, second = self.tmp/'a', self.tmp/'b'
+        for host in (first,second):
+            subprocess.run([sys.executable,'-B',str(self.live/'local_chat_host.py'),
+                            '--workspace',host,'init'],capture_output=True,check=True)
+        note = 'HANDOFF-test.md'
+        (self.live/'evidence'/note).write_text('Owned fixture')
+        archive = self.tmp/'workspace.zip'
+        self.cli(self.live,'backup','--installation',self.live,'--workspace','--owned',first,
+                 '--output',archive)
+        readback = self.tmp/'copy.zip'
+        shutil.copyfile(archive,readback)
+        receipts = self.tmp/'receipts'
+        def acknowledge(host):
+            return cp.acknowledge(host/'ledger.sqlite',receipts,archive,readback,'fixture:local',note)
+        with self.assertRaisesRegex(ValueError,'not an exact prefix'):
+            acknowledge(second)
+        self.assertFalse(receipts.exists())
+        self.assertEqual(acknowledge(first)['ledger_member'],'snapshot/workspace/owned/ledger.sqlite')
 
     def test_explicit_plan_can_require_owned_host_before_first_backup(self):
         host=self.tmp/'owned'

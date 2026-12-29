@@ -1,28 +1,27 @@
 # Current dependency and operation map
 
-Release: v0.6.13-r11. All standalone installation inputs are below this project root.
-Python 3.11+, its standard library and SQLite are the system requirements.
+Accepted release `consolidation-20261229-c3`. All portable inputs are in
+this folder. Python 3.11+ with SQLite and Bash for the launcher. Linux for the
+owned host. The [reference tokenizer](TOKEN_ACCOUNTING.md) is optional.
 
-runtime/notepad.py imports runtime/academic_evidence.py plus the standard library.
-runtime/trace_graph.py and operational_handoff.py read the existing core ledger.
-runtime/local_capture.py invokes the core/checkpoint/installer through existing paths.
-runtime/integrations/chat_feedback/ is bridge v0.3.1 with explicit host objects.
-runtime/integrations/recovery_checkpoint/ counts recorded closures and preserves
-matching archive receipts. No core module imports the optional retrieval extension.
+Use [install.py](install.py) once per fresh destination. Its BASE list selects
+the shared payload. The bundle inventory covers the payload. The installer
+pins the exact runtime inventory. Repository SHA256SUMS.txt also covers the
+repository-only tests, references, extensions, releases and history.
+The [r11 download inventory](dist/DISTRIBUTION.json) applies to that release.
 
-runtime/DAO_ENVIRONMENT_PLUS_NOTEPAD.md retains the pinned kernel.
-runtime/notepad.py owns the versioned gate for replay and packets;
-runtime/ACTIVE_GATE.txt is its generated readable copy, not runtime configuration. policy/ contains the exact current
-Environment, Temporal Notepad, combined context, changelog and stewardship sources.
-No semantic version or authorization changes through relocation. The separate full
-Notepad contract's testing designation does not classify the primary Tracer project.
+`tracer` routes to the core, chat protocol bridge, capture and accounting tools.
+`runtime/notepad.py` supplies current guidance in the criterion projection.
+`runtime/ACTIVE_GATE.txt` is its readable copy. The historical record remains
+available through event and raw-event. `runtime/DAO_ENVIRONMENT_PLUS_NOTEPAD.md`
+matches the combined source in [policy](policy/). The owner artifacts retain
+their stated scope. Kernel presence does not establish application.
 
-install.py, seed/initial.sqlite, history/, START_HERE.md and LICENSE are required
-offline installation/recovery inputs. BUNDLE_SHA256SUMS.txt and runtime/SHA256SUMS.txt
-are the r11 installation inventories. dist/ indexes checksum-pinned r11, r10 and r9
-ZIPs on the distribution branch; an ordinary source checkout needs none of them.
-Bundled historical replay/reconstruction resources serve current recovery and are
-retained inside this installation; superseded repository releases are in archive/.
+The local host, application hooks, manual bridge, Codex adapter and checkpoint
+wrapper use the same installation. See [review boundaries](START_HERE.md)
+and [checkpoint instructions](runtime/integrations/recovery_checkpoint/README.md).
+Use the [active checkpoint entry](runtime/integrations/recovery_checkpoint/AGENTS.md)
+on entry and after continuation. The historical r11 text remains in history/.
 
 reference/PROJECT_ORIGIN.md is source provenance for grounding, not a semantic owner.
 reference/baseline_state.json is the dated predecessor sandbox projection, not a

@@ -1,6 +1,6 @@
 # Run Tracer hooks in a local chat host
 
-R2/R5a candidate `r2-r5a-output-integrity-c2`, based on R2/R5a C1.
+Integration candidate `consolidation-20261229-c3`, based on published R2/R5a C2.
 The R1 candidate note records the predecessor's review history.
 
 Linux, Python 3.11+, no service credentials. The host commits published replies to one SQLite store, keeps the witness in another and uses the Tracer ledger for criterion-linked history. Only run backend commands you trust: they receive request text and any verified correction. Nothing is installed into Dot or sent to a model by default.
@@ -48,12 +48,18 @@ The test uses separate handler processes and two deterministic backend programs.
 
 ## Per-turn ACTIVE GATE acknowledgment
 
-Every local backend invocation receives the existing short `gate_check`
-before it proposes a response. The owned host now requires a verified preparation,
+The host passes the current [review instruction](runtime/ACTIVE_GATE.txt) from
+the prepared projection into `gate_check.instruction` on backend stdin, followed
+by the acknowledgment protocol. The request, scoped criterion and verified
+correction travel separately. The adapter must pass them to the decision maker
+before action. Starting the process alone cannot verify consumption. The owned host now requires a verified preparation,
 a valid reported acknowledgment, and an acknowledgment receipt before publishing
 the draft. No separate model call, new policy owner, or case-specific context is
 introduced. New requests do not inherit old gate criteria by default; only explicit
 criterion/continuation options select them.
+For these options the host verifies the delivered projection against the
+committed preparation before generation. If required context is missing or
+different, the request holds before the backend or publication is invoked.
 
 The default backend protocol is now `ack-v1`. The adapter returns one JSON object,
 e.g. `{"text":"The proposed substantive reply","gate_ack":"NOT_NEEDED"}`.
@@ -131,7 +137,7 @@ backend observations or new permission to send.
 ### Resume the same request after review
 
 1. Run `held-draft --id REQUEST` on the private owned host to read the exact draft and its digest.
-2. Review the draft against the applicable criterion using your authorized ACTIVE GATE process.
+2. Apply the [current review](runtime/ACTIVE_GATE.txt) to the exact held text. Check the objective, criterion and constraints, recover evidence that can change the decision and correct the proposed text as warranted. Keep the hold if still unresolved.
 3. To publish the reviewed original draft, run:
 
 ```sh

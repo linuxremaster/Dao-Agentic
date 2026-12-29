@@ -13,6 +13,41 @@ import zipfile
 
 PERIOD = 10
 RUNTIME = Path(__file__).resolve().parents[2]
+CORE = 'snapshot/state.sqlite'
+WORKSPACE = 'snapshot/workspace/'
+OWNED = WORKSPACE + 'owned/ledger.sqlite'
+
+
+def ledger_member(db):
+    """Map installed and restored stores by role, never by a prefix search."""
+    path = db.resolve()
+    if path.parent.parts[-2:] == ('state', 'codex') and path.suffix == '.sqlite':
+        return WORKSPACE + 'state/codex/' + path.name
+    if path.name == 'ledger.sqlite':
+        return OWNED
+    # Preserve the original core convention, including standalone core copies.
+    return CORE
+
+
+def check_workspace_member(z, member, archived):
+    # These two inventories are themselves covered by BUNDLE_SHA256SUMS.
+    try:
+        meta = json.loads(z.read('snapshot/metadata.json'))
+        plan = json.loads(z.read('snapshot/workspace-expected.json'))
+    except KeyError as exc:
+        raise ValueError('missing archived workspace inventory') from exc
+    if not isinstance(meta, dict) or not isinstance(plan, dict):
+        raise ValueError('invalid archived workspace inventory')
+    stores = meta.get('workspace_files')
+    if not isinstance(stores, list) or stores.count(member.removeprefix(WORKSPACE)) != 1:
+        raise ValueError('ledger missing or ambiguous in workspace inventory')
+    if member == OWNED:
+        if (plan.get('owned_host') is not True or not archived or archived[0][0] != 1
+                or plan.get('owned_host_identity') != hashlib.sha256(archived[0][1]).hexdigest()):
+            raise ValueError('archived owned ledger identity mismatch')
+    elif (plan.get('codex_directory') is not True or not isinstance(plan.get('codex_files'), list)
+          or plan['codex_files'].count(Path(member).name) != 1):
+        raise ValueError('session ledger missing or ambiguous in workspace plan')
 
 
 def rows(db, check=False):
@@ -39,6 +74,7 @@ def digest(path):
 
 
 def status(db, receipts):
+    member = ledger_member(db)
     records = rows(db)
     n = closed(records)
     covered = 0
@@ -46,6 +82,14 @@ def status(db, receipts):
     for p in sorted(receipts.glob('*.json')):
         try:
             r = json.loads(p.read_bytes())
+            # Older receipts were issued exclusively against snapshot/state.sqlite.
+            if not isinstance(r, dict) or r.get('ledger_member', CORE) != member:
+                raise ValueError('receipt belongs to another archived ledger')
+            if 'ledger_member' in r or 'ledger_sha256' in r:
+                sha = r.get('ledger_sha256')
+                if ('ledger_member' not in r or not isinstance(sha, str) or len(sha) != 64
+                        or any(c not in '0123456789abcdef' for c in sha)):
+                    raise ValueError('incomplete archived ledger binding')
             prefix = [row for row in records if row[0] <= r['last_event']]
             if (not prefix or prefix[-1][0] != r['last_event']
                     or prefix_digest(prefix) != r['prefix_sha256']
@@ -63,8 +107,9 @@ def status(db, receipts):
 
 def acknowledge(db, receipts, archive, readback, external_ref, handoff):
     sha = digest(archive)
-    if sha != digest(readback) or not external_ref.strip() or archive.resolve() == readback.resolve():
+    if sha != digest(readback) or not external_ref.strip() or archive.samefile(readback):
         raise ValueError('independent archive readback and external reference required')
+    member = ledger_member(db)
     with tempfile.TemporaryDirectory() as t, zipfile.ZipFile(readback) as z:
         names = z.namelist()
         inventory = {}
@@ -78,20 +123,31 @@ def acknowledge(db, receipts, archive, readback, external_ref, handoff):
         handoff_path = 'snapshot/evidence/' + handoff
         if handoff_path not in z.namelist() or not z.read(handoff_path).strip():
             raise ValueError('handoff missing from archived evidence')
+        if member not in inventory:
+            raise ValueError('selected ledger missing from archived inventory: ' + member)
         snap = Path(t) / 'state.sqlite'
-        snap.write_bytes(z.read('snapshot/state.sqlite'))
+        snap.write_bytes(z.read(member))
         archived = rows(snap, check=True)
+        if member != CORE:
+            check_workspace_member(z, member, archived)
     live = rows(db, check=True)
     if not archived or live[:len(archived)] != archived:
         raise ValueError('archive is not an exact prefix of this run')
-    receipt = {'last_event': archived[-1][0], 'closed_turns': closed(archived),
-               'prefix_sha256': prefix_digest(archived), 'archive_sha256': sha,
-               'external_ref': external_ref, 'handoff': handoff_path}
+    legacy = {'last_event': archived[-1][0], 'closed_turns': closed(archived),
+              'prefix_sha256': prefix_digest(archived), 'archive_sha256': sha,
+              'external_ref': external_ref, 'handoff': handoff_path}
     receipts.mkdir(parents=True, exist_ok=True)
-    path = receipts / (str(receipt['last_event']) + '-' + sha + '.json')
+    # Ledgers in one snapshot can end at the same sequence number. Retain
+    # the old core filename so a repeat acknowledgment cannot fork a receipt.
+    suffix = '' if member == CORE else '-' + hashlib.sha256(member.encode()).hexdigest()
+    path = receipts / (str(legacy['last_event']) + '-' + sha + suffix + '.json')
+    receipt = dict(legacy, ledger_member=member, ledger_sha256=inventory[member])
     payload = json.dumps(receipt, sort_keys=True, indent=2) + '\n'
     if path.exists():
-        if path.read_text() != payload:
+        existing = path.read_text()
+        if member == CORE and existing == json.dumps(legacy, sort_keys=True, indent=2) + '\n':
+            return legacy
+        if existing != payload:
             raise ValueError('conflicting receipt')
     else:
         with tempfile.TemporaryDirectory(dir=receipts) as t:
