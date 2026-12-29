@@ -1,5 +1,8 @@
 # Run Tracer hooks in a local chat host
 
+R2/R5a candidate `r2-r5a-output-integrity-c2`, based on R2/R5a C1.
+The R1 candidate note records the predecessor's review history.
+
 Linux, Python 3.11+, no service credentials. The host commits published replies to one SQLite store, keeps the witness in another and uses the Tracer ledger for criterion-linked history. Only run backend commands you trust: they receive request text and any verified correction. Nothing is installed into Dot or sent to a model by default.
 
 From the extracted or newly installed folder:
@@ -56,7 +59,9 @@ The default backend protocol is now `ack-v1`. The adapter returns one JSON objec
 e.g. `{"text":"The proposed substantive reply","gate_ack":"NOT_NEEDED"}`.
 Evaluate the final draft within the same call. Invoke for every admitted turn. NEEDED/NOT_NEEDED determine review, never whether the invocation happens. Only the text field is published.
 An otherwise valid JSON reply with an omitted/invalid acknowledgment is MISSING.
-Legacy text adapters can use `--backend-output text`; their drafts are held as MISSING (the raw output is still accounted for).
+Legacy text adapters can use `--backend-output text`. Nonblank drafts are held as
+MISSING with the previous universal-newline behavior. Original stdout retains its
+line endings in private storage.
 
 - NOT_NEEDED + prepared view + committed acknowledgment receipt: publish normally.
 - NEEDED: hold the exact draft for caller review through ACTIVE GATE.
@@ -81,6 +86,48 @@ This is a deterministic admission/publication sequence in the **owned local host
 not a semantic oracle. It cannot intercept native Dot/ChatGPT replies or actions
 taken inside the backend before return. The host exposes no off toggle; a legacy suspended workspace cannot publish. This is not a provider-wide controller.
 
+### Protocol failures and private recovery evidence
+
+The host interprets one complete UTF-8 JSON object. A duplicate member anywhere,
+including inside an array, invalidates the acknowledgment and usage. A single
+nonblank top-level string `text` in such an object remains eligible as an exact
+MISSING draft. The same review path covers missing or invalid acknowledgments.
+In an unambiguous envelope, invalid usage receives no provider credit and
+leaves the acknowledgment unchanged. An existing C1 `INVALID_USAGE` hold
+still requires explicit review. No key order wins. JSON escapes are
+decoded once and the draft keeps its whitespace and line endings.
+
+Repeated `text` fields, even equal ones, have no selected value. Malformed JSON,
+nonfinite numbers, invalid Unicode, or no eligible text also block publication.
+Inspect `OUTPUT_BLOCKED` on stderr and `gate-status --id REQUEST`. Without a
+verified hold there is no automatic recovery or release path. Preserve the
+evidence for private review. Never infer a reply from fragments or invoke the
+backend again to repair the record.
+
+The private `witness/host.db` table `backend_output` retains original stdout as
+a BLOB, including empty, undecodable and available partial output. NULL means
+unavailable. Each request binds the invocation ID, exact stdin digest, ledger
+initialization digest, preparation event number and digest, output format,
+process outcome, protocol classification and stdout digest. For authorized
+private inspection, open the database read-only, select the row by request and
+invocation, and verify these digests against the bytes and original ledger
+events. The stdin digest alone cannot reconstruct the adapter input.
+No stderr is retained. If storage or readback fails, publication stops.
+
+Keep the witness, ledger and visible store together for the lifetime of the
+private workspace. There is no automatic pruning. Use a selected `--owned`
+workspace backup and protect every copy as private transcript data. Core-only
+backup omits the host. Keep raw rows and backups out of code, public artifacts
+and diagnostic exports. The existing lock assumes one trusted serial host.
+
+For new invocations `gate-status` reports backend metadata separately from
+the acknowledgment receipt. An attempted reply ID records entry into the
+publication path. Only `read` observes the committed visible body. A recorded
+attempt without a matching publication requires reconciliation and blocks
+another attempt. A stop between output storage and acknowledgment can leave
+private evidence without a resumable hold. Historical rows acquire no inferred
+backend observations or new permission to send.
+
 ### Resume the same request after review
 
 1. Run `held-draft --id REQUEST` on the private owned host to read the exact draft and its digest.
@@ -97,8 +144,10 @@ If the review approves a **replacement**, also pass `--reviewed-draft FILE
 The original held digest is required either way. A changed file, conflicting
 review, unverified original hold, or a revised/released governing criterion
 cannot publish. Use `resume` only after an allowed decision. The reference
-is a caller attestation, not proof that ACTIVE GATE ran. Missing-ack and
-criterion-unverified holds cannot use this release path.
+is a caller attestation. Both NEEDED and MISSING require a verified original
+hold. A criterion-unverified hold cannot use this release path. For new holds
+the host also checks the invocation, original stdout, interpretation and
+preparation before publication.
 
 The host publishes once under the original request ID, without invoking the
 backend again. The original abort remains in the ledger; a distinct
@@ -185,6 +234,11 @@ retry occurs in either case, and the next request can capture normally.
 An intervening capture-off request makes no Tracer write and does not prevent
 later reconciliation. Ambiguous origin, unknown mode, or unrelated
 preparations are not automatically parked.
+
+An abort command can fail to write or lose its acknowledgment after committing.
+The host checks committed closure for the witnessed request and preparation.
+An unconfirmed closure leaves the witness pending for restart. Rejected output
+without a verified hold cannot be released through `resume`.
 
 If a crash occurs after a verified ACTIVE GATE hold receipt but before its
 abort, the host preserves the original held draft, digest, and hold reason.

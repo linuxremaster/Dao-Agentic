@@ -1,4 +1,5 @@
 """Mandatory capture within a serial, application-owned chat handler."""
+from contextlib import closing
 from dataclasses import dataclass
 import json
 import os
@@ -7,10 +8,15 @@ import sqlite3
 import subprocess
 import tempfile
 
+from chat_feedback import Notepad, authority
 from runtime.integrations.capture_baseline import baseline
 
 ROOT = Path(__file__).resolve().parent
 GATE_HOLD_REASON = "Pre-send acknowledgment requires review"
+
+
+class OutputBlocked(ValueError):
+    """No eligible draft. Raised by the generator before any send."""
 
 
 @dataclass(frozen=True)
@@ -44,6 +50,36 @@ class ChatHooks:
         if identity != self.run:
             raise ValueError("witness run mismatch")
         baseline.write(host, statement, args)
+
+    def _settle(self, request_id):
+        try:
+            self._host_write("UPDATE seen SET settled=1 WHERE id=?", (request_id,))
+        except (sqlite3.Error, ValueError, OSError):
+            return False
+        return True
+
+    def settle_if_terminal(self, request_id, *, turn=None, ref=None):
+        # A returned command may have written nothing. A lost response may
+        # follow a successful commit. Decide from the exact committed turn.
+        try:
+            with closing(Notepad(self.ledger, readonly=True)) as n:
+                events = n.history()
+                n._replay(events)
+            if turn is None and ref is None:
+                # chat-begin did not acknowledge. A confirmed rejection
+                # before preparation is terminal, a lost response is not.
+                if any(e['kind'] == 'begin' and authority.request(e) == request_id
+                       for e in events):
+                    return False
+            else:
+                prep = events[ref - 1]
+                if (prep['seq'] != ref or prep['kind'] != 'begin' or prep['turn'] != turn
+                        or authority.request(prep) != request_id
+                        or len(authority.closures(events, prep)) != 1):
+                    return False
+        except (sqlite3.Error, OSError, ValueError, TypeError, KeyError, IndexError, AttributeError):
+            return False
+        return self._settle(request_id)
 
     def _cli(self, *args):
         if not self.ledger.is_file():
@@ -82,14 +118,12 @@ class ChatHooks:
         def admitted(draft, witnessed, prep=None):
             return before_send is None or before_send(draft, witnessed, prep)
 
-        observed = False
         prep = None
         pre_reply = "NOT_REQUESTED" if catalog is None else "NOT_VERIFIED"
         try:
             # This operation is independent of Tracer preparation/closure.
             self._host_write("INSERT INTO seen(id,epoch) SELECT ?,max(seq) FROM mode",
                              (request_id,))
-            observed = True
         except sqlite3.IntegrityError as exc:
             # A repeated turn is owned by the application's idempotency handler.
             raise ValueError("host request already witnessed; do not resend") from exc
@@ -106,13 +140,8 @@ class ChatHooks:
                 pass
 
         def settle():
-            if not observed:
-                return False
-            try:
-                self._host_write("UPDATE seen SET settled=1 WHERE id=?", (request_id,))
-            except (sqlite3.Error, ValueError, OSError):
-                return False
-            return True
+            ref = prep["criterion_projection"]["history_through_event"] + 1
+            return self.settle_if_terminal(request_id, turn=prep["turn"], ref=ref)
 
         with tempfile.TemporaryDirectory(prefix="tracer-hook-") as tmp:
             req, reply = Path(tmp) / "request.json", Path(tmp) / "reply.json"
@@ -122,12 +151,15 @@ class ChatHooks:
                      ["--capture-only"])
             options = [] if catalog is None else ["--correction-catalog", catalog,
                                                    "--correction-key", key]
-            try:
-                prep = self._cli("chat-begin", "--request", req, *scope, *options)
-            except (subprocess.SubprocessError, OSError, ValueError):
-                pass
+            if not self.ledger.is_file():
+                # No preparation was attempted.
+                self._settle(request_id)
+            else:
+                try:
+                    prep = self._cli("chat-begin", "--request", req, *scope, *options)
+                except (subprocess.SubprocessError, OSError, ValueError):
+                    self.settle_if_terminal(request_id)
             if prep is None:
-                settle()
                 return {"status": "HELD", "pre_reply": "PREPARATION_UNVERIFIED"}
             correction = prep["criterion_projection"].get("correction")
             if correction is not None:
@@ -139,13 +171,22 @@ class ChatHooks:
 
             try:
                 draft = produce(correction, prep["criterion_projection"])
+            except OutputBlocked:
+                abort_pending("Backend output blocked before publication")
+                return {"status": "OUTPUT_BLOCKED", "pre_reply": pre_reply,
+                        "witness_settled": settle()}
+            except Exception:
+                abort_pending("Host generation failed before publication")
+                raise
+
+            try:
                 if not admitted(draft, True, prep):
                     abort_pending(GATE_HOLD_REASON)
                     settle()
                     return {"status": "HELD", "pre_reply": pre_reply}
                 reply_id = send(draft)
             except Exception:
-                abort_pending("Host generation or send did not return a verifiable result")
+                abort_pending("Host admission or send did not return a verifiable result")
                 # A send may have succeeded before the host raised. Do not retry or settle.
                 raise
 

@@ -1,0 +1,1367 @@
+diff --git a/BUNDLE_SHA256SUMS.txt b/BUNDLE_SHA256SUMS.txt
+index 69664babd374d3b5fb0868a23aa4f3663d5180b2..d059b6c9e24b48ace8bb85914eed4fe304959c62 100644
+--- a/BUNDLE_SHA256SUMS.txt
++++ b/BUNDLE_SHA256SUMS.txt
+@@ -1,12 +1,12 @@
+ 1856d5026ad4be2492bea29a288eaa179fdfd89be4e7888a37191e842a65ca16  AUDIT.md
+ 3134a52430b9de34210965af5a21ad2162d748cac366ff6104a444d4f01e235d  CODEX_HOOKS.md
+ 3f3d9e0024b1921b067d6f7f88deb4a60cbe7a78e76c64e3f1d7fc3b779b9d04  LICENSE
+-09a3e0965632085aff463df40b231072e977596d22241c502f3abd1d87106f6c  LOCAL_CHAT_HOST.md
++18b1ea3828a1e80cce584a74a01619ac42c0198ffa4cb8f77486a28233ecc5a0  LOCAL_CHAT_HOST.md
+ 9b6eb4e8355bd0a9dff54b03f19704f8aa71b2958eeaf69c2c8d9c77e08e1a14  MANUAL_CHAT_HOOK.md
+-a4a1572e45098d9094fcfbde19d9c560e4a723877970dcee2606a2ad8280c7ee  OWNED_CHAT_HOOKS.md
++ec95ae86fab76e5c45cc6b7da071420c269692a5fb5e2301e589ae0e9146669d  OWNED_CHAT_HOOKS.md
+ d258eb8a920b119fb9e5e3bd5ffd83c97ff60b56372bb42b77543fc8d2729f5c  R1_CANDIDATE.md
+ e7529a336a10ed20a3c65d7ff88632196e91918eea35d7612394d5b438e39612  START_HERE.md
+-2049a4c3703b3678effdb49437d29620c6cce6a30ad6a96fe3237deef97e64da  TOKEN_ACCOUNTING.md
++d12a8caa9678d9dfb1cd7a53711fd3a113962a244eb0e31940ab71fe63119f19  TOKEN_ACCOUNTING.md
+ 951cf1c6e4c35b90573b1787609d12489a08c6e24929e41aa50f5e30b60be26a  TURN_COLLECTOR.md
+ c5c089e63d38f97d499ef8d84d744e901a4b94f8e74c5937f1d7d5869e1e11c6  USER_MANUAL.md
+ 4728bbb0145c3100796ac77b80db57d10e56eb47f16b20264667615b1d7f50a2  capture_window.py
+@@ -15,9 +15,9 @@ c5c089e63d38f97d499ef8d84d744e901a4b94f8e74c5937f1d7d5869e1e11c6  USER_MANUAL.md
+ 2e4149df083fc63a6fbdf20cfbf865d6cb04b00f0d80b2960ff6357fdd2f1100  codex_feedback_hook.py
+ 94bde412c71122a486048281f90df57d96d7cbbd32b4ad7fd3a2b372f0526af4  history/README.md
+ 8a208d1da59a723c95b94bd61a692c0e1583cc0033be2f3076198100052d6f32  install.py
+-1d251601011b3db6c136710cc4b23176f60eb4da74a45423d5f2a05a018e3b49  local_chat_host.py
++14ddb50cb2c9c387527c1baf194c3819b6dd0ba97c4a695d41b09a754b9a4fbd  local_chat_host.py
+ 577304ea1cdbac9892470d2a452fb313f7c3b2eba1fac52edff9a6db18d5f099  manual_chat_hook.py
+-675256377d5b087fce0821f8a7794bce932583dc392df1d2b28d521b1cc0342f  owned_chat_hooks.py
++799839fb91692e8e234ac4f65b9c44c0ca127ba1fa8621c680a496ab201a719f  owned_chat_hooks.py
+ e043c51aeed406b31721b83aef15b2ea67de7615887d29296961c0f5c5f7c02c  policy/repository_stewardship.md
+ 0944b9474ca803311044742bb68ffb057ad2fb1f7328ac3d340fc137d42b59f0  runtime/.gitignore
+ 8b42e8686411c432f091378bff8af664f622b6dfe064c1d83b9f451943132900  runtime/CRITERION_IDENTITY.md
+@@ -52,15 +52,15 @@ c32f9c44289ab4838e9448982ab75a25367e1cf620ca94bcac2f1ff89f87874b  runtime/test_o
+ 3eb151ff7af4f738f23a99834ecb3d06cbd8bca7e9e6fe14ce5eb4542a8fadde  runtime/trace_graph.py
+ aa296edd0e7b80d11829b7c58968af479d01380064df1d0f1fc62d0cee9800df  seed/initial.sqlite
+ 9fa0d3d0d80d22ec1948b2c4f7759d27abedbda20cf30c098d4316ef4be367d8  test_capture_window.py
+-d3eef96353906feb53473e8c3bb5d37e7dde2f6658b8907a2113bcb786e85791  test_local_chat_host.py
++f2ec8ff582370a6a7749c0d22dc6622b625a042a3895c5fa2e6514654b15110c  test_local_chat_host.py
+ 2b16c4df0419c3b49919ca2a69d7a1b4821935d4b4c99bad3be3701a51d591f6  test_owned_chat_hooks.py
+ 1915d4737fa5350670d6476a55d11f59a99a617b21223a0ec67ff503d8340608  test_package_first_run.py
+ 89d0d590d0172afd6ab362d2eda23462e1d65979e76ba411eb4f21f79e376bfe  test_r1_authority.py
+ 0644703a0afa07602f26f93d31f04e82e3e92ab3259b82ff40da589c71f75ba0  test_r1_c2_review.py
+ 7141bcaf9e055c037f005ba468fd8e340b4db1edd3b1b10ca1cbfd9bf04ba8c0  test_r1_corrections.py
+-2634d3d186510a6a87555756d2c63b610babd1ea21fba8265c04e4ef47d8a236  test_token_accounting.py
++20068a6582f1605cb919027843fe48a9f1298c363ab3f25b07864c3f175137e0  test_token_accounting.py
+ 16555555a8d068bdf6b06d9d90daf0561cbed59512acf1fe9d99c42f4ce6571e  test_workspace_baseline.py
+-9998d660778c64b0d824f7e78b6ded4f806c33e60c7fee43c740f0fbc3708877  token_accounting.py
++9379c6a63d3bec9da1da204561a18db9b97010bb702eaf8581b747661c1b4126  token_accounting.py
+ 32487cb55171fd968dcd11c27f76199df15b39da8518aeb01f18d52680868b84  tokenizer_setup.py
+ 0bb800d7f89f356c0df0293c2f86ca2bfb9bbd4bf07952d611962c710dafda1c  tracer
+ 8b932d2cd16cbee40f743a0216c1ba608f9930a759d260d689f8236710ae84be  turn_collector.py
+diff --git a/LOCAL_CHAT_HOST.md b/LOCAL_CHAT_HOST.md
+index 7797d82abd8499a40a25b6a5d8736df9faff0367..516670089fdc6af8bb88f826d95d682d048a4ac0 100644
+--- a/LOCAL_CHAT_HOST.md
++++ b/LOCAL_CHAT_HOST.md
+@@ -1,5 +1,8 @@
+ # Run Tracer hooks in a local chat host
+ 
++R2/R5a candidate `r2-r5a-output-integrity-c2`, based on R2/R5a C1.
++The R1 candidate note records the predecessor's review history.
++
+ Linux, Python 3.11+, no service credentials. The host commits published replies to one SQLite store, keeps the witness in another and uses the Tracer ledger for criterion-linked history. Only run backend commands you trust: they receive request text and any verified correction. Nothing is installed into Dot or sent to a model by default.
+ 
+ From the extracted or newly installed folder:
+@@ -56,7 +59,9 @@ The default backend protocol is now `ack-v1`. The adapter returns one JSON objec
+ e.g. `{"text":"The proposed substantive reply","gate_ack":"NOT_NEEDED"}`.
+ Evaluate the final draft within the same call. Invoke for every admitted turn. NEEDED/NOT_NEEDED determine review, never whether the invocation happens. Only the text field is published.
+ An otherwise valid JSON reply with an omitted/invalid acknowledgment is MISSING.
+-Legacy text adapters can use `--backend-output text`; their drafts are held as MISSING (the raw output is still accounted for).
++Legacy text adapters can use `--backend-output text`. Nonblank drafts are held as
++MISSING with the previous universal-newline behavior. Original stdout retains its
++line endings in private storage.
+ 
+ - NOT_NEEDED + prepared view + committed acknowledgment receipt: publish normally.
+ - NEEDED: hold the exact draft for caller review through ACTIVE GATE.
+@@ -81,6 +86,48 @@ This is a deterministic admission/publication sequence in the **owned local host
+ not a semantic oracle. It cannot intercept native Dot/ChatGPT replies or actions
+ taken inside the backend before return. The host exposes no off toggle; a legacy suspended workspace cannot publish. This is not a provider-wide controller.
+ 
++### Protocol failures and private recovery evidence
++
++The host interprets one complete UTF-8 JSON object. A duplicate member anywhere,
++including inside an array, invalidates the acknowledgment and usage. A single
++nonblank top-level string `text` in such an object remains eligible as an exact
++MISSING draft. The same review path covers missing or invalid acknowledgments.
++In an unambiguous envelope, invalid usage receives no provider credit and
++leaves the acknowledgment unchanged. An existing C1 `INVALID_USAGE` hold
++still requires explicit review. No key order wins. JSON escapes are
++decoded once and the draft keeps its whitespace and line endings.
++
++Repeated `text` fields, even equal ones, have no selected value. Malformed JSON,
++nonfinite numbers, invalid Unicode, or no eligible text also block publication.
++Inspect `OUTPUT_BLOCKED` on stderr and `gate-status --id REQUEST`. Without a
++verified hold there is no automatic recovery or release path. Preserve the
++evidence for private review. Never infer a reply from fragments or invoke the
++backend again to repair the record.
++
++The private `witness/host.db` table `backend_output` retains original stdout as
++a BLOB, including empty, undecodable and available partial output. NULL means
++unavailable. Each request binds the invocation ID, exact stdin digest, ledger
++initialization digest, preparation event number and digest, output format,
++process outcome, protocol classification and stdout digest. For authorized
++private inspection, open the database read-only, select the row by request and
++invocation, and verify these digests against the bytes and original ledger
++events. The stdin digest alone cannot reconstruct the adapter input.
++No stderr is retained. If storage or readback fails, publication stops.
++
++Keep the witness, ledger and visible store together for the lifetime of the
++private workspace. There is no automatic pruning. Use a selected `--owned`
++workspace backup and protect every copy as private transcript data. Core-only
++backup omits the host. Keep raw rows and backups out of code, public artifacts
++and diagnostic exports. The existing lock assumes one trusted serial host.
++
++For new invocations `gate-status` reports backend metadata separately from
++the acknowledgment receipt. An attempted reply ID records entry into the
++publication path. Only `read` observes the committed visible body. A recorded
++attempt without a matching publication requires reconciliation and blocks
++another attempt. A stop between output storage and acknowledgment can leave
++private evidence without a resumable hold. Historical rows acquire no inferred
++backend observations or new permission to send.
++
+ ### Resume the same request after review
+ 
+ 1. Run `held-draft --id REQUEST` on the private owned host to read the exact draft and its digest.
+@@ -97,8 +144,10 @@ If the review approves a **replacement**, also pass `--reviewed-draft FILE
+ The original held digest is required either way. A changed file, conflicting
+ review, unverified original hold, or a revised/released governing criterion
+ cannot publish. Use `resume` only after an allowed decision. The reference
+-is a caller attestation, not proof that ACTIVE GATE ran. Missing-ack and
+-criterion-unverified holds cannot use this release path.
++is a caller attestation. Both NEEDED and MISSING require a verified original
++hold. A criterion-unverified hold cannot use this release path. For new holds
++the host also checks the invocation, original stdout, interpretation and
++preparation before publication.
+ 
+ The host publishes once under the original request ID, without invoking the
+ backend again. The original abort remains in the ledger; a distinct
+@@ -186,6 +235,11 @@ An intervening capture-off request makes no Tracer write and does not prevent
+ later reconciliation. Ambiguous origin, unknown mode, or unrelated
+ preparations are not automatically parked.
+ 
++An abort command can fail to write or lose its acknowledgment after committing.
++The host checks committed closure for the witnessed request and preparation.
++An unconfirmed closure leaves the witness pending for restart. Rejected output
++without a verified hold cannot be released through `resume`.
++
+ If a crash occurs after a verified ACTIVE GATE hold receipt but before its
+ abort, the host preserves the original held draft, digest, and hold reason.
+ The next capture-on request parks that hold, or an explicitly authorized
+diff --git a/OWNED_CHAT_HOOKS.md b/OWNED_CHAT_HOOKS.md
+index 0c87691eb015fe17b16fa6853b697758b0e469ea..d7353bef88301ed5a5f1f688c228e4da6270e86e 100644
+--- a/OWNED_CHAT_HOOKS.md
++++ b/OWNED_CHAT_HOOKS.md
+@@ -27,6 +27,6 @@ coverage = hooks.report()
+ 
+ Every admitted request invokes the hooks before generation, including ordinary chat. Omit the catalog, key and criterion only when none governs; do not omit the invocation. The direct hook is a capture integration, not the local host acknowledgment protocol. A withheld or failed capture is not proof of a bad answer. If a selected correction cannot be verified, the ordinary handler can proceed without it; a correction-dependent handler returns `HELD` before generation or send. If readback is absent or belongs to a different request, the witness remains pending. Use host recovery rather than sending again. After an unknown send or interruption, do not infer delivery, retry, or settle from elapsed time. Actual visible bytes, not draft bytes, are captured. A retrieved correction is evidence supplied to the generator, not proof it was used.
+ 
+-The witness stores IDs and settled status, not transcript text. The Tracer ledger stores the request and observed reply. False capture configuration is rejected; unavailable witness or preparation holds before generation and publication. This reference uses one serial worker per ledger; the application owns authentication, durable send idempotency, restart reconciliation and retention. Do not use an untrusted client payload as the visible reply source.
++The direct hook witness stores IDs and settled status. The [local host](LOCAL_CHAT_HOST.md) also stores private backend stdout and held drafts in that database. A generator can raise `OutputBlocked` before send when it has no eligible draft. The hook attempts an abort and checks committed closure for that exact request, preparation and turn before settling. A confirmed rejection before preparation can settle. A preparation with uncertain closure or an uncertain send stays pending. The Tracer ledger stores the request and observed reply. False capture configuration is rejected. Unavailable witness or preparation holds before generation and publication. This reference uses one serial worker per ledger. The application owns authentication, durable send idempotency, restart reconciliation and retention. Do not use an untrusted client payload as the visible reply source.
+ 
+ Verify in the extracted or newly installed folder: `python3 -B -m unittest -v test_owned_chat_hooks`.
+diff --git a/TOKEN_ACCOUNTING.md b/TOKEN_ACCOUNTING.md
+index f16ed416a14be07259418cedfecba102a6b9eb57..854feaedce24252a318be165438dba1399a5643d 100644
+--- a/TOKEN_ACCOUNTING.md
++++ b/TOKEN_ACCOUNTING.md
+@@ -51,9 +51,11 @@ distribution, capture coverage and independent criterion outcomes.
+ Owned host additionally records one receipt per actual backend invocation
+ while capture is on, even when a draft is withheld. It measures serialized JSON
+ stdin and decoded stdout, not hidden provider prompts or hidden reasoning.
+-The existing host SQLite store retains counts, digests, request and invocation
+-IDs, operator-supplied `--model-mode`, tokenizer identity and invocation state,
+-not copies of backend text. `--token-encoding` selects the reference tokenizer.
++The token receipt in `visible.sqlite` retains counts, digests, request and
++invocation IDs, preparation reference, operator-supplied `--model-mode`,
++tokenizer identity, backend state and protocol outcome. Original bytes live
++separately in the [private witness](LOCAL_CHAT_HOST.md#protocol-failures-and-private-recovery-evidence)
++even when token receipts are unavailable. `--token-encoding` selects the reference tokenizer.
+ The ack-v1 backend may include an optional standardized `usage` object with
+ nonnegative integer `input_tokens`, `output_tokens`, `total_tokens`,
+ `reasoning_tokens`, `cached_input_tokens`.
+@@ -62,6 +64,27 @@ reasoning and cached tokens are subsets, not extra tokens to add. Invalid
+ or absent reports remain visible. An interrupted attempt can retain input
+ without output. Opted-out invocations do not create token receipts.
+ 
++For an unambiguous envelope, an inconsistent or malformed supplied usage
++report (including explicit null) records `INVALID_REPORT` and contributes
++nothing to provider totals. Omitted usage records `NOT_REPORTED`. Neither
++changes the gate decision. Duplicate members anywhere, including in usage,
++still invalidate the envelope for ordinary publication.
++
++`backend_state` records subprocess outcome. The v1 measurement fields
++`state` and `complete` retain their historical treatment of undecodable bytes
++as failed text measurement. A returned stream may fail protocol validation.
++Byte and character counts cover observed stdout, including withheld drafts.
++If a counter raises, known sizes and digests survive with null tokens and
++`COUNTER_FAILED`. A receipt or token count establishes no publication,
++review, or transcript match. Check the host and ledger separately.
++
++Ambiguous output earns no provider credit. The reader excludes duplicate-key
++or misbound receipt rows and counts them in `rejected_observations`. Older
++adapter reports lack evidence of unique source keys. The detail view retains
++their original values in `recorded_provider_usage`, classifies otherwise
++plausible reports as `LEGACY_UNVERIFIED` and excludes them from provider
++totals. No historical SQLite row is rewritten by this reader.
++
+ ```sh
+ TRACER_DB=/path/to/host/ledger.sqlite ./tracer tokens --owned /path/to/host
+ ```
+diff --git a/local_chat_host.py b/local_chat_host.py
+index cb65a18cfc485ed0e6f0b1c5cce9cdd54deea621..143ed469d9bbf510d1f3388216243e69f42ef410 100644
+--- a/local_chat_host.py
++++ b/local_chat_host.py
+@@ -1,6 +1,7 @@
+ """Runnable Linux host for the Tracer hooks, without a provider dependency."""
+ import argparse
+ from contextlib import closing, contextmanager
++from dataclasses import dataclass
+ from datetime import datetime, timezone
+ import fcntl
+ import hashlib
+@@ -14,12 +15,12 @@ sys.dont_write_bytecode=True  # plain Python entry point must preserve the runti
+ from time import perf_counter_ns
+ import uuid
+ 
+-from owned_chat_hooks import ChatHooks, GATE_HOLD_REASON, ROOT, VisibleReply
++from owned_chat_hooks import ChatHooks, GATE_HOLD_REASON, OutputBlocked, ROOT, VisibleReply
+ from chat_feedback import Notepad, preparation
+ from capture_window import audit
+ 
+ from turn_collector import LOCAL_GATE_RESUME, snapshot
+-from token_accounting import Meter, host_receipt, store_host_receipt, DEFAULT_ENCODING
++from token_accounting import Meter, host_receipt, store_host_receipt, provider_usage, DEFAULT_ENCODING
+ 
+ RUN = 'local-chat-host'
+ ADMISSION_SCHEMA = """CREATE TABLE IF NOT EXISTS request_admission (
+@@ -119,6 +120,66 @@ ACK_PROMPT = (
+     "NEEDED/NOT_NEEDED select review only, not check invocation. Report acknowledgment separately from reply text; do not claim a gate run."
+ )
+ ACKS = ("NOT_NEEDED", "NEEDED")
++
++
++@dataclass(frozen=True)
++class BackendReply:
++    protocol: str
++    draft: str | None = None
++    acknowledgment: str = 'MISSING'
++    usage: object = None
++    usage_supplied: bool = False
++
++
++def interpret(output, fmt):
++    """One parse. A repeated member has no value, even inside an array."""
++    try:
++        text = output.decode('utf-8')
++    except UnicodeDecodeError:
++        return BackendReply('INVALID_UTF8')
++    if fmt == 'text':
++        # Only legacy adapters use universal newlines.
++        draft = text.replace('\r\n', '\n').replace('\r', '\n')
++        return BackendReply('LEGACY_TEXT', draft) if draft.strip() else BackendReply('INVALID_TEXT')
++
++    duplicate = False
++    repeated = object()
++
++    def members(pairs):
++        nonlocal duplicate
++        result = {}
++        for key, value in pairs:
++            if key in result:
++                duplicate = True
++                value = repeated
++            result[key] = value
++        return result
++
++    def invalid_constant(value):
++        raise ValueError('non-finite number')
++
++    try:
++        obj = json.loads(text, object_pairs_hook=members, parse_constant=invalid_constant)
++        # Reject overflow and escaped lone surrogates, including in extensions.
++        json.dumps(obj, ensure_ascii=False, allow_nan=False, default=lambda _: None).encode('utf-8')
++    except (ValueError, RecursionError):
++        return BackendReply('MALFORMED_JSON')
++    draft = obj.get('text') if isinstance(obj, dict) else None
++    if draft is repeated:
++        return BackendReply('AMBIGUOUS_TEXT')
++    if not isinstance(draft, str) or not draft.strip():
++        return BackendReply('INVALID_TEXT')
++    if duplicate:
++        # Exactly one top-level text survives. No acknowledgment or usage does.
++        return BackendReply('DUPLICATE_KEY', draft)
++    # Only pass usage to accounting after the entire envelope is unambiguous.
++    # Numeric consistency has no bearing on the gate acknowledgment.
++    ack = obj.get('gate_ack')
++    protocol = 'VALID' if ack in ACKS else 'ACK_INVALID' if 'gate_ack' in obj else 'ACK_MISSING'
++    return BackendReply(protocol, draft, ack if ack in ACKS else 'MISSING',
++                        obj.get('usage'), 'usage' in obj)
++
++
+ RESUMABLE_ACKS = {"ACTIVE_GATE_NEEDED": "NEEDED", "ACK_MISSING": "MISSING"}
+ ACK_SCHEMA = """CREATE TABLE IF NOT EXISTS gate_ack (
+     request_id TEXT PRIMARY KEY REFERENCES seen(id),
+@@ -129,7 +190,15 @@ ACK_SCHEMA = """CREATE TABLE IF NOT EXISTS gate_ack (
+ 
+ 
+ TIMING_COLUMNS = {'acknowledged_at':'TEXT', 'handler_to_ack_ns':'INTEGER',
+-                  'backend_ns':'INTEGER', 'held_draft':'TEXT', 'held_turn':'INTEGER'}
++                  'backend_ns':'INTEGER', 'held_draft':'TEXT', 'held_turn':'INTEGER',
++                  'invocation_id':'TEXT'}
++OUTPUT_SCHEMA = """CREATE TABLE IF NOT EXISTS backend_output (
++    request_id TEXT PRIMARY KEY REFERENCES seen(id), invocation_id TEXT UNIQUE NOT NULL,
++    ledger_lineage TEXT NOT NULL, preparation_ref INTEGER NOT NULL,
++    preparation_sha256 TEXT NOT NULL, input_sha256 TEXT NOT NULL,
++    format TEXT NOT NULL, backend_state TEXT NOT NULL, protocol TEXT NOT NULL,
++    stdout BLOB, stdout_sha256 TEXT, attempted_reply_id TEXT UNIQUE
++)"""
+ RESUME_SCHEMA = """CREATE TABLE IF NOT EXISTS gate_resume (
+     request_id TEXT PRIMARY KEY REFERENCES reply(request_id),
+     draft_sha256 TEXT NOT NULL, released_sha256 TEXT NOT NULL, review_source TEXT NOT NULL,
+@@ -151,7 +220,55 @@ def draft_hash(text):
+     return hashlib.sha256(text.encode('utf-8')).hexdigest()
+ 
+ 
+-def record_gate_ack(space, request_id, ack, held, draft, timing, prep):
++def preparation_binding(n, ref):
++    return {'ledger_lineage': hashlib.sha256(n.raw_event(1)).hexdigest(),
++            'preparation_ref': ref,
++            'preparation_sha256': hashlib.sha256(n.raw_event(ref)).hexdigest()}
++
++
++def backend_record(con, request_id, *, raw=False):
++    if not table(con, 'backend_output'):
++        return None
++    fields = ('invocation_id,ledger_lineage,preparation_ref,preparation_sha256,input_sha256,'
++              'format,backend_state,protocol,stdout_sha256,length(stdout) AS bytes,attempted_reply_id')
++    if raw:
++        fields += ',stdout'
++    cur = con.execute(f'SELECT {fields} FROM backend_output WHERE request_id=?', (request_id,))
++    row = cur.fetchone()
++    return None if row is None else dict(zip((col[0] for col in cur.description), row))
++
++
++def preserve_output(space, request_id, evidence, stdout):
++    # The private witness already travels with the selected owned-host backup.
++    # Commit independently of optional measurement and acknowledgment writes.
++    path = space/'witness'/'host.db'
++    record = {**evidence, 'stdout': stdout,
++              'stdout_sha256': hashlib.sha256(stdout).hexdigest() if stdout is not None else None}
++    with db(path, mode='rw') as con, con:
++        con.execute('BEGIN IMMEDIATE')
++        con.execute(OUTPUT_SCHEMA)
++        con.execute('INSERT INTO backend_output (request_id,' + ','.join(record) +
++                    ') VALUES (?,' + ','.join('?' for _ in record) + ')',
++                    (request_id, *record.values()))
++    with db(path, mode='ro') as con:
++        saved = backend_record(con, request_id, raw=True)
++    if saved is None or any(saved[k] != v for k, v in record.items()):
++        raise ValueError('backend evidence readback mismatch')
++
++
++def mark_attempt(space, request_id, invocation, reply_id):
++    # A durable attempt is not proof of publication. Never repeat an uncertain send.
++    if invocation is None:  # verified legacy hold without an invocation record
++        return
++    with db(space/'witness'/'host.db', mode='rw') as con, con:
++        changed = con.execute('UPDATE backend_output SET attempted_reply_id=? '
++                              'WHERE request_id=? AND invocation_id=? AND attempted_reply_id IS NULL',
++                              (reply_id, request_id, invocation))
++        if changed.rowcount != 1:
++            raise ResumeBlocked('missing evidence or unresolved publication attempt')
++
++
++def record_gate_ack(space, request_id, ack, held, draft, timing, prep, invocation):
+     with db(space/'witness'/'host.db', mode='rw') as con, con:
+         con.execute('BEGIN IMMEDIATE')
+         _, active = state(con)
+@@ -166,17 +283,17 @@ def record_gate_ack(space, request_id, ack, held, draft, timing, prep):
+                 con.execute(f'ALTER TABLE gate_ack ADD COLUMN {key} {kind}')
+         retained = RESUMABLE_ACKS.get(held) == ack and prep is not None
+         con.execute('INSERT INTO gate_ack (request_id,acknowledgment,draft_sha256,hold_reason,'
+-                    'acknowledged_at,handler_to_ack_ns,backend_ns,held_draft,held_turn) '
+-                    'VALUES (?,?,?,?,?,?,?,?,?)',
++                    'acknowledged_at,handler_to_ack_ns,backend_ns,held_draft,held_turn,invocation_id) '
++                    'VALUES (?,?,?,?,?,?,?,?,?,?)',
+                     (request_id, ack, draft_hash(draft), held, *timing,
+-                     draft if retained else None, prep['turn'] if retained else None))
++                     draft if retained else None, prep['turn'] if retained else None, invocation))
+ 
+ 
+ def read_ack(con, request_id, *, include_draft=False):
+     if not table(con, 'gate_ack'):
+         return None
+     columns = ('acknowledgment','draft_sha256','hold_reason','acknowledged_at',
+-               'handler_to_ack_ns','backend_ns','held_turn')
++               'handler_to_ack_ns','backend_ns','held_turn','invocation_id')
+     if include_draft:
+         columns += ('held_draft',)
+     known = {x[1] for x in con.execute('PRAGMA table_info(gate_ack)')}
+@@ -203,16 +320,22 @@ def gate_status(space, request_id):
+             con.execute('BEGIN')
+             state(con)
+             row = read_ack(con, request_id)
++            backend = backend_record(con, request_id)
+     except (OSError, sqlite3.Error, ValueError):
+         return {'receipt': 'UNAVAILABLE'}
+-    if row is None:
++    if row is None and backend is None:
+         return {'receipt': 'NOT_RECORDED'}
+     actual = read_visible(space, request_id, request=True)
++    evidence = {} if backend is None else {
++        'backend': backend,
++        'observed_reply_id': actual.reply_id if actual is not None else None}
++    if row is None:
++        return {'receipt': 'NOT_RECORDED', **evidence}
+     with db(space/'visible.sqlite', mode='ro') as con:
+         reviewed=review_row(con,request_id)
+     if row['held_turn'] is None:
+         del row['held_turn']
+-    return {'receipt': 'RECORDED', **row, 'review': reviewed,
++    return {'receipt': 'RECORDED', **row, **evidence, 'review': reviewed,
+             'gate_execution': 'NOT_RUN_BY_WRAPPER',
+             'reviewed_draft': ('NOT_RECORDED' if reviewed is None else
+                                'NOT_PUBLISHED' if actual is None else
+@@ -230,17 +353,39 @@ def checked_hold(space, request_id):
+         con.execute('BEGIN')
+         enabled = state(con)
+         row = read_ack(con, request_id, include_draft=True)
++        backend = backend_record(con, request_id, raw=True)
+     if (row is None or RESUMABLE_ACKS.get(row['hold_reason']) != row['acknowledgment']
+             or not isinstance(row['held_draft'], str)
+             or type(row['held_turn']) is not int):
+         raise ResumeBlocked('no resumable ACTIVE GATE hold')
+     if draft_hash(row['held_draft']) != row['draft_sha256']:
+         raise ResumeBlocked('held draft does not match acknowledgment')
++    if backend is not None or row['invocation_id'] is not None:
++        if (not backend or backend['invocation_id'] != row['invocation_id']
++                or backend['backend_state'] != 'RETURNED'
++                or backend['format'] not in ('text', 'ack-v1')
++                or not isinstance(backend['stdout'], bytes)
++                or hashlib.sha256(backend['stdout']).hexdigest() != backend['stdout_sha256']):
++            raise ResumeBlocked('unverified original backend output')
++        original = interpret(backend['stdout'], backend['format'])
++        # Recheck a C1 INVALID_USAGE hold under its original, stricter
++        # disposition. Never upgrade it to an ordinary publication.
++        if (backend['protocol'] == 'INVALID_USAGE' and original.usage_supplied
++                and provider_usage(original.usage, supplied=True)['status'] == 'INVALID_REPORT'):
++            original = BackendReply('INVALID_USAGE', original.draft)
++        if (original.protocol != backend['protocol'] or original.draft != row['held_draft']
++                or original.acknowledgment != row['acknowledgment']):
++            raise ResumeBlocked('hold differs from original backend output')
++        row['backend'] = backend
+     return row, enabled
+ 
+ 
+ def validate_hold(n, request_id, hold, *, reject_revised):
+     prep = preparation(n,hold['held_turn'],request_id)
++    if 'backend' in hold:
++        binding = preparation_binding(n, prep['seq'])
++        if any(hold['backend'][k] != v for k, v in binding.items()):
++            raise ResumeBlocked('hold differs from original preparation')
+     events = n.history()
+     n._replay(events)
+     closes=[e for e in events if e.get('turn')==hold['held_turn']
+@@ -323,6 +468,7 @@ def resume(space, args):
+             with db(space/'visible.sqlite',mode='ro') as con:
+                 review=review_row(con,args.id)
+             if (review is None or any(review[k]!=v for k,v in expected.items())
++                    or ('backend' in held and held['backend']['attempted_reply_id'] != prior.reply_id)
+                     or prior.text!=release):
+                 raise ResumeBlocked('existing publication does not match this review')
+             actual=prior
+@@ -335,6 +481,7 @@ def resume(space, args):
+                 con.execute('BEGIN IMMEDIATE')
+                 con.execute(RESUME_SCHEMA)
+                 rid=uuid.uuid4().hex
++                mark_attempt(space, args.id, held['invocation_id'], rid)
+                 con.execute('INSERT INTO reply VALUES (?,?,?,?)',
+                             (args.id,rid,release,utc_now()))
+                 con.execute('INSERT INTO gate_resume VALUES (?,?,?,?,?,?)',
+@@ -342,7 +489,11 @@ def resume(space, args):
+                              perf_counter_ns()-started))
+                 review=review_row(con,args.id)
+             actual=read_visible(space,rid)
+-            if actual is None or actual.request_id!=args.id or actual.text!=release:
++            with db(space/'visible.sqlite', mode='ro') as con:
++                committed = review_row(con, args.id)
++            if (actual is None or actual.request_id!=args.id or actual.reply_id!=rid
++                    or actual.text!=release or committed!=review or committed is None
++                    or any(committed[k]!=v for k,v in expected.items())):
+                 return {'status':'PUBLISHED_READBACK_UNVERIFIED','reply_id':rid,
+                         'startup_reconciliation':startup,'restart_recovery':recovery,
+                         'capture_reconciliation':reconcile_owned(space,args.id)}
+@@ -432,6 +583,7 @@ def park_interrupted_turn(space, incoming, startup, *, resume_hold=False):
+             if con.execute('SELECT settled FROM seen WHERE id=?',(key,)).fetchone()!=(0,):
+                 return None
+             ack=read_ack(con,key,include_draft=True)
++            backend=backend_record(con,key)
+         if (read_visible(space,key,request=True) is not None)!=published:
+             return None
+         # The same dedicated host recorded this acknowledgment before deciding
+@@ -469,9 +621,18 @@ def park_interrupted_turn(space, incoming, startup, *, resume_hold=False):
+             prep=preparation(n,current['turn'],key,pending=True)
+             if prep['seq']!=turn.get('event_ref'):
+                 return None
+-            n.abort(current['turn'],reason)
+-        return {'status':status,'request_id':key,
+-                'observation':reconcile_owned(space,key)}
++            try:
++                n.abort(current['turn'],reason)
++            except (OSError, sqlite3.Error, ValueError):
++                # A lost acknowledgment cannot tell us whether the abort committed.
++                pass
++        after = reconcile_owned(space,key)
++        if (after.get('turn') or {}).get('result') != 'PREPARED_ABORTED':
++            return {'status':'PARK_UNVERIFIED','request_id':key,'observation':after}
++        if (not published and backend and backend['attempted_reply_id'] is None
++                and backend['preparation_ref'] == prep['seq']):
++            hooks(space).settle_if_terminal(key, turn=prep['turn'], ref=prep['seq'])
++        return {'status':status,'request_id':key,'observation':after}
+     except (OSError,sqlite3.Error,ValueError,TypeError,KeyError,AttributeError):
+         return {'status':'PARK_UNVERIFIED','request_id':key}
+ 
+@@ -530,83 +691,107 @@ def submit(space, args):
+                                       'criterion_unavailable': pending_ack['unavailable'],
+                                       'reply_format': args.backend_output}}
+             wire=json.dumps(payload)
+-            invocation=uuid.uuid4().hex
+-            input_measurement=None
+-            def observe(state, stdout=None, usage=None):
++            invocation = uuid.uuid4().hex
++            with closing(Notepad(space/'ledger.sqlite', readonly=True)) as n:
++                ref = projection['history_through_event'] + 1
++                prep = n.event(ref)
++                if (prep['kind'] != 'begin' or prep['packet']['context'][0]['id'] != args.id
++                        or prep['packet']['context'][0]['content'] != prompt):
++                    raise ValueError('backend preparation mismatch')
++                binding = preparation_binding(n, ref)
++            pending_ack.update(invocation=invocation, turn=prep['turn'])
++            input_measurement = None
++
++            def observe(state, stdout=None, reply=None):
+                 nonlocal token_status, meter, input_measurement
+-                if not (available and should_enable):
+-                    return
+                 try:
+                     if meter is None:
+-                        meter=Meter(args.token_encoding)
+-                    if input_measurement is None:
+-                        input_measurement=meter.count(wire)
+-                    receipt=host_receipt(meter,args.id,invocation,wire,stdout,usage,args.model_mode,state,
+-                                         input_measurement=input_measurement)
+-                    store_host_receipt(space/'visible.sqlite',receipt)
+-                    token_status='RECORDED'
+-                except (OSError,ValueError,TypeError,sqlite3.Error):
+-                    token_status='UNAVAILABLE'
++                        meter = Meter(args.token_encoding)
++                    receipt = host_receipt(
++                        meter, args.id, invocation, wire, stdout,
++                        reply.usage if reply else None, args.model_mode, state,
++                        input_measurement=input_measurement, preparation_ref=ref,
++                        usage_supplied=reply.usage_supplied if reply else False,
++                        protocol=reply.protocol if reply else None)
++                    input_measurement = receipt['backend_input']
++                    store_host_receipt(space/'visible.sqlite', receipt)
++                    token_status = 'RECORDED'
++                except Exception:
++                    # Optional tokenizer, measurement and receipt I/O are diagnostic.
++                    token_status = 'UNAVAILABLE'
++
++            def retain(state, stdout, reply):
++                evidence = dict(binding, invocation_id=invocation, input_sha256=draft_hash(wire),
++                                format=args.backend_output, backend_state=state,
++                                protocol=reply.protocol)
++                observation.update(evidence, acknowledgment='UNAVAILABLE')
++                try:
++                    preserve_output(space, args.id, evidence, stdout)
++                    observation['output_evidence'] = 'RECORDED'
++                except (OSError, ValueError, sqlite3.Error, OverflowError):
++                    observation.update(output_evidence='UNAVAILABLE',
++                                       hold_reason='OUTPUT_EVIDENCE_UNAVAILABLE')
++                    observe(state, stdout, reply)
++                    raise OutputBlocked from None
++                if reply.draft is None:
++                    observe(state, stdout, reply)
++                else:
++                    # Keep optional output accounting out of the gap between
++                    # preserving the bytes and committing a recoverable hold.
++                    pending_ack['measure'] = lambda: observe(state, stdout, reply)
++
+             observe('STARTED')
+-            before_backend=perf_counter_ns()
++            before_backend = perf_counter_ns()
+             try:
+-                # Capture bytes before decoding either stream. Diagnostic stderr
+-                # is not the reply and cannot invalidate valid stdout.
++                # Diagnostic stderr is never a candidate reply.
+                 result = subprocess.run(args.backend, input=wire.encode('utf-8'),
+                                         stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                         check=True, timeout=60)
+-            except (subprocess.SubprocessError,OSError) as exc:
+-                output=getattr(exc,'stdout',None)
+-                observe('FAILED',output if isinstance(output,(str,bytes)) else None)
++            except (subprocess.SubprocessError, OSError) as exc:
++                raw = getattr(exc, 'stdout', None)
++                retain('FAILED', raw if isinstance(raw, bytes) else None,
++                       BackendReply('BACKEND_FAILED'))
+                 raise
+-            pending_ack['backend_ns']=perf_counter_ns()-before_backend
++            pending_ack['backend_ns'] = perf_counter_ns() - before_backend
+             try:
+-                # Preserve the previous text-mode reply newline semantics.
+-                stdout=result.stdout.decode('utf-8').replace('\r\n','\n').replace('\r','\n')
+-            except UnicodeDecodeError:
+-                observe('FAILED',result.stdout)
+-                raise
+-            # Adapter usage is an explicit report, not proof of model execution.
+-            usage=None
+-            if args.backend_output=='ack-v1':
+-                try:
+-                    decoded=json.loads(stdout)
+-                    if isinstance(decoded,dict): usage=decoded.get('usage')
+-                except ValueError:
+-                    pass
+-            observe('RETURNED',result.stdout,usage)
+-            if not stdout:
+-                raise ValueError('backend returned no text')
+-            if args.backend_output == 'text':
+-                return stdout
+-            response = json.loads(stdout)
+-            if not isinstance(response, dict) or not isinstance(response.get('text'), str) or not response['text'].strip():
+-                raise ValueError('ack-v1 backend must return a reply text separate from the ack')
+-            if response.get('gate_ack') in ACKS:
+-                pending_ack['value'] = response['gate_ack']
+-            return response['text']
++                reply = interpret(result.stdout, args.backend_output)
++            except Exception:
++                retain('RETURNED', result.stdout, BackendReply('INTERPRETATION_FAILED'))
++                observation['hold_reason'] = 'INTERPRETATION_FAILED'
++                raise OutputBlocked from None
++            retain('RETURNED', result.stdout, reply)
++            if reply.draft is None:
++                observation['hold_reason'] = reply.protocol
++                raise OutputBlocked
++            pending_ack['value'] = reply.acknowledgment
++            return reply.draft
+ 
+         def before_send(draft, witnessed, prep):
+             ack = pending_ack['value']
+             # Every new publication through this owned host must follow the
+             # prepared, acknowledged path. Suspension never bypasses it.
+             reason = ('CAPTURE_MODE_UNVERIFIED' if not available else
+-                      'PREPARATION_UNVERIFIED' if not witnessed or prep is None else
++                      'PREPARATION_UNVERIFIED' if not witnessed or prep is None
++                      or prep['turn'] != pending_ack['turn'] else
+                       'CRITERION_UNVERIFIED' if pending_ack['unavailable'] else
+                       'ACTIVE_GATE_NEEDED' if ack == 'NEEDED' else
+-                      'ACK_MISSING' if ack == 'MISSING' else None)
++                      'ACK_MISSING' if ack != 'NOT_NEEDED' or observation['protocol'] != 'VALID'
++                      else None)
+             timing=(utc_now(),perf_counter_ns()-started,pending_ack['backend_ns'])
+             observation.update(acknowledgment=ack, hold_reason=reason,
+                                acknowledged_at=timing[0],handler_to_ack_ns=timing[1],backend_ns=timing[2])
+             if witnessed:
+                 try:
+-                    record_gate_ack(space,args.id,ack,reason,draft,timing,prep)
++                    record_gate_ack(space,args.id,ack,reason,draft,timing,prep,pending_ack['invocation'])
+                     # Read the committed witness independently before release.
+                     with db(space/'witness'/'host.db', mode='ro') as con:
+-                        saved = read_ack(con, args.id)
++                        saved = read_ack(con, args.id, include_draft=True)
+                     if (saved is None or saved['acknowledgment'] != ack
+                             or saved['draft_sha256'] != draft_hash(draft)
+                             or saved['hold_reason'] != reason
++                            or saved['invocation_id'] != pending_ack['invocation']
++                            or (reason in RESUMABLE_ACKS and
++                                (saved['held_draft'] != draft or saved['held_turn'] != prep['turn']))
+                             or saved['acknowledged_at'] != timing[0]):
+                         raise ValueError('acknowledgment receipt readback mismatch')
+                     observation['receipt'] = 'RECORDED'
+@@ -615,10 +800,13 @@ def submit(space, args):
+                     if reason is None:
+                         reason = 'ACK_RECEIPT_UNAVAILABLE'
+                         observation['hold_reason'] = reason
++            pending_ack['measure']()
+             return reason is None
+ 
+         def send(draft):
+             rid = uuid.uuid4().hex
++            mark_attempt(space, args.id, pending_ack['invocation'], rid)
++            observation['attempted_reply_id'] = rid
+             stamp = datetime.now(timezone.utc).isoformat()
+             with db(space/'visible.sqlite', mode='rw') as con, con:
+                 con.execute('INSERT INTO reply VALUES (?,?,?,?)', (args.id,rid,draft,stamp))
+@@ -665,8 +853,12 @@ def submit(space, args):
+         persisted = None
+         if result.get('reply_id'):
+             persisted = read_visible(space,result['reply_id'])
+-            if persisted is not None:
++            if (persisted is not None and persisted.request_id == args.id
++                    and persisted.reply_id == result['reply_id']):
++                observation['observed_reply_id'] = persisted.reply_id
+                 result['text'] = persisted.text
++            else:
++                persisted = None
+         if should_enable:
+             try:
+                 host=space/'witness'/'host.db'
+@@ -766,6 +958,10 @@ def main():
+         print(json.dumps({'status': 'NOT_COMPLETED', 'error_type':type(exc).__name__}),
+               file=sys.stderr)
+         return 1
++    if result.get('status') == 'OUTPUT_BLOCKED':
++        print(json.dumps({'status':result['status'], 'gate_check':result['gate_check'],
++                          'token_accounting':result['token_accounting']}), file=sys.stderr)
++        return 1
+     print(json.dumps(result, ensure_ascii=False))
+     return 0
+ 
+diff --git a/owned_chat_hooks.py b/owned_chat_hooks.py
+index 4f079f6d8e24a6e239e0341b50e0dbf8d8d5a10a..bfa987fb62d54441a537dd594023112927d51b8e 100644
+--- a/owned_chat_hooks.py
++++ b/owned_chat_hooks.py
+@@ -1,4 +1,5 @@
+ """Mandatory capture within a serial, application-owned chat handler."""
++from contextlib import closing
+ from dataclasses import dataclass
+ import json
+ import os
+@@ -7,12 +8,17 @@ import sqlite3
+ import subprocess
+ import tempfile
+ 
++from chat_feedback import Notepad, authority
+ from runtime.integrations.capture_baseline import baseline
+ 
+ ROOT = Path(__file__).resolve().parent
+ GATE_HOLD_REASON = "Pre-send acknowledgment requires review"
+ 
+ 
++class OutputBlocked(ValueError):
++    """No eligible draft. Raised by the generator before any send."""
++
++
+ @dataclass(frozen=True)
+ class VisibleReply:
+     request_id: str
+@@ -45,6 +51,36 @@ class ChatHooks:
+             raise ValueError("witness run mismatch")
+         baseline.write(host, statement, args)
+ 
++    def _settle(self, request_id):
++        try:
++            self._host_write("UPDATE seen SET settled=1 WHERE id=?", (request_id,))
++        except (sqlite3.Error, ValueError, OSError):
++            return False
++        return True
++
++    def settle_if_terminal(self, request_id, *, turn=None, ref=None):
++        # A returned command may have written nothing. A lost response may
++        # follow a successful commit. Decide from the exact committed turn.
++        try:
++            with closing(Notepad(self.ledger, readonly=True)) as n:
++                events = n.history()
++                n._replay(events)
++            if turn is None and ref is None:
++                # chat-begin did not acknowledge. A confirmed rejection
++                # before preparation is terminal, a lost response is not.
++                if any(e['kind'] == 'begin' and authority.request(e) == request_id
++                       for e in events):
++                    return False
++            else:
++                prep = events[ref - 1]
++                if (prep['seq'] != ref or prep['kind'] != 'begin' or prep['turn'] != turn
++                        or authority.request(prep) != request_id
++                        or len(authority.closures(events, prep)) != 1):
++                    return False
++        except (sqlite3.Error, OSError, ValueError, TypeError, KeyError, IndexError, AttributeError):
++            return False
++        return self._settle(request_id)
++
+     def _cli(self, *args):
+         if not self.ledger.is_file():
+             raise ValueError("dedicated ledger must already be initialized")
+@@ -82,14 +118,12 @@ class ChatHooks:
+         def admitted(draft, witnessed, prep=None):
+             return before_send is None or before_send(draft, witnessed, prep)
+ 
+-        observed = False
+         prep = None
+         pre_reply = "NOT_REQUESTED" if catalog is None else "NOT_VERIFIED"
+         try:
+             # This operation is independent of Tracer preparation/closure.
+             self._host_write("INSERT INTO seen(id,epoch) SELECT ?,max(seq) FROM mode",
+                              (request_id,))
+-            observed = True
+         except sqlite3.IntegrityError as exc:
+             # A repeated turn is owned by the application's idempotency handler.
+             raise ValueError("host request already witnessed; do not resend") from exc
+@@ -106,13 +140,8 @@ class ChatHooks:
+                 pass
+ 
+         def settle():
+-            if not observed:
+-                return False
+-            try:
+-                self._host_write("UPDATE seen SET settled=1 WHERE id=?", (request_id,))
+-            except (sqlite3.Error, ValueError, OSError):
+-                return False
+-            return True
++            ref = prep["criterion_projection"]["history_through_event"] + 1
++            return self.settle_if_terminal(request_id, turn=prep["turn"], ref=ref)
+ 
+         with tempfile.TemporaryDirectory(prefix="tracer-hook-") as tmp:
+             req, reply = Path(tmp) / "request.json", Path(tmp) / "reply.json"
+@@ -122,12 +151,15 @@ class ChatHooks:
+                      ["--capture-only"])
+             options = [] if catalog is None else ["--correction-catalog", catalog,
+                                                    "--correction-key", key]
+-            try:
+-                prep = self._cli("chat-begin", "--request", req, *scope, *options)
+-            except (subprocess.SubprocessError, OSError, ValueError):
+-                pass
++            if not self.ledger.is_file():
++                # No preparation was attempted.
++                self._settle(request_id)
++            else:
++                try:
++                    prep = self._cli("chat-begin", "--request", req, *scope, *options)
++                except (subprocess.SubprocessError, OSError, ValueError):
++                    self.settle_if_terminal(request_id)
+             if prep is None:
+-                settle()
+                 return {"status": "HELD", "pre_reply": "PREPARATION_UNVERIFIED"}
+             correction = prep["criterion_projection"].get("correction")
+             if correction is not None:
+@@ -139,13 +171,22 @@ class ChatHooks:
+ 
+             try:
+                 draft = produce(correction, prep["criterion_projection"])
++            except OutputBlocked:
++                abort_pending("Backend output blocked before publication")
++                return {"status": "OUTPUT_BLOCKED", "pre_reply": pre_reply,
++                        "witness_settled": settle()}
++            except Exception:
++                abort_pending("Host generation failed before publication")
++                raise
++
++            try:
+                 if not admitted(draft, True, prep):
+                     abort_pending(GATE_HOLD_REASON)
+                     settle()
+                     return {"status": "HELD", "pre_reply": pre_reply}
+                 reply_id = send(draft)
+             except Exception:
+-                abort_pending("Host generation or send did not return a verifiable result")
++                abort_pending("Host admission or send did not return a verifiable result")
+                 # A send may have succeeded before the host raised. Do not retry or settle.
+                 raise
+ 
+diff --git a/test_local_chat_host.py b/test_local_chat_host.py
+index f1fbfb403c01a451f2d5aa3ac75c1c054df2aa81..bead9b99cf4fc1fbd87b2873e3e62ffd4af220f1 100644
+--- a/test_local_chat_host.py
++++ b/test_local_chat_host.py
+@@ -75,6 +75,10 @@ class HostTest(unittest.TestCase):
+                 self.assertEqual(rec['state'],'RETURNED' if success else 'FAILED')
+                 out=rec['backend_output'];self.assertEqual(out['bytes'],len(raw))
+                 self.assertEqual(out['sha256'],hashlib.sha256(raw).hexdigest())
++                with sqlite3.connect(space/'witness/host.db') as witness:
++                    stored=witness.execute('SELECT stdout,invocation_id,backend_state FROM backend_output '
++                                           'WHERE request_id=?',(name,)).fetchone()
++                self.assertEqual(stored,(raw,rec['invocation_id'],'FAILED' if name=='nonzero' else 'RETURNED'))
+                 self.assertEqual(out['complete'],success)
+                 if not valid:
+                     self.assertIsNone(out['characters']);self.assertIsNone(out['tokens'])
+@@ -640,5 +644,316 @@ sys.exit(host.main())
+             self.assertIsNotNone(run('gate-status','--id','new')['acknowledged_at'])
+ 
+ 
++class BackendOutputTest(unittest.TestCase):
++    """Exercise each CLI transition in a fresh process with a private synthetic host."""
++
++    def setUp(self):
++        tmp = tempfile.TemporaryDirectory()
++        self.addCleanup(tmp.cleanup)
++        self.space = Path(tmp.name)/'host'
++        self.calls = self.space/'invocations'
++        self.run_host('init')
++
++    def run_host(self, *args, code=0, patch=None):
++        cmd = ['-c', 'import local_chat_host as h, os, sys\n' + patch + '\nsys.exit(h.main())'] if patch else ['local_chat_host.py']
++        r = subprocess.run([sys.executable, '-B', *cmd, '--workspace', self.space, *args],
++                           cwd=ROOT, capture_output=True, text=True)
++        self.assertEqual(r.returncode, code, r.stderr)
++        if code in (0, 1):
++            return json.loads(r.stderr if code else r.stdout)
++
++    def send(self, key, raw, **kw):
++        backend = ('import sys; from pathlib import Path; data=sys.stdin.buffer.read(); '
++                   'open(sys.argv[1],"ab").write(b"x"); Path(sys.argv[2]).write_bytes(data); '
++                   'sys.stdout.buffer.write(bytes.fromhex(sys.argv[3]))')
++        return self.run_host('send', '--id', key, '--text', 'fixture', '--token-encoding', 'offline-test',
++                             '--backend', sys.executable, '-c', backend, self.calls,
++                             self.space/(key+'.stdin'), raw.hex(), **kw)
++
++    def rows(self, name, sql, *args):
++        from contextlib import closing
++        with closing(sqlite3.connect((self.space/name).as_uri()+'?mode=ro', uri=True)) as db:
++            return db.execute(sql, args).fetchall()
++
++    def check_output(self, key, raw):
++        import hashlib
++        def sha(data):
++            return hashlib.sha256(data).hexdigest()
++        evidence = self.run_host('gate-status', '--id', key)['backend']
++        stored, invocation = self.rows('witness/host.db',
++            'SELECT stdout,invocation_id FROM backend_output WHERE request_id=?', key)[0]
++        self.assertEqual((stored, invocation), (raw, evidence['invocation_id']))
++        self.assertEqual((evidence['bytes'], evidence['stdout_sha256']), (len(raw), sha(raw)))
++        self.assertEqual(evidence['input_sha256'], sha((self.space/(key+'.stdin')).read_bytes()))
++        prep = self.rows('ledger.sqlite', 'SELECT CAST(body AS BLOB) FROM events WHERE seq=?',
++                         evidence['preparation_ref'])[0][0]
++        self.assertEqual(sha(prep), evidence['preparation_sha256'])
++        self.assertEqual(json.loads(prep)['packet']['context'][0]['id'], key)
++        init = self.rows('ledger.sqlite', 'SELECT CAST(body AS BLOB) FROM events WHERE seq=1')[0][0]
++        self.assertEqual(sha(init), evidence['ledger_lineage'])
++        return evidence
++
++    def reject_abort(self, key, raw):
++        from contextlib import closing
++        ledger = self.space/'ledger.sqlite'
++        with closing(sqlite3.connect(ledger)) as con, con:
++            con.execute("""CREATE TRIGGER reject_abort BEFORE INSERT ON events
++                WHEN json_extract(NEW.body,'$.kind')='abort'
++                BEGIN SELECT RAISE(ABORT,'abort rejected'); END""")
++        result = self.send(key,raw,code=1 if key=='invalid' else 0)
++        with closing(sqlite3.connect(ledger)) as con, con:
++            con.execute('DROP TRIGGER reject_abort')
++        self.assertEqual(self.rows('ledger.sqlite',"SELECT json_extract(body,'$.kind') FROM events ORDER BY seq"),
++                         [('init',),('begin',)])
++        self.assertEqual(self.rows('witness/host.db','SELECT id,settled FROM seen'),[(key,0)])
++        self.assertIsNone(self.check_output(key,raw)['attempted_reply_id'])
++        self.assertEqual(self.run_host('read','--id',key)['status'],'NOT_PUBLISHED')
++        return result
++
++    def test_failed_rejection_abort_leaves_restart_path(self):
++        blocked = self.reject_abort('invalid',b'{"text":null}')
++        self.assertEqual(blocked['status'],'OUTPUT_BLOCKED')
++        result = self.send('next',b'{"text":"next","gate_ack":"NOT_NEEDED"}')
++        self.assertEqual(result['status'],'CAPTURED')
++        self.assertEqual(result['restart_recovery']['status'],'PARKED_INTERRUPTED_UNPUBLISHED')
++        self.assertEqual(self.rows('visible.sqlite','SELECT request_id,body FROM reply'),[('next','next')])
++        self.assertEqual(self.rows('witness/host.db','SELECT id,settled FROM seen ORDER BY id'),
++                         [('invalid',1),('next',1)])
++        self.assertEqual(self.calls.read_bytes(),b'xx')
++
++    def test_failed_hold_abort_then_review_only_once(self):
++        raw = b'{"text":"one","gate_ack":"NEEDED","gate_ack":"NOT_NEEDED"}'
++        held = self.reject_abort('held',raw)
++        self.assertEqual(held['gate_check']['acknowledgment'],'MISSING')
++        draft = self.run_host('held-draft','--id','held')
++        self.assertEqual(draft['text'],'one')
++        cmd = ('resume','--id','held','--draft-sha256',draft['draft_sha256'],'--review-source','approved')
++        first = self.run_host(*cmd)
++        again = self.run_host(*cmd)
++        self.assertEqual(first['restart_recovery']['status'],'PARKED_INTERRUPTED_GATE_HOLD')
++        self.assertEqual(first['capture'],'RETROSPECTIVE')
++        self.assertEqual(first['retrospective_ref'],again['retrospective_ref'])
++        self.assertEqual(again['reply_id'],first['reply_id'])
++        self.assertEqual(self.run_host('read','--id','held')['reply_id'],first['reply_id'])
++        self.assertEqual(self.rows('visible.sqlite','SELECT reply_id,body FROM reply'),[(first['reply_id'],'one')])
++        self.assertEqual(self.rows('witness/host.db','SELECT settled FROM seen'),[(1,)])
++        self.assertEqual(self.calls.read_bytes(),b'x')
++        events = [json.loads(r[0]) for r in self.rows('ledger.sqlite','SELECT body FROM events ORDER BY seq')]
++        self.assertEqual([e['kind'] for e in events],['init','begin','abort','action_start','action_result'])
++        self.assertEqual(events[3]['action']['arguments']['hold_ref'],3)
++        window = self.run_host('coverage','--first','held','--last','held')
++        self.assertEqual(window['turn_window_coverage'],{'eligible':1,'matches':0})
++        self.assertEqual(window['owned_capture_outcomes']['RECOVERED_LATER'],1)
++
++    def test_settlement_uses_committed_turn_despite_lost_or_false_ack(self):
++        raw = b'{"text":null}'
++        self.send('committed',raw,code=1,patch="""
++cli=h.ChatHooks._cli
++def lost(self, command, *args):
++    result=cli(self, command, *args)
++    if command=='abort': raise OSError('lost acknowledgment')
++    return result
++h.ChatHooks._cli=lost""")
++        self.send('pending',raw,code=1,patch="""
++cli=h.ChatHooks._cli
++h.ChatHooks._cli=lambda self,cmd,*args: {} if cmd=='abort' else cli(self,cmd,*args)""")
++        self.assertEqual(self.rows('witness/host.db','SELECT id,settled FROM seen ORDER BY id'),
++                         [('committed',1),('pending',0)])
++        self.assertEqual(self.rows('ledger.sqlite',"SELECT json_extract(body,'$.turn') FROM events "
++                                   "WHERE json_extract(body,'$.kind')='abort'"),[(1,)])
++        self.assertEqual(self.send('next',b'{"text":"next","gate_ack":"NOT_NEEDED"}')['status'],'CAPTURED')
++
++    def test_unambiguous_usage_cannot_change_gate(self):
++        from token_accounting import read_host
++        for ack in ('NOT_NEEDED','NEEDED'):
++            for label,suffix,status in (
++                    ('absent','','NOT_REPORTED'),
++                    ('valid',',"usage":{"output_tokens":3,"total_tokens":3}','ADAPTER_REPORTED'),
++                    ('inconsistent',',"usage":{"output_tokens":3,"total_tokens":2}','INVALID_REPORT'),
++                    ('null',',"usage":null','INVALID_REPORT')):
++                key = label+'-'+ack
++                raw = ('{"text":"12","gate_ack":"'+ack+'"'+suffix+'}').encode()
++                result = self.send(key,raw)
++                self.assertEqual(result['gate_check']['acknowledgment'],ack)
++                rec = read_host(self.space)['invocations'][-1]
++                self.assertEqual(rec['request_id'],key)
++                self.assertEqual(rec['provider_usage']['status'],status)
++                if ack=='NOT_NEEDED':
++                    self.assertEqual(result['status'],'CAPTURED')
++                    self.assertEqual(self.send(key,raw)['reply_id'],result['reply_id'])
++                else:
++                    self.assertEqual(result['status'],'HELD')
++                    self.assertEqual(result['gate_check']['hold_reason'],'ACTIVE_GATE_NEEDED')
++        self.assertEqual(self.calls.read_bytes(),b'x'*8)
++        self.assertEqual(self.rows('visible.sqlite','SELECT count(*) FROM reply'),[(4,)])
++        group, = read_host(self.space)['by_mode_and_encoding']
++        self.assertEqual(group['provider_usage'],{k:{'known_total':6,'reported_invocations':2}
++                                                 for k in ('output_tokens','total_tokens')})
++
++    def test_duplicate_orders_nested_and_usage(self):
++        from token_accounting import read_host
++        for index, fields in enumerate((
++                '"gate_ack":"NEEDED","gate_ack":"NOT_NEEDED"',
++                '"gate_ack":"NOT_NEEDED","gate_ack":"NEEDED"',
++                '"gate_ack":"NOT_NEEDED","gate_\\u0061ck":"NOT_NEEDED"',
++                '"gate_ack":"NOT_NEEDED","extra":[{"a":0,"a":1}]',
++                '"gate_ack":"NOT_NEEDED","usage":{"total_tokens":7,"total_tokens":21}',
++                '"gate_ack":"NOT_NEEDED","usage":{"input_tokens":3},"usage":{"input_tokens":9}')):
++            key = str(index)
++            raw = ('{"text":"  exact\\r\\nλ  ",'+fields+'}\r\n').encode()
++            result = self.send(key, raw)
++            self.assertEqual((result['status'], result['gate_check']['acknowledgment']), ('HELD','MISSING'))
++            self.assertNotIn('exact', json.dumps(result))
++            evidence = self.check_output(key, raw)
++            self.assertEqual(evidence['protocol'], 'DUPLICATE_KEY')
++            self.assertIsNone(evidence['attempted_reply_id'])
++            self.assertEqual(self.run_host('held-draft','--id',key)['text'], '  exact\r\nλ  ')
++        self.assertEqual(self.rows('visible.sqlite','SELECT * FROM reply'), [])
++        report = read_host(self.space)
++        self.assertEqual(len(report['invocations']), 6)
++        for record in report['invocations']:
++            self.assertEqual(record['backend_state'], 'RETURNED')
++            self.assertEqual(record['protocol'], 'DUPLICATE_KEY')
++            self.assertIsNone(record['backend_output']['tokens'])
++            self.assertNotEqual(record['provider_usage']['status'], 'ADAPTER_REPORTED')
++        self.assertEqual(report['by_mode_and_encoding'][0]['provider_usage'], {})
++
++    def test_no_selection_or_retry_without_a_unique_draft(self):
++        for i, (raw, reason) in enumerate((
++                (b'{"text":"secret1","text":"secret2","gate_ack":"NOT_NEEDED"}','AMBIGUOUS_TEXT'),
++                (b'{"text":"secret2","text":"secret1","gate_ack":"NOT_NEEDED"}','AMBIGUOUS_TEXT'),
++                (b'{"text":"secret","gate_ack":"NOT_NEEDED"}{}','MALFORMED_JSON'),
++                (b'{"text":"secret","gate_ack":"NOT_NEEDED","meta":NaN}','MALFORMED_JSON'),
++                (b'{"text":"secret","gate_ack":"NOT_NEEDED","extra":1e999}','MALFORMED_JSON'),
++                (b'{"text":"secret\\ud800","gate_ack":"NOT_NEEDED"}','MALFORMED_JSON'),
++                (b'\xffsecret\r\n','INVALID_UTF8'),
++                (b'','MALFORMED_JSON'))):
++            key = str(i)
++            failure = self.send(key, raw, code=1)
++            self.assertEqual((failure['status'],failure['gate_check']['hold_reason']),('OUTPUT_BLOCKED',reason))
++            self.assertNotIn('secret', json.dumps(failure))
++            self.assertEqual(self.check_output(key, raw)['protocol'], reason)
++            self.assertEqual(self.run_host('held-draft','--id',key,code=1)['status'],'RESUME_BLOCKED')
++        self.send('0', b'{"text":"second","gate_ack":"NOT_NEEDED"}', code=1)
++        self.assertEqual(self.calls.read_bytes(), b'x'*8)
++        self.assertEqual(self.rows('visible.sqlite','SELECT * FROM reply'), [])
++        self.assertEqual(self.rows('ledger.sqlite',"SELECT count(*) FROM events WHERE json_extract(body,'$.kind')='abort'"),[(8,)])
++
++    def test_restart_ambiguous_ack_reviewed_replacement_and_interrupted_readback(self):
++        from local_chat_host import draft_hash
++        raw = b'{"text":"draft\\r\\n","gate_ack":"NEEDED","gate_ack":"NOT_NEEDED"}'
++        self.send('held',raw,code=71,patch="""
++save=h.record_gate_ack
++def stop(*args, **kwargs):
++    save(*args, **kwargs)
++    os._exit(71)
++h.record_gate_ack=stop""")
++        original = self.run_host('held-draft','--id','held')
++        self.assertEqual(original['draft_sha256'], draft_hash('draft\r\n'))
++        approved = '  reviewed λ\r\n'
++        file = self.space/'approved'
++        cmd = ('resume','--id','held','--review-source','attested','--draft-sha256',
++               original['draft_sha256'],'--reviewed-draft',file,'--reviewed-sha256',draft_hash(approved))
++        file.write_bytes(approved.strip().encode())
++        self.assertEqual(self.run_host(*cmd,code=1)['status'],'RESUME_BLOCKED')
++        self.assertEqual(self.run_host('read','--id','held')['status'],'NOT_PUBLISHED')
++        file.write_bytes(approved.encode())
++        self.run_host(*cmd,code=72,patch='h.bind_resume=lambda *a: os._exit(72)')
++        read = self.run_host('read','--id','held')
++        self.assertEqual(read['text'], approved)
++        first = self.run_host(*cmd)
++        repeated = self.run_host(*cmd)
++        self.assertEqual(first['status'],'ALREADY_RESUMED')
++        self.assertEqual(first['capture'],'RETROSPECTIVE')
++        self.assertEqual(first['retrospective_ref'], repeated['retrospective_ref'])
++        self.assertEqual(first['reply_id'],read['reply_id'])
++        self.assertEqual(repeated['reply_id'],read['reply_id'])
++        self.assertEqual(self.check_output('held',raw)['attempted_reply_id'],read['reply_id'])
++        self.assertEqual(self.calls.read_bytes(),b'x')
++        self.assertEqual(self.rows('visible.sqlite','SELECT reply_id,body FROM reply'),[(read['reply_id'],approved)])
++        events = [dict(json.loads(body), seq=seq) for seq,body in
++                  self.rows('ledger.sqlite','SELECT seq,body FROM events ORDER BY seq')]
++        self.assertEqual([e['kind'] for e in events], ['init','begin','abort','action_start','action_result'])
++        self.assertEqual(events[3]['action']['arguments']['hold_ref'],events[2]['seq'])
++        self.assertEqual(events[3]['action']['arguments']['released_sha256'],draft_hash(approved))
++        self.assertEqual(events[4]['action']['result']['visible_text'],approved)
++        coverage = self.run_host('coverage','--first','held','--last','held')
++        self.assertEqual(coverage['turn_window_coverage'],{'matches':0,'eligible':1})
++        self.assertEqual(coverage['owned_capture_outcomes']['RECOVERED_LATER'],1)
++
++    def test_measurement_failure_and_unavailable_receipts(self):
++        from token_accounting import read_host
++        raw = b'{"text":"private","gate_ack":"NOT_NEEDED","gate_ack":"NEEDED"}'
++        failed = self.send('count',raw,patch='h.Meter.count=lambda *a: 1/0')
++        self.assertEqual(failed['status'],'HELD')
++        evidence = self.check_output('count',raw)
++        rec = read_host(self.space)['invocations'][0]
++        self.assertEqual(rec['invocation_id'],evidence['invocation_id'])
++        self.assertEqual(rec['backend_output']['measurement'],'COUNTER_FAILED')
++        self.assertEqual(rec['backend_output']['bytes'],len(raw))
++        self.assertIsNone(rec['backend_output']['tokens'])
++        offline = self.send('offline',raw,patch='h.store_host_receipt=lambda *a: 1/0')
++        self.assertEqual(offline['token_accounting'],'UNAVAILABLE')
++        self.assertEqual(read_host(self.space)['capture_on_without_observation'],1)
++        self.check_output('offline',raw)
++        hold = self.run_host('held-draft','--id','offline')
++        cmd = ('resume','--id','offline','--review-source','fixture','--draft-sha256',hold['draft_sha256'])
++        saved = self.run_host(*cmd)
++        self.assertEqual(self.run_host(*cmd)['reply_id'],saved['reply_id'])
++        self.assertEqual(self.run_host('read','--id','offline')['text'],'private')
++        self.assertEqual(self.calls.read_bytes(), b'xx')
++
++    def test_uncertain_attempt_and_changed_evidence_cannot_release(self):
++        for key in ('attempt','changed'):
++            raw = b'{"text":"draft","gate_ack":"NEEDED"}'
++            self.send(key,raw)
++            hold = self.run_host('held-draft','--id',key)
++            cmd = ('resume','--id',key,'--review-source','fixture','--draft-sha256',hold['draft_sha256'])
++            if key=='attempt':
++                self.run_host(*cmd,code=73,patch="""
++mark=h.mark_attempt
++def stop(*args):
++    mark(*args)
++    os._exit(73)
++h.mark_attempt=stop""")
++                self.assertTrue(self.check_output(key,raw)['attempted_reply_id'])
++            else:
++                with sqlite3.connect(self.space/'witness/host.db') as db:
++                    db.execute("UPDATE backend_output SET stdout=? WHERE request_id=?", (b'different',key))
++            self.assertEqual(self.run_host(*cmd,code=1)['status'],'RESUME_BLOCKED')
++            self.assertEqual(self.run_host('read','--id',key)['status'],'NOT_PUBLISHED')
++        self.assertEqual(self.calls.read_bytes(), b'xx')
++
++    def test_evidence_required_but_accounting_optional(self):
++        raw = b'{"text":"answer","gate_ack":"NOT_NEEDED"}'
++        blocked = self.send('failed',raw,code=1,patch="""
++def fail(*a):
++    raise OSError()
++h.preserve_output=fail""")
++        self.assertEqual(blocked['gate_check']['hold_reason'],'OUTPUT_EVIDENCE_UNAVAILABLE')
++        self.assertEqual(self.run_host('read','--id','failed')['status'],'NOT_PUBLISHED')
++        success = self.send('ok',raw,patch='h.Meter=lambda *a: 1/0')
++        self.assertEqual(success['token_accounting'],'UNAVAILABLE')
++        self.assertEqual(self.check_output('ok',raw)['attempted_reply_id'],success['reply_id'])
++        self.assertEqual(self.run_host('read','--id','ok')['text'],'answer')
++
++    def test_exit_during_optional_measurement_preserves_reviewable_draft(self):
++        raw = b'{"text":"draft","gate_ack":"NOT_NEEDED","gate_ack":"NEEDED"}'
++        self.send('held',raw,code=74,patch="""
++store=h.store_host_receipt
++def stop(path, receipt):
++    if receipt['backend_state']=='RETURNED':
++        os._exit(74)
++    store(path,receipt)
++h.store_host_receipt=stop""")
++        self.assertIsNone(self.check_output('held',raw)['attempted_reply_id'])
++        held = self.run_host('held-draft','--id','held')
++        saved = self.run_host('resume','--id','held','--draft-sha256',held['draft_sha256'],
++                              '--review-source','reviewed')
++        self.assertEqual(saved['restart_recovery']['status'],'PARKED_INTERRUPTED_GATE_HOLD')
++        self.assertEqual(self.run_host('read','--id','held')['text'],'draft')
++        self.assertEqual(self.calls.read_bytes(), b'x')
++
++
+ if __name__ == '__main__':
+     unittest.main()
+diff --git a/test_token_accounting.py b/test_token_accounting.py
+index 93c8496193591e14a77d4fcda554dcd85ad06818..026cace66e8cb9b813cb29ae4246f28099cc9434 100644
+--- a/test_token_accounting.py
++++ b/test_token_accounting.py
+@@ -70,6 +70,32 @@ class TokenAccounting(unittest.TestCase):
+             self.assertEqual(report['by_mode_and_encoding'][0]['provider_status'],{'INVALID_REPORT':1})
+             self.assertEqual(db.read_bytes(),before)
+ 
++    def test_historical_and_duplicate_receipts_have_no_provider_credit(self):
++        import sqlite3
++        from token_accounting import host_receipt, store_host_receipt
++        with tempfile.TemporaryDirectory() as d:
++            space = Path(d)
++            db = space/'visible.sqlite'
++            db.touch()
++            old = host_receipt(Meter('fixture',counter=list),'q','i','prompt','reply',state='RETURNED')
++            for k in ('protocol','backend_state','preparation_ref'):
++                old.pop(k)
++            old['provider_usage'] = {'status':'ADAPTER_REPORTED','input_tokens':4}
++            store_host_receipt(db,old)
++            with sqlite3.connect(db) as con:
++                duplicate = json.dumps(dict(old,invocation_id='j',request_id='r')).replace(
++                    '"input_tokens": 4','"input_tokens": 4, "input_tokens": 99')
++                con.execute('INSERT INTO token_observation VALUES (?,?,?)',('j','r',duplicate))
++            before = db.read_bytes()
++            report = read_host(space)
++            self.assertEqual(report['rejected_observations'],1)
++            rec, = report['invocations']
++            self.assertEqual(rec['recorded_provider_usage'],old['provider_usage'])
++            self.assertEqual(rec['provider_usage']['status'],'LEGACY_UNVERIFIED')
++            self.assertNotIn('protocol',rec)
++            self.assertEqual(report['by_mode_and_encoding'][0]['provider_usage'],{})
++            self.assertEqual(db.read_bytes(),before)
++
+     def test_raw_partial_output_and_unknown_invalid_utf8(self):
+         meter=Meter('fixture',counter=list)
+         a=output_measurement(meter,b'partial output!','FAILED')
+@@ -105,6 +131,10 @@ class TokenAccounting(unittest.TestCase):
+             report=read_host(space);rec=report['invocations'][0]
+             self.assertEqual(rec['state'],'FAILED')
+             self.assertEqual(rec['backend_output']['bytes'],15)
++            import sqlite3
++            with sqlite3.connect(space/'witness/host.db') as witness:
++                self.assertEqual(witness.execute('SELECT stdout,invocation_id FROM backend_output').fetchone(),
++                                 (b'partial output!',rec['invocation_id']))
+             self.assertFalse(rec['backend_output']['complete'])
+             self.assertEqual(calls.count(rec['backend_input']['sha256']),1)
+             self.assertEqual(calls.count(rec['backend_output']['sha256']),1)
+diff --git a/token_accounting.py b/token_accounting.py
+index 2a1b86391d0252c5092de73f0482afb4d9369610..3ec6b6163740779b0ba9616e3a882e21abac31fe 100644
+--- a/token_accounting.py
++++ b/token_accounting.py
+@@ -15,10 +15,11 @@ sys.dont_write_bytecode=True
+ from tokenizer_setup import PINS, VERSION as TOKENIZER_VERSION, locations, cache_name, digest
+ 
+ from chat_feedback import Notepad
+-from notepad import projected_packet
++from notepad import decode_json, projected_packet
+ 
+ SCHEMA = 'tracer-token-accounting/v1'
+ DEFAULT_ENCODING = 'o200k_base'
++USAGE_PROTOCOLS = ('VALID', 'ACK_MISSING', 'ACK_INVALID')
+ HOST_SCHEMA = """CREATE TABLE IF NOT EXISTS token_observation (
+     invocation_id TEXT PRIMARY KEY, request_id TEXT NOT NULL, observation TEXT NOT NULL
+ )"""
+@@ -93,10 +94,10 @@ def summarize(items):
+             'tokens':sum(x['tokens'] for x in items) if items and all(x['tokens'] is not None for x in items) else None}
+ 
+ 
+-def provider_usage(value):
++def provider_usage(value, *, supplied=False):
+     # Standardized adapter declaration, never independently measured by Tracer.
+     allowed={'input_tokens','output_tokens','total_tokens','reasoning_tokens','cached_input_tokens'}
+-    if value is None:
++    if value is None and not supplied:
+         return {'status':'NOT_REPORTED'}
+     if not isinstance(value,dict) or not value or not set(value)<=allowed or any(type(v) is not int or v<0 for v in value.values()):
+         return {'status':'INVALID_REPORT'}
+@@ -113,6 +114,16 @@ def provider_usage(value):
+     return {'status':'ADAPTER_REPORTED',**value}
+ 
+ 
++def host_count(meter, text):
++    try:
++        return meter.count(text)
++    except Exception:
++        # A failed optional counter cannot erase observed bytes or imply zero tokens.
++        raw = text.encode('utf-8')
++        return {'bytes':len(raw), 'characters':len(text), 'tokens':None,
++                'sha256':hashlib.sha256(raw).hexdigest(), 'measurement':'COUNTER_FAILED'}
++
++
+ def output_measurement(meter, stdout, state):
+     if stdout is None:
+         return None
+@@ -120,24 +131,33 @@ def output_measurement(meter, stdout, state):
+         # Preserve actual backend byte identity, including partial or
+         # undecodable stdout, without replacement decoding.
+         try:
+-            count=meter.count(stdout.decode('utf-8'))
++            count=host_count(meter, stdout.decode('utf-8'))
+         except UnicodeDecodeError:
+             count={'bytes':len(stdout),'characters':None,'tokens':None,
+                    'sha256':hashlib.sha256(stdout).hexdigest()}
+         representation='RAW_STDOUT_BYTES'
+     else:
+-        count=meter.count(stdout)
++        count=host_count(meter, stdout)
+         representation='DECODED_STDOUT_TEXT'
+     return {**count,'complete':state=='RETURNED','representation':representation}
+ 
+ 
+-def host_receipt(meter, request_id, invocation_id, payload, stdout=None, usage=None, mode=None, state='STARTED', *, input_measurement=None):
++def host_receipt(meter, request_id, invocation_id, payload, stdout=None, usage=None, mode=None,
++                 state='STARTED', *, input_measurement=None, preparation_ref=None, protocol=None,
++                 usage_supplied=False):
++    # Retain v1's failed text-measurement classification for undecodable output.
++    # The separate backend state records whether the process actually returned.
++    measurement_state = 'FAILED' if protocol == 'INVALID_UTF8' else state
+     result={'schema':SCHEMA,'request_id':request_id,'invocation_id':invocation_id,
+             'mode_label':mode,'mode_provenance':'OPERATOR_LABEL' if mode else 'UNKNOWN',
+-            'tokenizer':meter.identity(),'state':state,
+-            'backend_input':meter.count(payload) if input_measurement is None else input_measurement,
+-            'backend_output':output_measurement(meter,stdout,state),
+-            'provider_usage':provider_usage(usage)}
++            'tokenizer':meter.identity(),'state':measurement_state, 'backend_state':state,
++            'preparation_ref':preparation_ref, 'protocol':protocol,
++            'backend_input':host_count(meter,payload) if input_measurement is None else input_measurement,
++            'backend_output':output_measurement(meter,stdout,measurement_state),
++            'provider_usage':provider_usage(usage, supplied=usage_supplied)}
++    if ((state == 'RETURNED' and protocol not in (*USAGE_PROTOCOLS, 'LEGACY_TEXT', None))
++            or (usage is not None and (protocol not in USAGE_PROTOCOLS or state != 'RETURNED'))):
++        result['provider_usage'] = {'status':'INVALID_REPORT'}
+     return result
+ 
+ 
+@@ -213,13 +233,30 @@ def read_host(space):
+         c.execute('BEGIN')
+         tables={r[0] for r in c.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+         admitted=dict(c.execute('SELECT request_id,capture_mode FROM request_admission')) if 'request_admission' in tables else {}
+-        records=[json.loads(r[0]) for r in c.execute('SELECT observation FROM token_observation ORDER BY rowid')] if 'token_observation' in tables else []
++        records=[]
++        rejected=0
++        if 'token_observation' in tables:
++            for key, request, raw in c.execute('SELECT invocation_id,request_id,observation FROM token_observation ORDER BY rowid'):
++                try:
++                    record = decode_json(raw)
++                    if record['invocation_id'] != key or record['request_id'] != request:
++                        raise ValueError('misbound token observation')
++                except (TypeError, ValueError, KeyError, RecursionError):
++                    rejected += 1
++                    continue
++                records.append(record)
+         ids={r['request_id'] for r in records}
+         grouped={}
+         for r in records:
+             prior=r['provider_usage']
+             if prior.get('status')=='ADAPTER_REPORTED':
+                 checked=provider_usage({k:v for k,v in prior.items() if k!='status'})
++                if checked == prior and 'protocol' not in r:
++                    # Old last-key-wins decoding cannot establish unique source fields.
++                    checked = {'status':'LEGACY_UNVERIFIED'}
++                elif (r.get('protocol') not in USAGE_PROTOCOLS
++                      or r.get('backend_state') != 'RETURNED'):
++                    checked = {'status':'INVALID_REPORT'}
+                 if checked!=prior:
+                     # Keep old observations in SQLite unchanged; do not let a
+                     # historical contradictory report enter current totals.
+@@ -242,6 +279,7 @@ def read_host(space):
+             g['invocations_without_output']=g['backend_input']['records']-g['backend_output']['records']-g['backend_partial_output']['records']
+             g['provider_usage']={k:{'reported_invocations':len(v),'known_total':sum(v)} for k,v in g.pop('provider').items()}
+         return {'scope':'OWNED_HOST_BACKEND_JSON_AND_OBSERVED_STDOUT','admission_records':len(admitted),
++                'rejected_observations':rejected,
+                 'capture_on_without_observation':sum(v=='on' and k not in ids for k,v in admitted.items()),
+                 'opted_out':sum(v=='off' for v in admitted.values()),
+                 'unknown_mode':sum(v=='unknown' for v in admitted.values()),

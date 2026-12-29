@@ -15,10 +15,11 @@ sys.dont_write_bytecode=True
 from tokenizer_setup import PINS, VERSION as TOKENIZER_VERSION, locations, cache_name, digest
 
 from chat_feedback import Notepad
-from notepad import projected_packet
+from notepad import decode_json, projected_packet
 
 SCHEMA = 'tracer-token-accounting/v1'
 DEFAULT_ENCODING = 'o200k_base'
+USAGE_PROTOCOLS = ('VALID', 'ACK_MISSING', 'ACK_INVALID')
 HOST_SCHEMA = """CREATE TABLE IF NOT EXISTS token_observation (
     invocation_id TEXT PRIMARY KEY, request_id TEXT NOT NULL, observation TEXT NOT NULL
 )"""
@@ -93,10 +94,10 @@ def summarize(items):
             'tokens':sum(x['tokens'] for x in items) if items and all(x['tokens'] is not None for x in items) else None}
 
 
-def provider_usage(value):
+def provider_usage(value, *, supplied=False):
     # Standardized adapter declaration, never independently measured by Tracer.
     allowed={'input_tokens','output_tokens','total_tokens','reasoning_tokens','cached_input_tokens'}
-    if value is None:
+    if value is None and not supplied:
         return {'status':'NOT_REPORTED'}
     if not isinstance(value,dict) or not value or not set(value)<=allowed or any(type(v) is not int or v<0 for v in value.values()):
         return {'status':'INVALID_REPORT'}
@@ -113,6 +114,16 @@ def provider_usage(value):
     return {'status':'ADAPTER_REPORTED',**value}
 
 
+def host_count(meter, text):
+    try:
+        return meter.count(text)
+    except Exception:
+        # A failed optional counter cannot erase observed bytes or imply zero tokens.
+        raw = text.encode('utf-8')
+        return {'bytes':len(raw), 'characters':len(text), 'tokens':None,
+                'sha256':hashlib.sha256(raw).hexdigest(), 'measurement':'COUNTER_FAILED'}
+
+
 def output_measurement(meter, stdout, state):
     if stdout is None:
         return None
@@ -120,24 +131,33 @@ def output_measurement(meter, stdout, state):
         # Preserve actual backend byte identity, including partial or
         # undecodable stdout, without replacement decoding.
         try:
-            count=meter.count(stdout.decode('utf-8'))
+            count=host_count(meter, stdout.decode('utf-8'))
         except UnicodeDecodeError:
             count={'bytes':len(stdout),'characters':None,'tokens':None,
                    'sha256':hashlib.sha256(stdout).hexdigest()}
         representation='RAW_STDOUT_BYTES'
     else:
-        count=meter.count(stdout)
+        count=host_count(meter, stdout)
         representation='DECODED_STDOUT_TEXT'
     return {**count,'complete':state=='RETURNED','representation':representation}
 
 
-def host_receipt(meter, request_id, invocation_id, payload, stdout=None, usage=None, mode=None, state='STARTED', *, input_measurement=None):
+def host_receipt(meter, request_id, invocation_id, payload, stdout=None, usage=None, mode=None,
+                 state='STARTED', *, input_measurement=None, preparation_ref=None, protocol=None,
+                 usage_supplied=False):
+    # Retain v1's failed text-measurement classification for undecodable output.
+    # The separate backend state records whether the process actually returned.
+    measurement_state = 'FAILED' if protocol == 'INVALID_UTF8' else state
     result={'schema':SCHEMA,'request_id':request_id,'invocation_id':invocation_id,
             'mode_label':mode,'mode_provenance':'OPERATOR_LABEL' if mode else 'UNKNOWN',
-            'tokenizer':meter.identity(),'state':state,
-            'backend_input':meter.count(payload) if input_measurement is None else input_measurement,
-            'backend_output':output_measurement(meter,stdout,state),
-            'provider_usage':provider_usage(usage)}
+            'tokenizer':meter.identity(),'state':measurement_state, 'backend_state':state,
+            'preparation_ref':preparation_ref, 'protocol':protocol,
+            'backend_input':host_count(meter,payload) if input_measurement is None else input_measurement,
+            'backend_output':output_measurement(meter,stdout,measurement_state),
+            'provider_usage':provider_usage(usage, supplied=usage_supplied)}
+    if ((state == 'RETURNED' and protocol not in (*USAGE_PROTOCOLS, 'LEGACY_TEXT', None))
+            or (usage is not None and (protocol not in USAGE_PROTOCOLS or state != 'RETURNED'))):
+        result['provider_usage'] = {'status':'INVALID_REPORT'}
     return result
 
 
@@ -213,13 +233,30 @@ def read_host(space):
         c.execute('BEGIN')
         tables={r[0] for r in c.execute("SELECT name FROM sqlite_master WHERE type='table'")}
         admitted=dict(c.execute('SELECT request_id,capture_mode FROM request_admission')) if 'request_admission' in tables else {}
-        records=[json.loads(r[0]) for r in c.execute('SELECT observation FROM token_observation ORDER BY rowid')] if 'token_observation' in tables else []
+        records=[]
+        rejected=0
+        if 'token_observation' in tables:
+            for key, request, raw in c.execute('SELECT invocation_id,request_id,observation FROM token_observation ORDER BY rowid'):
+                try:
+                    record = decode_json(raw)
+                    if record['invocation_id'] != key or record['request_id'] != request:
+                        raise ValueError('misbound token observation')
+                except (TypeError, ValueError, KeyError, RecursionError):
+                    rejected += 1
+                    continue
+                records.append(record)
         ids={r['request_id'] for r in records}
         grouped={}
         for r in records:
             prior=r['provider_usage']
             if prior.get('status')=='ADAPTER_REPORTED':
                 checked=provider_usage({k:v for k,v in prior.items() if k!='status'})
+                if checked == prior and 'protocol' not in r:
+                    # Old last-key-wins decoding cannot establish unique source fields.
+                    checked = {'status':'LEGACY_UNVERIFIED'}
+                elif (r.get('protocol') not in USAGE_PROTOCOLS
+                      or r.get('backend_state') != 'RETURNED'):
+                    checked = {'status':'INVALID_REPORT'}
                 if checked!=prior:
                     # Keep old observations in SQLite unchanged; do not let a
                     # historical contradictory report enter current totals.
@@ -242,6 +279,7 @@ def read_host(space):
             g['invocations_without_output']=g['backend_input']['records']-g['backend_output']['records']-g['backend_partial_output']['records']
             g['provider_usage']={k:{'reported_invocations':len(v),'known_total':sum(v)} for k,v in g.pop('provider').items()}
         return {'scope':'OWNED_HOST_BACKEND_JSON_AND_OBSERVED_STDOUT','admission_records':len(admitted),
+                'rejected_observations':rejected,
                 'capture_on_without_observation':sum(v=='on' and k not in ids for k,v in admitted.items()),
                 'opted_out':sum(v=='off' for v in admitted.values()),
                 'unknown_mode':sum(v=='unknown' for v in admitted.values()),

@@ -1,6 +1,7 @@
 """Runnable Linux host for the Tracer hooks, without a provider dependency."""
 import argparse
 from contextlib import closing, contextmanager
+from dataclasses import dataclass
 from datetime import datetime, timezone
 import fcntl
 import hashlib
@@ -14,12 +15,12 @@ sys.dont_write_bytecode=True  # plain Python entry point must preserve the runti
 from time import perf_counter_ns
 import uuid
 
-from owned_chat_hooks import ChatHooks, GATE_HOLD_REASON, ROOT, VisibleReply
+from owned_chat_hooks import ChatHooks, GATE_HOLD_REASON, OutputBlocked, ROOT, VisibleReply
 from chat_feedback import Notepad, preparation
 from capture_window import audit
 
 from turn_collector import LOCAL_GATE_RESUME, snapshot
-from token_accounting import Meter, host_receipt, store_host_receipt, DEFAULT_ENCODING
+from token_accounting import Meter, host_receipt, store_host_receipt, provider_usage, DEFAULT_ENCODING
 
 RUN = 'local-chat-host'
 ADMISSION_SCHEMA = """CREATE TABLE IF NOT EXISTS request_admission (
@@ -119,6 +120,66 @@ ACK_PROMPT = (
     "NEEDED/NOT_NEEDED select review only, not check invocation. Report acknowledgment separately from reply text; do not claim a gate run."
 )
 ACKS = ("NOT_NEEDED", "NEEDED")
+
+
+@dataclass(frozen=True)
+class BackendReply:
+    protocol: str
+    draft: str | None = None
+    acknowledgment: str = 'MISSING'
+    usage: object = None
+    usage_supplied: bool = False
+
+
+def interpret(output, fmt):
+    """One parse. A repeated member has no value, even inside an array."""
+    try:
+        text = output.decode('utf-8')
+    except UnicodeDecodeError:
+        return BackendReply('INVALID_UTF8')
+    if fmt == 'text':
+        # Only legacy adapters use universal newlines.
+        draft = text.replace('\r\n', '\n').replace('\r', '\n')
+        return BackendReply('LEGACY_TEXT', draft) if draft.strip() else BackendReply('INVALID_TEXT')
+
+    duplicate = False
+    repeated = object()
+
+    def members(pairs):
+        nonlocal duplicate
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                duplicate = True
+                value = repeated
+            result[key] = value
+        return result
+
+    def invalid_constant(value):
+        raise ValueError('non-finite number')
+
+    try:
+        obj = json.loads(text, object_pairs_hook=members, parse_constant=invalid_constant)
+        # Reject overflow and escaped lone surrogates, including in extensions.
+        json.dumps(obj, ensure_ascii=False, allow_nan=False, default=lambda _: None).encode('utf-8')
+    except (ValueError, RecursionError):
+        return BackendReply('MALFORMED_JSON')
+    draft = obj.get('text') if isinstance(obj, dict) else None
+    if draft is repeated:
+        return BackendReply('AMBIGUOUS_TEXT')
+    if not isinstance(draft, str) or not draft.strip():
+        return BackendReply('INVALID_TEXT')
+    if duplicate:
+        # Exactly one top-level text survives. No acknowledgment or usage does.
+        return BackendReply('DUPLICATE_KEY', draft)
+    # Only pass usage to accounting after the entire envelope is unambiguous.
+    # Numeric consistency has no bearing on the gate acknowledgment.
+    ack = obj.get('gate_ack')
+    protocol = 'VALID' if ack in ACKS else 'ACK_INVALID' if 'gate_ack' in obj else 'ACK_MISSING'
+    return BackendReply(protocol, draft, ack if ack in ACKS else 'MISSING',
+                        obj.get('usage'), 'usage' in obj)
+
+
 RESUMABLE_ACKS = {"ACTIVE_GATE_NEEDED": "NEEDED", "ACK_MISSING": "MISSING"}
 ACK_SCHEMA = """CREATE TABLE IF NOT EXISTS gate_ack (
     request_id TEXT PRIMARY KEY REFERENCES seen(id),
@@ -129,7 +190,15 @@ ACK_SCHEMA = """CREATE TABLE IF NOT EXISTS gate_ack (
 
 
 TIMING_COLUMNS = {'acknowledged_at':'TEXT', 'handler_to_ack_ns':'INTEGER',
-                  'backend_ns':'INTEGER', 'held_draft':'TEXT', 'held_turn':'INTEGER'}
+                  'backend_ns':'INTEGER', 'held_draft':'TEXT', 'held_turn':'INTEGER',
+                  'invocation_id':'TEXT'}
+OUTPUT_SCHEMA = """CREATE TABLE IF NOT EXISTS backend_output (
+    request_id TEXT PRIMARY KEY REFERENCES seen(id), invocation_id TEXT UNIQUE NOT NULL,
+    ledger_lineage TEXT NOT NULL, preparation_ref INTEGER NOT NULL,
+    preparation_sha256 TEXT NOT NULL, input_sha256 TEXT NOT NULL,
+    format TEXT NOT NULL, backend_state TEXT NOT NULL, protocol TEXT NOT NULL,
+    stdout BLOB, stdout_sha256 TEXT, attempted_reply_id TEXT UNIQUE
+)"""
 RESUME_SCHEMA = """CREATE TABLE IF NOT EXISTS gate_resume (
     request_id TEXT PRIMARY KEY REFERENCES reply(request_id),
     draft_sha256 TEXT NOT NULL, released_sha256 TEXT NOT NULL, review_source TEXT NOT NULL,
@@ -151,7 +220,55 @@ def draft_hash(text):
     return hashlib.sha256(text.encode('utf-8')).hexdigest()
 
 
-def record_gate_ack(space, request_id, ack, held, draft, timing, prep):
+def preparation_binding(n, ref):
+    return {'ledger_lineage': hashlib.sha256(n.raw_event(1)).hexdigest(),
+            'preparation_ref': ref,
+            'preparation_sha256': hashlib.sha256(n.raw_event(ref)).hexdigest()}
+
+
+def backend_record(con, request_id, *, raw=False):
+    if not table(con, 'backend_output'):
+        return None
+    fields = ('invocation_id,ledger_lineage,preparation_ref,preparation_sha256,input_sha256,'
+              'format,backend_state,protocol,stdout_sha256,length(stdout) AS bytes,attempted_reply_id')
+    if raw:
+        fields += ',stdout'
+    cur = con.execute(f'SELECT {fields} FROM backend_output WHERE request_id=?', (request_id,))
+    row = cur.fetchone()
+    return None if row is None else dict(zip((col[0] for col in cur.description), row))
+
+
+def preserve_output(space, request_id, evidence, stdout):
+    # The private witness already travels with the selected owned-host backup.
+    # Commit independently of optional measurement and acknowledgment writes.
+    path = space/'witness'/'host.db'
+    record = {**evidence, 'stdout': stdout,
+              'stdout_sha256': hashlib.sha256(stdout).hexdigest() if stdout is not None else None}
+    with db(path, mode='rw') as con, con:
+        con.execute('BEGIN IMMEDIATE')
+        con.execute(OUTPUT_SCHEMA)
+        con.execute('INSERT INTO backend_output (request_id,' + ','.join(record) +
+                    ') VALUES (?,' + ','.join('?' for _ in record) + ')',
+                    (request_id, *record.values()))
+    with db(path, mode='ro') as con:
+        saved = backend_record(con, request_id, raw=True)
+    if saved is None or any(saved[k] != v for k, v in record.items()):
+        raise ValueError('backend evidence readback mismatch')
+
+
+def mark_attempt(space, request_id, invocation, reply_id):
+    # A durable attempt is not proof of publication. Never repeat an uncertain send.
+    if invocation is None:  # verified legacy hold without an invocation record
+        return
+    with db(space/'witness'/'host.db', mode='rw') as con, con:
+        changed = con.execute('UPDATE backend_output SET attempted_reply_id=? '
+                              'WHERE request_id=? AND invocation_id=? AND attempted_reply_id IS NULL',
+                              (reply_id, request_id, invocation))
+        if changed.rowcount != 1:
+            raise ResumeBlocked('missing evidence or unresolved publication attempt')
+
+
+def record_gate_ack(space, request_id, ack, held, draft, timing, prep, invocation):
     with db(space/'witness'/'host.db', mode='rw') as con, con:
         con.execute('BEGIN IMMEDIATE')
         _, active = state(con)
@@ -166,17 +283,17 @@ def record_gate_ack(space, request_id, ack, held, draft, timing, prep):
                 con.execute(f'ALTER TABLE gate_ack ADD COLUMN {key} {kind}')
         retained = RESUMABLE_ACKS.get(held) == ack and prep is not None
         con.execute('INSERT INTO gate_ack (request_id,acknowledgment,draft_sha256,hold_reason,'
-                    'acknowledged_at,handler_to_ack_ns,backend_ns,held_draft,held_turn) '
-                    'VALUES (?,?,?,?,?,?,?,?,?)',
+                    'acknowledged_at,handler_to_ack_ns,backend_ns,held_draft,held_turn,invocation_id) '
+                    'VALUES (?,?,?,?,?,?,?,?,?,?)',
                     (request_id, ack, draft_hash(draft), held, *timing,
-                     draft if retained else None, prep['turn'] if retained else None))
+                     draft if retained else None, prep['turn'] if retained else None, invocation))
 
 
 def read_ack(con, request_id, *, include_draft=False):
     if not table(con, 'gate_ack'):
         return None
     columns = ('acknowledgment','draft_sha256','hold_reason','acknowledged_at',
-               'handler_to_ack_ns','backend_ns','held_turn')
+               'handler_to_ack_ns','backend_ns','held_turn','invocation_id')
     if include_draft:
         columns += ('held_draft',)
     known = {x[1] for x in con.execute('PRAGMA table_info(gate_ack)')}
@@ -203,16 +320,22 @@ def gate_status(space, request_id):
             con.execute('BEGIN')
             state(con)
             row = read_ack(con, request_id)
+            backend = backend_record(con, request_id)
     except (OSError, sqlite3.Error, ValueError):
         return {'receipt': 'UNAVAILABLE'}
-    if row is None:
+    if row is None and backend is None:
         return {'receipt': 'NOT_RECORDED'}
     actual = read_visible(space, request_id, request=True)
+    evidence = {} if backend is None else {
+        'backend': backend,
+        'observed_reply_id': actual.reply_id if actual is not None else None}
+    if row is None:
+        return {'receipt': 'NOT_RECORDED', **evidence}
     with db(space/'visible.sqlite', mode='ro') as con:
         reviewed=review_row(con,request_id)
     if row['held_turn'] is None:
         del row['held_turn']
-    return {'receipt': 'RECORDED', **row, 'review': reviewed,
+    return {'receipt': 'RECORDED', **row, **evidence, 'review': reviewed,
             'gate_execution': 'NOT_RUN_BY_WRAPPER',
             'reviewed_draft': ('NOT_RECORDED' if reviewed is None else
                                'NOT_PUBLISHED' if actual is None else
@@ -230,17 +353,39 @@ def checked_hold(space, request_id):
         con.execute('BEGIN')
         enabled = state(con)
         row = read_ack(con, request_id, include_draft=True)
+        backend = backend_record(con, request_id, raw=True)
     if (row is None or RESUMABLE_ACKS.get(row['hold_reason']) != row['acknowledgment']
             or not isinstance(row['held_draft'], str)
             or type(row['held_turn']) is not int):
         raise ResumeBlocked('no resumable ACTIVE GATE hold')
     if draft_hash(row['held_draft']) != row['draft_sha256']:
         raise ResumeBlocked('held draft does not match acknowledgment')
+    if backend is not None or row['invocation_id'] is not None:
+        if (not backend or backend['invocation_id'] != row['invocation_id']
+                or backend['backend_state'] != 'RETURNED'
+                or backend['format'] not in ('text', 'ack-v1')
+                or not isinstance(backend['stdout'], bytes)
+                or hashlib.sha256(backend['stdout']).hexdigest() != backend['stdout_sha256']):
+            raise ResumeBlocked('unverified original backend output')
+        original = interpret(backend['stdout'], backend['format'])
+        # Recheck a C1 INVALID_USAGE hold under its original, stricter
+        # disposition. Never upgrade it to an ordinary publication.
+        if (backend['protocol'] == 'INVALID_USAGE' and original.usage_supplied
+                and provider_usage(original.usage, supplied=True)['status'] == 'INVALID_REPORT'):
+            original = BackendReply('INVALID_USAGE', original.draft)
+        if (original.protocol != backend['protocol'] or original.draft != row['held_draft']
+                or original.acknowledgment != row['acknowledgment']):
+            raise ResumeBlocked('hold differs from original backend output')
+        row['backend'] = backend
     return row, enabled
 
 
 def validate_hold(n, request_id, hold, *, reject_revised):
     prep = preparation(n,hold['held_turn'],request_id)
+    if 'backend' in hold:
+        binding = preparation_binding(n, prep['seq'])
+        if any(hold['backend'][k] != v for k, v in binding.items()):
+            raise ResumeBlocked('hold differs from original preparation')
     events = n.history()
     n._replay(events)
     closes=[e for e in events if e.get('turn')==hold['held_turn']
@@ -323,6 +468,7 @@ def resume(space, args):
             with db(space/'visible.sqlite',mode='ro') as con:
                 review=review_row(con,args.id)
             if (review is None or any(review[k]!=v for k,v in expected.items())
+                    or ('backend' in held and held['backend']['attempted_reply_id'] != prior.reply_id)
                     or prior.text!=release):
                 raise ResumeBlocked('existing publication does not match this review')
             actual=prior
@@ -335,6 +481,7 @@ def resume(space, args):
                 con.execute('BEGIN IMMEDIATE')
                 con.execute(RESUME_SCHEMA)
                 rid=uuid.uuid4().hex
+                mark_attempt(space, args.id, held['invocation_id'], rid)
                 con.execute('INSERT INTO reply VALUES (?,?,?,?)',
                             (args.id,rid,release,utc_now()))
                 con.execute('INSERT INTO gate_resume VALUES (?,?,?,?,?,?)',
@@ -342,7 +489,11 @@ def resume(space, args):
                              perf_counter_ns()-started))
                 review=review_row(con,args.id)
             actual=read_visible(space,rid)
-            if actual is None or actual.request_id!=args.id or actual.text!=release:
+            with db(space/'visible.sqlite', mode='ro') as con:
+                committed = review_row(con, args.id)
+            if (actual is None or actual.request_id!=args.id or actual.reply_id!=rid
+                    or actual.text!=release or committed!=review or committed is None
+                    or any(committed[k]!=v for k,v in expected.items())):
                 return {'status':'PUBLISHED_READBACK_UNVERIFIED','reply_id':rid,
                         'startup_reconciliation':startup,'restart_recovery':recovery,
                         'capture_reconciliation':reconcile_owned(space,args.id)}
@@ -432,6 +583,7 @@ def park_interrupted_turn(space, incoming, startup, *, resume_hold=False):
             if con.execute('SELECT settled FROM seen WHERE id=?',(key,)).fetchone()!=(0,):
                 return None
             ack=read_ack(con,key,include_draft=True)
+            backend=backend_record(con,key)
         if (read_visible(space,key,request=True) is not None)!=published:
             return None
         # The same dedicated host recorded this acknowledgment before deciding
@@ -469,9 +621,18 @@ def park_interrupted_turn(space, incoming, startup, *, resume_hold=False):
             prep=preparation(n,current['turn'],key,pending=True)
             if prep['seq']!=turn.get('event_ref'):
                 return None
-            n.abort(current['turn'],reason)
-        return {'status':status,'request_id':key,
-                'observation':reconcile_owned(space,key)}
+            try:
+                n.abort(current['turn'],reason)
+            except (OSError, sqlite3.Error, ValueError):
+                # A lost acknowledgment cannot tell us whether the abort committed.
+                pass
+        after = reconcile_owned(space,key)
+        if (after.get('turn') or {}).get('result') != 'PREPARED_ABORTED':
+            return {'status':'PARK_UNVERIFIED','request_id':key,'observation':after}
+        if (not published and backend and backend['attempted_reply_id'] is None
+                and backend['preparation_ref'] == prep['seq']):
+            hooks(space).settle_if_terminal(key, turn=prep['turn'], ref=prep['seq'])
+        return {'status':status,'request_id':key,'observation':after}
     except (OSError,sqlite3.Error,ValueError,TypeError,KeyError,AttributeError):
         return {'status':'PARK_UNVERIFIED','request_id':key}
 
@@ -530,83 +691,107 @@ def submit(space, args):
                                       'criterion_unavailable': pending_ack['unavailable'],
                                       'reply_format': args.backend_output}}
             wire=json.dumps(payload)
-            invocation=uuid.uuid4().hex
-            input_measurement=None
-            def observe(state, stdout=None, usage=None):
+            invocation = uuid.uuid4().hex
+            with closing(Notepad(space/'ledger.sqlite', readonly=True)) as n:
+                ref = projection['history_through_event'] + 1
+                prep = n.event(ref)
+                if (prep['kind'] != 'begin' or prep['packet']['context'][0]['id'] != args.id
+                        or prep['packet']['context'][0]['content'] != prompt):
+                    raise ValueError('backend preparation mismatch')
+                binding = preparation_binding(n, ref)
+            pending_ack.update(invocation=invocation, turn=prep['turn'])
+            input_measurement = None
+
+            def observe(state, stdout=None, reply=None):
                 nonlocal token_status, meter, input_measurement
-                if not (available and should_enable):
-                    return
                 try:
                     if meter is None:
-                        meter=Meter(args.token_encoding)
-                    if input_measurement is None:
-                        input_measurement=meter.count(wire)
-                    receipt=host_receipt(meter,args.id,invocation,wire,stdout,usage,args.model_mode,state,
-                                         input_measurement=input_measurement)
-                    store_host_receipt(space/'visible.sqlite',receipt)
-                    token_status='RECORDED'
-                except (OSError,ValueError,TypeError,sqlite3.Error):
-                    token_status='UNAVAILABLE'
+                        meter = Meter(args.token_encoding)
+                    receipt = host_receipt(
+                        meter, args.id, invocation, wire, stdout,
+                        reply.usage if reply else None, args.model_mode, state,
+                        input_measurement=input_measurement, preparation_ref=ref,
+                        usage_supplied=reply.usage_supplied if reply else False,
+                        protocol=reply.protocol if reply else None)
+                    input_measurement = receipt['backend_input']
+                    store_host_receipt(space/'visible.sqlite', receipt)
+                    token_status = 'RECORDED'
+                except Exception:
+                    # Optional tokenizer, measurement and receipt I/O are diagnostic.
+                    token_status = 'UNAVAILABLE'
+
+            def retain(state, stdout, reply):
+                evidence = dict(binding, invocation_id=invocation, input_sha256=draft_hash(wire),
+                                format=args.backend_output, backend_state=state,
+                                protocol=reply.protocol)
+                observation.update(evidence, acknowledgment='UNAVAILABLE')
+                try:
+                    preserve_output(space, args.id, evidence, stdout)
+                    observation['output_evidence'] = 'RECORDED'
+                except (OSError, ValueError, sqlite3.Error, OverflowError):
+                    observation.update(output_evidence='UNAVAILABLE',
+                                       hold_reason='OUTPUT_EVIDENCE_UNAVAILABLE')
+                    observe(state, stdout, reply)
+                    raise OutputBlocked from None
+                if reply.draft is None:
+                    observe(state, stdout, reply)
+                else:
+                    # Keep optional output accounting out of the gap between
+                    # preserving the bytes and committing a recoverable hold.
+                    pending_ack['measure'] = lambda: observe(state, stdout, reply)
+
             observe('STARTED')
-            before_backend=perf_counter_ns()
+            before_backend = perf_counter_ns()
             try:
-                # Capture bytes before decoding either stream. Diagnostic stderr
-                # is not the reply and cannot invalidate valid stdout.
+                # Diagnostic stderr is never a candidate reply.
                 result = subprocess.run(args.backend, input=wire.encode('utf-8'),
                                         stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                         check=True, timeout=60)
-            except (subprocess.SubprocessError,OSError) as exc:
-                output=getattr(exc,'stdout',None)
-                observe('FAILED',output if isinstance(output,(str,bytes)) else None)
+            except (subprocess.SubprocessError, OSError) as exc:
+                raw = getattr(exc, 'stdout', None)
+                retain('FAILED', raw if isinstance(raw, bytes) else None,
+                       BackendReply('BACKEND_FAILED'))
                 raise
-            pending_ack['backend_ns']=perf_counter_ns()-before_backend
+            pending_ack['backend_ns'] = perf_counter_ns() - before_backend
             try:
-                # Preserve the previous text-mode reply newline semantics.
-                stdout=result.stdout.decode('utf-8').replace('\r\n','\n').replace('\r','\n')
-            except UnicodeDecodeError:
-                observe('FAILED',result.stdout)
-                raise
-            # Adapter usage is an explicit report, not proof of model execution.
-            usage=None
-            if args.backend_output=='ack-v1':
-                try:
-                    decoded=json.loads(stdout)
-                    if isinstance(decoded,dict): usage=decoded.get('usage')
-                except ValueError:
-                    pass
-            observe('RETURNED',result.stdout,usage)
-            if not stdout:
-                raise ValueError('backend returned no text')
-            if args.backend_output == 'text':
-                return stdout
-            response = json.loads(stdout)
-            if not isinstance(response, dict) or not isinstance(response.get('text'), str) or not response['text'].strip():
-                raise ValueError('ack-v1 backend must return a reply text separate from the ack')
-            if response.get('gate_ack') in ACKS:
-                pending_ack['value'] = response['gate_ack']
-            return response['text']
+                reply = interpret(result.stdout, args.backend_output)
+            except Exception:
+                retain('RETURNED', result.stdout, BackendReply('INTERPRETATION_FAILED'))
+                observation['hold_reason'] = 'INTERPRETATION_FAILED'
+                raise OutputBlocked from None
+            retain('RETURNED', result.stdout, reply)
+            if reply.draft is None:
+                observation['hold_reason'] = reply.protocol
+                raise OutputBlocked
+            pending_ack['value'] = reply.acknowledgment
+            return reply.draft
 
         def before_send(draft, witnessed, prep):
             ack = pending_ack['value']
             # Every new publication through this owned host must follow the
             # prepared, acknowledged path. Suspension never bypasses it.
             reason = ('CAPTURE_MODE_UNVERIFIED' if not available else
-                      'PREPARATION_UNVERIFIED' if not witnessed or prep is None else
+                      'PREPARATION_UNVERIFIED' if not witnessed or prep is None
+                      or prep['turn'] != pending_ack['turn'] else
                       'CRITERION_UNVERIFIED' if pending_ack['unavailable'] else
                       'ACTIVE_GATE_NEEDED' if ack == 'NEEDED' else
-                      'ACK_MISSING' if ack == 'MISSING' else None)
+                      'ACK_MISSING' if ack != 'NOT_NEEDED' or observation['protocol'] != 'VALID'
+                      else None)
             timing=(utc_now(),perf_counter_ns()-started,pending_ack['backend_ns'])
             observation.update(acknowledgment=ack, hold_reason=reason,
                                acknowledged_at=timing[0],handler_to_ack_ns=timing[1],backend_ns=timing[2])
             if witnessed:
                 try:
-                    record_gate_ack(space,args.id,ack,reason,draft,timing,prep)
+                    record_gate_ack(space,args.id,ack,reason,draft,timing,prep,pending_ack['invocation'])
                     # Read the committed witness independently before release.
                     with db(space/'witness'/'host.db', mode='ro') as con:
-                        saved = read_ack(con, args.id)
+                        saved = read_ack(con, args.id, include_draft=True)
                     if (saved is None or saved['acknowledgment'] != ack
                             or saved['draft_sha256'] != draft_hash(draft)
                             or saved['hold_reason'] != reason
+                            or saved['invocation_id'] != pending_ack['invocation']
+                            or (reason in RESUMABLE_ACKS and
+                                (saved['held_draft'] != draft or saved['held_turn'] != prep['turn']))
                             or saved['acknowledged_at'] != timing[0]):
                         raise ValueError('acknowledgment receipt readback mismatch')
                     observation['receipt'] = 'RECORDED'
@@ -615,10 +800,13 @@ def submit(space, args):
                     if reason is None:
                         reason = 'ACK_RECEIPT_UNAVAILABLE'
                         observation['hold_reason'] = reason
+            pending_ack['measure']()
             return reason is None
 
         def send(draft):
             rid = uuid.uuid4().hex
+            mark_attempt(space, args.id, pending_ack['invocation'], rid)
+            observation['attempted_reply_id'] = rid
             stamp = datetime.now(timezone.utc).isoformat()
             with db(space/'visible.sqlite', mode='rw') as con, con:
                 con.execute('INSERT INTO reply VALUES (?,?,?,?)', (args.id,rid,draft,stamp))
@@ -665,8 +853,12 @@ def submit(space, args):
         persisted = None
         if result.get('reply_id'):
             persisted = read_visible(space,result['reply_id'])
-            if persisted is not None:
+            if (persisted is not None and persisted.request_id == args.id
+                    and persisted.reply_id == result['reply_id']):
+                observation['observed_reply_id'] = persisted.reply_id
                 result['text'] = persisted.text
+            else:
+                persisted = None
         if should_enable:
             try:
                 host=space/'witness'/'host.db'
@@ -765,6 +957,10 @@ def main():
         # No backend stderr or submitted text in diagnostics.
         print(json.dumps({'status': 'NOT_COMPLETED', 'error_type':type(exc).__name__}),
               file=sys.stderr)
+        return 1
+    if result.get('status') == 'OUTPUT_BLOCKED':
+        print(json.dumps({'status':result['status'], 'gate_check':result['gate_check'],
+                          'token_accounting':result['token_accounting']}), file=sys.stderr)
         return 1
     print(json.dumps(result, ensure_ascii=False))
     return 0

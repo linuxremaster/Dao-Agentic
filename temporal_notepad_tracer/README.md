@@ -1,6 +1,6 @@
 # Temporal Notepad Tracer
 
-**Accepted R1 source:** [criterion-bound distribution](criterion-bound/START_HERE.md) packages projection, capture and pre-reply in one installable tree. Revision: `r1-authority-20261227-c3`; [publication, evidence and limits](verification/R1_C3_PUBLICATION.md); [source/archive binding](../manifest.json). Owner context remains in [policy/](policy/). This is separately identified source, not an in-place upgrade. Stable r11 below remains unchanged.
+**Accepted R2/R5a C2 source** [criterion-bound distribution](criterion-bound/START_HERE.md) packages projection, capture and pre-reply in one installable tree. Revision: `r2-r5a-output-integrity-c2`. See [publication, evidence and limits](verification/R2_R5A_C2_PUBLICATION.md), [standalone ZIP](../Temporal-Notepad-Tracer-R2-R5a-C2-20261228.zip) and [source/archive binding](../manifest.json). Owner context remains in [policy/](policy/). This is separately identified source, not an in-place upgrade. Stable r11 below remains unchanged.
 
 Optional [observed-history reconciliation and timing adapter](candidates/OBSERVED_HISTORY_RECONCILIATION.md) is separately tested and requires an authorized caller.
 

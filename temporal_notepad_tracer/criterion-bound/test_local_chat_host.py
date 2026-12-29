@@ -75,6 +75,10 @@ class HostTest(unittest.TestCase):
                 self.assertEqual(rec['state'],'RETURNED' if success else 'FAILED')
                 out=rec['backend_output'];self.assertEqual(out['bytes'],len(raw))
                 self.assertEqual(out['sha256'],hashlib.sha256(raw).hexdigest())
+                with sqlite3.connect(space/'witness/host.db') as witness:
+                    stored=witness.execute('SELECT stdout,invocation_id,backend_state FROM backend_output '
+                                           'WHERE request_id=?',(name,)).fetchone()
+                self.assertEqual(stored,(raw,rec['invocation_id'],'FAILED' if name=='nonzero' else 'RETURNED'))
                 self.assertEqual(out['complete'],success)
                 if not valid:
                     self.assertIsNone(out['characters']);self.assertIsNone(out['tokens'])
@@ -638,6 +642,317 @@ sys.exit(host.main())
             self.assertEqual(routine['status'],'CAPTURED')
             self.assertIsNone(run('gate-status','--id','old')['backend_ns'])
             self.assertIsNotNone(run('gate-status','--id','new')['acknowledged_at'])
+
+
+class BackendOutputTest(unittest.TestCase):
+    """Exercise each CLI transition in a fresh process with a private synthetic host."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.space = Path(tmp.name)/'host'
+        self.calls = self.space/'invocations'
+        self.run_host('init')
+
+    def run_host(self, *args, code=0, patch=None):
+        cmd = ['-c', 'import local_chat_host as h, os, sys\n' + patch + '\nsys.exit(h.main())'] if patch else ['local_chat_host.py']
+        r = subprocess.run([sys.executable, '-B', *cmd, '--workspace', self.space, *args],
+                           cwd=ROOT, capture_output=True, text=True)
+        self.assertEqual(r.returncode, code, r.stderr)
+        if code in (0, 1):
+            return json.loads(r.stderr if code else r.stdout)
+
+    def send(self, key, raw, **kw):
+        backend = ('import sys; from pathlib import Path; data=sys.stdin.buffer.read(); '
+                   'open(sys.argv[1],"ab").write(b"x"); Path(sys.argv[2]).write_bytes(data); '
+                   'sys.stdout.buffer.write(bytes.fromhex(sys.argv[3]))')
+        return self.run_host('send', '--id', key, '--text', 'fixture', '--token-encoding', 'offline-test',
+                             '--backend', sys.executable, '-c', backend, self.calls,
+                             self.space/(key+'.stdin'), raw.hex(), **kw)
+
+    def rows(self, name, sql, *args):
+        from contextlib import closing
+        with closing(sqlite3.connect((self.space/name).as_uri()+'?mode=ro', uri=True)) as db:
+            return db.execute(sql, args).fetchall()
+
+    def check_output(self, key, raw):
+        import hashlib
+        def sha(data):
+            return hashlib.sha256(data).hexdigest()
+        evidence = self.run_host('gate-status', '--id', key)['backend']
+        stored, invocation = self.rows('witness/host.db',
+            'SELECT stdout,invocation_id FROM backend_output WHERE request_id=?', key)[0]
+        self.assertEqual((stored, invocation), (raw, evidence['invocation_id']))
+        self.assertEqual((evidence['bytes'], evidence['stdout_sha256']), (len(raw), sha(raw)))
+        self.assertEqual(evidence['input_sha256'], sha((self.space/(key+'.stdin')).read_bytes()))
+        prep = self.rows('ledger.sqlite', 'SELECT CAST(body AS BLOB) FROM events WHERE seq=?',
+                         evidence['preparation_ref'])[0][0]
+        self.assertEqual(sha(prep), evidence['preparation_sha256'])
+        self.assertEqual(json.loads(prep)['packet']['context'][0]['id'], key)
+        init = self.rows('ledger.sqlite', 'SELECT CAST(body AS BLOB) FROM events WHERE seq=1')[0][0]
+        self.assertEqual(sha(init), evidence['ledger_lineage'])
+        return evidence
+
+    def reject_abort(self, key, raw):
+        from contextlib import closing
+        ledger = self.space/'ledger.sqlite'
+        with closing(sqlite3.connect(ledger)) as con, con:
+            con.execute("""CREATE TRIGGER reject_abort BEFORE INSERT ON events
+                WHEN json_extract(NEW.body,'$.kind')='abort'
+                BEGIN SELECT RAISE(ABORT,'abort rejected'); END""")
+        result = self.send(key,raw,code=1 if key=='invalid' else 0)
+        with closing(sqlite3.connect(ledger)) as con, con:
+            con.execute('DROP TRIGGER reject_abort')
+        self.assertEqual(self.rows('ledger.sqlite',"SELECT json_extract(body,'$.kind') FROM events ORDER BY seq"),
+                         [('init',),('begin',)])
+        self.assertEqual(self.rows('witness/host.db','SELECT id,settled FROM seen'),[(key,0)])
+        self.assertIsNone(self.check_output(key,raw)['attempted_reply_id'])
+        self.assertEqual(self.run_host('read','--id',key)['status'],'NOT_PUBLISHED')
+        return result
+
+    def test_failed_rejection_abort_leaves_restart_path(self):
+        blocked = self.reject_abort('invalid',b'{"text":null}')
+        self.assertEqual(blocked['status'],'OUTPUT_BLOCKED')
+        result = self.send('next',b'{"text":"next","gate_ack":"NOT_NEEDED"}')
+        self.assertEqual(result['status'],'CAPTURED')
+        self.assertEqual(result['restart_recovery']['status'],'PARKED_INTERRUPTED_UNPUBLISHED')
+        self.assertEqual(self.rows('visible.sqlite','SELECT request_id,body FROM reply'),[('next','next')])
+        self.assertEqual(self.rows('witness/host.db','SELECT id,settled FROM seen ORDER BY id'),
+                         [('invalid',1),('next',1)])
+        self.assertEqual(self.calls.read_bytes(),b'xx')
+
+    def test_failed_hold_abort_then_review_only_once(self):
+        raw = b'{"text":"one","gate_ack":"NEEDED","gate_ack":"NOT_NEEDED"}'
+        held = self.reject_abort('held',raw)
+        self.assertEqual(held['gate_check']['acknowledgment'],'MISSING')
+        draft = self.run_host('held-draft','--id','held')
+        self.assertEqual(draft['text'],'one')
+        cmd = ('resume','--id','held','--draft-sha256',draft['draft_sha256'],'--review-source','approved')
+        first = self.run_host(*cmd)
+        again = self.run_host(*cmd)
+        self.assertEqual(first['restart_recovery']['status'],'PARKED_INTERRUPTED_GATE_HOLD')
+        self.assertEqual(first['capture'],'RETROSPECTIVE')
+        self.assertEqual(first['retrospective_ref'],again['retrospective_ref'])
+        self.assertEqual(again['reply_id'],first['reply_id'])
+        self.assertEqual(self.run_host('read','--id','held')['reply_id'],first['reply_id'])
+        self.assertEqual(self.rows('visible.sqlite','SELECT reply_id,body FROM reply'),[(first['reply_id'],'one')])
+        self.assertEqual(self.rows('witness/host.db','SELECT settled FROM seen'),[(1,)])
+        self.assertEqual(self.calls.read_bytes(),b'x')
+        events = [json.loads(r[0]) for r in self.rows('ledger.sqlite','SELECT body FROM events ORDER BY seq')]
+        self.assertEqual([e['kind'] for e in events],['init','begin','abort','action_start','action_result'])
+        self.assertEqual(events[3]['action']['arguments']['hold_ref'],3)
+        window = self.run_host('coverage','--first','held','--last','held')
+        self.assertEqual(window['turn_window_coverage'],{'eligible':1,'matches':0})
+        self.assertEqual(window['owned_capture_outcomes']['RECOVERED_LATER'],1)
+
+    def test_settlement_uses_committed_turn_despite_lost_or_false_ack(self):
+        raw = b'{"text":null}'
+        self.send('committed',raw,code=1,patch="""
+cli=h.ChatHooks._cli
+def lost(self, command, *args):
+    result=cli(self, command, *args)
+    if command=='abort': raise OSError('lost acknowledgment')
+    return result
+h.ChatHooks._cli=lost""")
+        self.send('pending',raw,code=1,patch="""
+cli=h.ChatHooks._cli
+h.ChatHooks._cli=lambda self,cmd,*args: {} if cmd=='abort' else cli(self,cmd,*args)""")
+        self.assertEqual(self.rows('witness/host.db','SELECT id,settled FROM seen ORDER BY id'),
+                         [('committed',1),('pending',0)])
+        self.assertEqual(self.rows('ledger.sqlite',"SELECT json_extract(body,'$.turn') FROM events "
+                                   "WHERE json_extract(body,'$.kind')='abort'"),[(1,)])
+        self.assertEqual(self.send('next',b'{"text":"next","gate_ack":"NOT_NEEDED"}')['status'],'CAPTURED')
+
+    def test_unambiguous_usage_cannot_change_gate(self):
+        from token_accounting import read_host
+        for ack in ('NOT_NEEDED','NEEDED'):
+            for label,suffix,status in (
+                    ('absent','','NOT_REPORTED'),
+                    ('valid',',"usage":{"output_tokens":3,"total_tokens":3}','ADAPTER_REPORTED'),
+                    ('inconsistent',',"usage":{"output_tokens":3,"total_tokens":2}','INVALID_REPORT'),
+                    ('null',',"usage":null','INVALID_REPORT')):
+                key = label+'-'+ack
+                raw = ('{"text":"12","gate_ack":"'+ack+'"'+suffix+'}').encode()
+                result = self.send(key,raw)
+                self.assertEqual(result['gate_check']['acknowledgment'],ack)
+                rec = read_host(self.space)['invocations'][-1]
+                self.assertEqual(rec['request_id'],key)
+                self.assertEqual(rec['provider_usage']['status'],status)
+                if ack=='NOT_NEEDED':
+                    self.assertEqual(result['status'],'CAPTURED')
+                    self.assertEqual(self.send(key,raw)['reply_id'],result['reply_id'])
+                else:
+                    self.assertEqual(result['status'],'HELD')
+                    self.assertEqual(result['gate_check']['hold_reason'],'ACTIVE_GATE_NEEDED')
+        self.assertEqual(self.calls.read_bytes(),b'x'*8)
+        self.assertEqual(self.rows('visible.sqlite','SELECT count(*) FROM reply'),[(4,)])
+        group, = read_host(self.space)['by_mode_and_encoding']
+        self.assertEqual(group['provider_usage'],{k:{'known_total':6,'reported_invocations':2}
+                                                 for k in ('output_tokens','total_tokens')})
+
+    def test_duplicate_orders_nested_and_usage(self):
+        from token_accounting import read_host
+        for index, fields in enumerate((
+                '"gate_ack":"NEEDED","gate_ack":"NOT_NEEDED"',
+                '"gate_ack":"NOT_NEEDED","gate_ack":"NEEDED"',
+                '"gate_ack":"NOT_NEEDED","gate_\\u0061ck":"NOT_NEEDED"',
+                '"gate_ack":"NOT_NEEDED","extra":[{"a":0,"a":1}]',
+                '"gate_ack":"NOT_NEEDED","usage":{"total_tokens":7,"total_tokens":21}',
+                '"gate_ack":"NOT_NEEDED","usage":{"input_tokens":3},"usage":{"input_tokens":9}')):
+            key = str(index)
+            raw = ('{"text":"  exact\\r\\nλ  ",'+fields+'}\r\n').encode()
+            result = self.send(key, raw)
+            self.assertEqual((result['status'], result['gate_check']['acknowledgment']), ('HELD','MISSING'))
+            self.assertNotIn('exact', json.dumps(result))
+            evidence = self.check_output(key, raw)
+            self.assertEqual(evidence['protocol'], 'DUPLICATE_KEY')
+            self.assertIsNone(evidence['attempted_reply_id'])
+            self.assertEqual(self.run_host('held-draft','--id',key)['text'], '  exact\r\nλ  ')
+        self.assertEqual(self.rows('visible.sqlite','SELECT * FROM reply'), [])
+        report = read_host(self.space)
+        self.assertEqual(len(report['invocations']), 6)
+        for record in report['invocations']:
+            self.assertEqual(record['backend_state'], 'RETURNED')
+            self.assertEqual(record['protocol'], 'DUPLICATE_KEY')
+            self.assertIsNone(record['backend_output']['tokens'])
+            self.assertNotEqual(record['provider_usage']['status'], 'ADAPTER_REPORTED')
+        self.assertEqual(report['by_mode_and_encoding'][0]['provider_usage'], {})
+
+    def test_no_selection_or_retry_without_a_unique_draft(self):
+        for i, (raw, reason) in enumerate((
+                (b'{"text":"secret1","text":"secret2","gate_ack":"NOT_NEEDED"}','AMBIGUOUS_TEXT'),
+                (b'{"text":"secret2","text":"secret1","gate_ack":"NOT_NEEDED"}','AMBIGUOUS_TEXT'),
+                (b'{"text":"secret","gate_ack":"NOT_NEEDED"}{}','MALFORMED_JSON'),
+                (b'{"text":"secret","gate_ack":"NOT_NEEDED","meta":NaN}','MALFORMED_JSON'),
+                (b'{"text":"secret","gate_ack":"NOT_NEEDED","extra":1e999}','MALFORMED_JSON'),
+                (b'{"text":"secret\\ud800","gate_ack":"NOT_NEEDED"}','MALFORMED_JSON'),
+                (b'\xffsecret\r\n','INVALID_UTF8'),
+                (b'','MALFORMED_JSON'))):
+            key = str(i)
+            failure = self.send(key, raw, code=1)
+            self.assertEqual((failure['status'],failure['gate_check']['hold_reason']),('OUTPUT_BLOCKED',reason))
+            self.assertNotIn('secret', json.dumps(failure))
+            self.assertEqual(self.check_output(key, raw)['protocol'], reason)
+            self.assertEqual(self.run_host('held-draft','--id',key,code=1)['status'],'RESUME_BLOCKED')
+        self.send('0', b'{"text":"second","gate_ack":"NOT_NEEDED"}', code=1)
+        self.assertEqual(self.calls.read_bytes(), b'x'*8)
+        self.assertEqual(self.rows('visible.sqlite','SELECT * FROM reply'), [])
+        self.assertEqual(self.rows('ledger.sqlite',"SELECT count(*) FROM events WHERE json_extract(body,'$.kind')='abort'"),[(8,)])
+
+    def test_restart_ambiguous_ack_reviewed_replacement_and_interrupted_readback(self):
+        from local_chat_host import draft_hash
+        raw = b'{"text":"draft\\r\\n","gate_ack":"NEEDED","gate_ack":"NOT_NEEDED"}'
+        self.send('held',raw,code=71,patch="""
+save=h.record_gate_ack
+def stop(*args, **kwargs):
+    save(*args, **kwargs)
+    os._exit(71)
+h.record_gate_ack=stop""")
+        original = self.run_host('held-draft','--id','held')
+        self.assertEqual(original['draft_sha256'], draft_hash('draft\r\n'))
+        approved = '  reviewed λ\r\n'
+        file = self.space/'approved'
+        cmd = ('resume','--id','held','--review-source','attested','--draft-sha256',
+               original['draft_sha256'],'--reviewed-draft',file,'--reviewed-sha256',draft_hash(approved))
+        file.write_bytes(approved.strip().encode())
+        self.assertEqual(self.run_host(*cmd,code=1)['status'],'RESUME_BLOCKED')
+        self.assertEqual(self.run_host('read','--id','held')['status'],'NOT_PUBLISHED')
+        file.write_bytes(approved.encode())
+        self.run_host(*cmd,code=72,patch='h.bind_resume=lambda *a: os._exit(72)')
+        read = self.run_host('read','--id','held')
+        self.assertEqual(read['text'], approved)
+        first = self.run_host(*cmd)
+        repeated = self.run_host(*cmd)
+        self.assertEqual(first['status'],'ALREADY_RESUMED')
+        self.assertEqual(first['capture'],'RETROSPECTIVE')
+        self.assertEqual(first['retrospective_ref'], repeated['retrospective_ref'])
+        self.assertEqual(first['reply_id'],read['reply_id'])
+        self.assertEqual(repeated['reply_id'],read['reply_id'])
+        self.assertEqual(self.check_output('held',raw)['attempted_reply_id'],read['reply_id'])
+        self.assertEqual(self.calls.read_bytes(),b'x')
+        self.assertEqual(self.rows('visible.sqlite','SELECT reply_id,body FROM reply'),[(read['reply_id'],approved)])
+        events = [dict(json.loads(body), seq=seq) for seq,body in
+                  self.rows('ledger.sqlite','SELECT seq,body FROM events ORDER BY seq')]
+        self.assertEqual([e['kind'] for e in events], ['init','begin','abort','action_start','action_result'])
+        self.assertEqual(events[3]['action']['arguments']['hold_ref'],events[2]['seq'])
+        self.assertEqual(events[3]['action']['arguments']['released_sha256'],draft_hash(approved))
+        self.assertEqual(events[4]['action']['result']['visible_text'],approved)
+        coverage = self.run_host('coverage','--first','held','--last','held')
+        self.assertEqual(coverage['turn_window_coverage'],{'matches':0,'eligible':1})
+        self.assertEqual(coverage['owned_capture_outcomes']['RECOVERED_LATER'],1)
+
+    def test_measurement_failure_and_unavailable_receipts(self):
+        from token_accounting import read_host
+        raw = b'{"text":"private","gate_ack":"NOT_NEEDED","gate_ack":"NEEDED"}'
+        failed = self.send('count',raw,patch='h.Meter.count=lambda *a: 1/0')
+        self.assertEqual(failed['status'],'HELD')
+        evidence = self.check_output('count',raw)
+        rec = read_host(self.space)['invocations'][0]
+        self.assertEqual(rec['invocation_id'],evidence['invocation_id'])
+        self.assertEqual(rec['backend_output']['measurement'],'COUNTER_FAILED')
+        self.assertEqual(rec['backend_output']['bytes'],len(raw))
+        self.assertIsNone(rec['backend_output']['tokens'])
+        offline = self.send('offline',raw,patch='h.store_host_receipt=lambda *a: 1/0')
+        self.assertEqual(offline['token_accounting'],'UNAVAILABLE')
+        self.assertEqual(read_host(self.space)['capture_on_without_observation'],1)
+        self.check_output('offline',raw)
+        hold = self.run_host('held-draft','--id','offline')
+        cmd = ('resume','--id','offline','--review-source','fixture','--draft-sha256',hold['draft_sha256'])
+        saved = self.run_host(*cmd)
+        self.assertEqual(self.run_host(*cmd)['reply_id'],saved['reply_id'])
+        self.assertEqual(self.run_host('read','--id','offline')['text'],'private')
+        self.assertEqual(self.calls.read_bytes(), b'xx')
+
+    def test_uncertain_attempt_and_changed_evidence_cannot_release(self):
+        for key in ('attempt','changed'):
+            raw = b'{"text":"draft","gate_ack":"NEEDED"}'
+            self.send(key,raw)
+            hold = self.run_host('held-draft','--id',key)
+            cmd = ('resume','--id',key,'--review-source','fixture','--draft-sha256',hold['draft_sha256'])
+            if key=='attempt':
+                self.run_host(*cmd,code=73,patch="""
+mark=h.mark_attempt
+def stop(*args):
+    mark(*args)
+    os._exit(73)
+h.mark_attempt=stop""")
+                self.assertTrue(self.check_output(key,raw)['attempted_reply_id'])
+            else:
+                with sqlite3.connect(self.space/'witness/host.db') as db:
+                    db.execute("UPDATE backend_output SET stdout=? WHERE request_id=?", (b'different',key))
+            self.assertEqual(self.run_host(*cmd,code=1)['status'],'RESUME_BLOCKED')
+            self.assertEqual(self.run_host('read','--id',key)['status'],'NOT_PUBLISHED')
+        self.assertEqual(self.calls.read_bytes(), b'xx')
+
+    def test_evidence_required_but_accounting_optional(self):
+        raw = b'{"text":"answer","gate_ack":"NOT_NEEDED"}'
+        blocked = self.send('failed',raw,code=1,patch="""
+def fail(*a):
+    raise OSError()
+h.preserve_output=fail""")
+        self.assertEqual(blocked['gate_check']['hold_reason'],'OUTPUT_EVIDENCE_UNAVAILABLE')
+        self.assertEqual(self.run_host('read','--id','failed')['status'],'NOT_PUBLISHED')
+        success = self.send('ok',raw,patch='h.Meter=lambda *a: 1/0')
+        self.assertEqual(success['token_accounting'],'UNAVAILABLE')
+        self.assertEqual(self.check_output('ok',raw)['attempted_reply_id'],success['reply_id'])
+        self.assertEqual(self.run_host('read','--id','ok')['text'],'answer')
+
+    def test_exit_during_optional_measurement_preserves_reviewable_draft(self):
+        raw = b'{"text":"draft","gate_ack":"NOT_NEEDED","gate_ack":"NEEDED"}'
+        self.send('held',raw,code=74,patch="""
+store=h.store_host_receipt
+def stop(path, receipt):
+    if receipt['backend_state']=='RETURNED':
+        os._exit(74)
+    store(path,receipt)
+h.store_host_receipt=stop""")
+        self.assertIsNone(self.check_output('held',raw)['attempted_reply_id'])
+        held = self.run_host('held-draft','--id','held')
+        saved = self.run_host('resume','--id','held','--draft-sha256',held['draft_sha256'],
+                              '--review-source','reviewed')
+        self.assertEqual(saved['restart_recovery']['status'],'PARKED_INTERRUPTED_GATE_HOLD')
+        self.assertEqual(self.run_host('read','--id','held')['text'],'draft')
+        self.assertEqual(self.calls.read_bytes(), b'x')
 
 
 if __name__ == '__main__':
