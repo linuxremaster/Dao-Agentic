@@ -63,6 +63,18 @@ class LookupTest(unittest.TestCase):
     def test_no_unrelated_fallback(self):
         self.assertEqual(self.run_lookup("irrelevant"), {"status":"no_selection","key":"irrelevant"})
 
+    def test_competition_after_floor_counts_even_without_a_result(self):
+        # The floor limits excerpt selection. It cannot hide a known dispute.
+        with sqlite3.connect(self.db) as db:
+            other = json.loads(db.execute("SELECT body FROM events WHERE seq=3").fetchone()[0])
+            a = other["action"]
+            a.update(turn=2, target_preparation_ref=6)
+            a["arguments"].update(request_id="prompt-2", body_sha256="1" * 64)
+            db.execute("INSERT INTO events VALUES (8, ?)", (json.dumps(other),))
+        before = self.db.read_bytes()
+        self.assertEqual(self.run_lookup(floor=7)["status"], "unverified")
+        self.assertEqual(self.db.read_bytes(), before)
+
     def test_boundary_both_ways(self):
         for floor in (6,8):
             self.assertEqual(self.run_lookup(floor=floor)["status"], "unverified")

@@ -230,8 +230,10 @@ def review_readback(n, prep, body, observed_time, reply_id=None):
             'semantic_support':'NOT_EVALUATED'}
 
 
-def criterion_close(n, prep, body, observed_time, reply_id=None):
-    v = authority.review(n.history(), prep, body, observed_time, reply_id)
+def criterion_close(n, prep, body, observed_time, reply_id=None, *, events=None):
+    if events is None:
+        events = n.history()
+    v = authority.review(events, prep, body, observed_time, reply_id)
     if v['status']=='NOT_RECORDED':
         return KEEP, [], 'NOT_RECORDED'
     refs=[{'event_ref':e['seq'],'block_id':None} for e in (v['start'],v['result']) if e]
@@ -241,8 +243,13 @@ def criterion_close(n, prep, body, observed_time, reply_id=None):
                       'status':'INSUFFICIENT_EVIDENCE'}], v['status']
     result=v['result']['action']['result']
     if result['source'] not in refs:refs.append(result['source'])
-    c=v['selected']
     revise=authority.revision_eligible(v)
+    if revise:
+        failure=authority.correction_dependency_failure(events,prep,v)
+        if failure:
+            return KEEP, [{'decision':'Criterion revision withheld at closure',
+                           'rationale':failure, 'evidence':refs,
+                           'status':'INSUFFICIENT_EVIDENCE'}], 'MATCH'
     return (result['revised_criterion'] if revise else KEEP,
             [{'decision':'Current review disposition reported; semantic warrant not established',
               'rationale':result['basis'], 'evidence':refs, 'status':'JUSTIFICATION_REPORTED'}], 'MATCH')
@@ -280,21 +287,28 @@ def finish(n, args):
         if host_time is not None:result['host_sent_at']=host_time.isoformat()
         n.import_action_result(rec['start']['seq'],'RETURNED',result)
     # Conflicting receipts get no credit, but do not suppress the observed body.
-    if not ended:
-        rec=authority.receipt(n.history(),prep,ident,body)
+    def resolve(events, target):
+        rec=authority.receipt(events,target,ident,body)
         clock=authority.timing(rec,host_time)
-        current,decisions,_=criterion_close(n,prep,body,clock['host_time'],ident)
-        if rec['status']!='RETURNED' or clock['status']=='CONFLICT' or getattr(args,'_capture_only',False):
+        current,decisions,_=criterion_close(n,target,body,clock['host_time'],ident,events=events)
+        if rec['status']!='RETURNED' or clock['status']=='CONFLICT':
             current=KEEP
         if clock['status']=='CONFLICT':
             decisions.append({'decision':authority.TIME_CONFLICT,
                               'rationale':json.dumps({'stored':clock['stored'],'supplied':clock['supplied']},sort_keys=True),
                               'evidence':[{'event_ref':rec['result']['seq'],'block_id':None}],
                               'status':'INSUFFICIENT_EVIDENCE'})
-        ref=criterion_ref(prep) if current is not KEEP else None
-        n.finish(args.turn,body,current,decisions=decisions,
-                 revise_criterion_ref=ref if ref and n.event(ref).get('criterion_identity') else None,
-                 next_inference_note=note)
+        ref=criterion_ref(target) if current is not KEEP else None
+        return current, decisions, ref
+
+    if not ended:
+        if getattr(args,'_capture_only',False):
+            # The portable adapter can use an older core and never adopts.
+            _,decisions,_=resolve(n.history(),prep)
+            n.finish(args.turn,body,decisions=decisions,next_inference_note=note)
+        else:
+            n.finish(args.turn,body,target_ref=prep['seq'],next_inference_note=note,
+                     _resolve_declaration=resolve)
     return readback(n,args,observed=(ident,body,host_time),expected=(prep['seq'],args.request_id))
 
 

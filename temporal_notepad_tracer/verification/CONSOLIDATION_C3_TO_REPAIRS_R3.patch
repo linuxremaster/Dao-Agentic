@@ -1,0 +1,1820 @@
+diff --git a/AUDIT.md b/AUDIT.md
+index 40c14b8e0f689fe139a265c303d6df8667762810..db002da558519dbd5f69d9e3985247919f14b62c 100644
+--- a/AUDIT.md
++++ b/AUDIT.md
+@@ -1,5 +1,47 @@
+ # Distribution audit
+ 
++## C3 repair candidate
++
++Run `python3 -B -m unittest test_owned_chat_hooks.OccurrenceTest test_local_chat_host.HostTest.test_held_correction_rechecked_before_resume`
++and `python3 -B -m unittest discover -s runtime -p test_local_capture.py`.
++
++Run `python3 -B -m unittest -v test_r1_c2_review.CorrectionAdoption` to
++check receipt disputes before review, at closure and after adoption.
++The transaction test inserts a competing claim from a second connection
++after the reply receipt and checks that a concurrent writer is excluded
++during qualification. Separate controls exercise independent evidence,
++historical replay and later support for an installed revision.
++
++Correction selection and passive coverage now consult the same receipt
++authority as the witness report. An independently supplied ID remains in
++the denominator when a competing occurrence makes its capture unknown.
++The passive meter reads a complete Tracer ledger. Invalid or incomplete
++ledger structures yield unknown. Its output omits transcript content.
++The v1 diagnostic still accepts its historical excerpt format and checks
++for competing claims beyond the excerpt boundary.
++
++Two receipt starts targeting the same preparation make its receipt ambiguous,
++even when the second has only an unrelated reply ID. The witness and passive
++meter report `unknown`, and the reply cannot qualify a current correction.
++A malformed mention on a different preparation does not by itself establish
++competing ownership. The receipt resolver is unchanged in R2.
++
++To repeat the restored r11 manual review test, set `TRACER_ARCHIVE_DIR` to
++the directory containing the original `Dao-Temporal-Notepad-Tracer-v0.6.13-r11-installation.zip`
++and run the local capture tests above. The test verifies the archive digest
++before running the original installer, backup, restore and continuation in
++temporary directories. If the directory is unset, this integration test skips.
++
++A conflict can withhold a new correction even when the original event
++and quote remain readable. Use `packet --turn N` for the historical view
++and `raw-event --seq N` for the original record. A pending packet checks
++current correction eligibility. A dispute leaves the original data intact.
++Do not resubmit a held request as a new send to bypass a dispute.
++
++See the [local capture procedure](runtime/LOCAL_CAPTURE_PROCEDURE.md) for
++review inputs, exact closure binding and recovery. The synthetic controls
++exercise reported evidence and local publication only.
++
+ ## Reproduce
+ 
+ Run from the extracted folder:
+diff --git a/BUNDLE_SHA256SUMS.txt b/BUNDLE_SHA256SUMS.txt
+index 80139376c4f960125e05ccc17f2cefb2269676ad..168ee7c8f8937d3304a10d2c4d603137e00ac544 100644
+--- a/BUNDLE_SHA256SUMS.txt
++++ b/BUNDLE_SHA256SUMS.txt
+@@ -1,11 +1,11 @@
+-1856d5026ad4be2492bea29a288eaa179fdfd89be4e7888a37191e842a65ca16  AUDIT.md
++d913e60c67f30d976341f1ebce0bf7ce8efb7d34dca49de32fd02b276743d90b  AUDIT.md
+ 8ee039a083b3286e26e7d459ceb250f07c3a2daf2755c06d2ea8e35d86ca1bf9  CODEX_HOOKS.md
+ 3f3d9e0024b1921b067d6f7f88deb4a60cbe7a78e76c64e3f1d7fc3b779b9d04  LICENSE
+-c53288daef87a6d099cc28dc575adc389dfd20b434e8502cfbd315d4fa8e2078  LOCAL_CHAT_HOST.md
++3b68356a1592affff4061e406b4691b303968f9c3ecdc285411e58abd915f760  LOCAL_CHAT_HOST.md
+ 393f6a7ed270046e1a04d6b51327f78f8f63fd8eea28b460274fc76d3e4eb8ac  MANUAL_CHAT_HOOK.md
+ c8d192b862060c1f42d7ef9d37b79389f8a39aab0ea3568a6347448cab38c52a  OWNED_CHAT_HOOKS.md
+ d258eb8a920b119fb9e5e3bd5ffd83c97ff60b56372bb42b77543fc8d2729f5c  R1_CANDIDATE.md
+-6cfbdfbfc34b41b2dc28d1c6077439e45738131d34639e23a420d49a5063694c  START_HERE.md
++951cd96e4494acebe59bec8bfbc66af82ca9e6fd5e3e33422ad3a06b1954c2f6  START_HERE.md
+ d12a8caa9678d9dfb1cd7a53711fd3a113962a244eb0e31940ab71fe63119f19  TOKEN_ACCOUNTING.md
+ 951cf1c6e4c35b90573b1787609d12489a08c6e24929e41aa50f5e30b60be26a  TURN_COLLECTOR.md
+ b8a15eb82ee552b1182e9d46a1652c7de81c65c791470d9ca038782672b68c7d  USER_MANUAL.md
+@@ -28,10 +28,10 @@ f4f051cc277c1727de7a1cede657445c5fa92e7525219001a0250ff61addfe74  history/PACKAG
+ 79ebd64b5ccabe70c4bbf92597b2d4aa48c44bcaea7242e0ea0e3a098255689e  history/R8_TO_R9_SOURCE.patch
+ b6dac2872d310935ca37267f5ef110abebb6c2fc61b8737e17eb73e455c1d1c1  history/README.md
+ e70324db4280e669e77113475b6ee66b0ba5c2725e8e99db5f04c12d72dfa629  history/v0.6.12_README.txt
+-ce01b53af729dd656e9b4ce4517bf4ab0406cdf99f1735c2fb07ec69fcce4af6  install.py
+-e292f9bc694ebb81fdae6ea5f8f28b2eff27e449940253709cea75821b0dabf1  local_chat_host.py
++b821859e0be471fd0a13974e8d50ae24eee9b8fea07a85865df3bc13c6cee886  install.py
++ec9f71fa269dc8209f94317b83b95da3b26c6d82e172c874273f45238172178e  local_chat_host.py
+ 577304ea1cdbac9892470d2a452fb313f7c3b2eba1fac52edff9a6db18d5f099  manual_chat_hook.py
+-fcae9ff8193a0ed826456941a099c285725028d2f72f1a4b0f621db80cc99099  owned_chat_hooks.py
++5367a15c2e4d357f6a51ccfa186def1d177f279c3ffe209ca26c83fa2c23ea36  owned_chat_hooks.py
+ b0cf08e3c114baaf0d45c1365b6d82ab33abc872a65cac8b39b496343598d9d4  policy/DAO_ENVIRONMENT_PLUS_NOTEPAD_v0.1.34_v0.1.16_CONTEXT_PASTE.md
+ 27ac0112fff8f1970bd9cdc0aba911581a945d9da38333e8f75b1f46bc6d94a9  policy/changelog.md
+ 53696271cd1e3519bab1be4e4936690936a89c9521446a7e85290e9ec29ce34d  policy/environment.md
+@@ -40,30 +40,30 @@ c2a2463e11bbf2161cbafd03183180279c646d3cf017e141ae02670930a7020f  policy/tempora
+ 0944b9474ca803311044742bb68ffb057ad2fb1f7328ac3d340fc137d42b59f0  runtime/.gitignore
+ da9323a1d5b9f8474f03738ed28b1b506282e145f72fe9e430ee93274aaf9389  runtime/ACTIVE_GATE.txt
+ 8b42e8686411c432f091378bff8af664f622b6dfe064c1d83b9f451943132900  runtime/CRITERION_IDENTITY.md
+-11ece756ba20d94e1fde783330b4a7ee95ed5f5a58078710229df7328e070690  runtime/CRITERION_PROJECTION.md
++6ed16b4010943e70b5dce816dac64c948cdae76248b222df225ff701a92a1ffe  runtime/CRITERION_PROJECTION.md
+ b0cf08e3c114baaf0d45c1365b6d82ab33abc872a65cac8b39b496343598d9d4  runtime/DAO_ENVIRONMENT_PLUS_NOTEPAD.md
+-bdbf94cf91843a2eae6b26ea4b6b56c3316c80306aa8249dbf270563fafbddcc  runtime/LOCAL_CAPTURE_PROCEDURE.md
++eb9a3abdd16db043b62c4b1ec5fab042df9b8ef3c15b2837521255e70c78234a  runtime/LOCAL_CAPTURE_PROCEDURE.md
+ b10dc5fa94948e437c2dfdbaeaedea931fce40670309db7c155af9d5c3152e83  runtime/OPERATIONAL_RECORD_TEMPLATE.json
+ 364609b02bd42542f9e8b049817e9f545ff0b9498a3ec798ac2d919b1cff3219  runtime/README.txt
+-256832ec765e78805f3d36fe3d29b9db83049ec8532db2cb05a7bbc8a59302f8  runtime/SHA256SUMS.txt
++72e479320ae8ffafe389b5fbef47864ccebe56a2d335b5fd5506ec7e44aecba8  runtime/SHA256SUMS.txt
+ f8d6bb42baa4b3be1192bb44f42d410dbd7f4ae8837c2927405ff716b8f24911  runtime/SOURCE_REFERENCES.md
+ 35aaf08c8be6e0be9df0bc2ff5386227c8e638e9860fbfba3058afc25b9f323d  runtime/academic_evidence.py
+-bd3898ab95c7bc5fab91babf944dbfd6049b0cbe456ae203b52e6233b2f85082  runtime/evidence_authority.py
+-950c2d2324b1e793cd4fc22d49deb28873867e0f79f7cfa86af74da6072d587b  runtime/integrations/capture_baseline/baseline.py
+-95a527ef11f8b1acc7392b553d137c17d74f3aec7517b28acb7e64343d0e2cb1  runtime/integrations/capture_baseline/coverage_meter.py
+-648ff8efe3c54ab9ef094c0a9eb1bd0ffe502a38abedc41145d10af8223dc096  runtime/integrations/capture_baseline/test_baseline.py
+-b4caf5b79eda09bd1a6c4088bd4cd0615395eb1f63a6bea344264378187073d1  runtime/integrations/capture_baseline/test_coverage_meter.py
++683bcc24d2c3d1bb3ebe84af3526a595c9667bbabf1563b3e424c2aabf7f73a8  runtime/evidence_authority.py
++4a6a2bd85e53b38efff8332e310454baf04d6914908d3d2475b9c5c073cc798d  runtime/integrations/capture_baseline/baseline.py
++6ec6f8071ec9df2e0ac40c0c65bf0b7ed4d9e2b6e7c8292fa96d95b65df1b14c  runtime/integrations/capture_baseline/coverage_meter.py
++8c09c9b06b7b9cdda29c506c010c55d345d1021536834235217a927c9b0856bf  runtime/integrations/capture_baseline/test_baseline.py
++50dc8a7bc74b61031cf8810bb760572d48b528065b79f4cbf0109c7540d2a533  runtime/integrations/capture_baseline/test_coverage_meter.py
+ c6dc2b95b59bfd99fcf70a1a242046185396123ccccc5b1e8f98f5da172ca2be  runtime/integrations/chat_feedback/README.md
+ fee99d1a3cda99ef02aeef842b8d1ce1d3cc9e4b574e82dedcc8bb6cb87385b4  runtime/integrations/chat_feedback/chat_feedback.py
+-efa783a3f9a1d0685004a835fcf06ba937cecf7276261d97b0e096f96c4779b2  runtime/integrations/pre_reply/pre_reply.py
+-9ee701b4c6c17c43e305ea05a2e9c6c145399dde5a9fdbd3af0cb9512bbe779e  runtime/integrations/pre_reply/test_pre_reply.py
++3266a09e9bac2ff5b5db56fad56ffa1e6aa69298b21a3d9c30c11a8c9a070812  runtime/integrations/pre_reply/pre_reply.py
++e87dc22901a576c3fdf159bedc0c3285d1a16d8c7cfb5552ad75222429f3fff8  runtime/integrations/pre_reply/test_pre_reply.py
+ 960cfe65011d4b5928be116d659ccd1c14f9ea24ad65d20cbaca4fea59d5967b  runtime/integrations/recovery_checkpoint/AGENTS.md
+ 019620b21de51f63d1cbd1dbca464fcfd6a90bcb273a92c96491658b6655e6c5  runtime/integrations/recovery_checkpoint/README.md
+ 9a17e7f6c5cfd29ae39ba8b95a99708c3738206b3dda69e6d931fcc5460b799e  runtime/integrations/recovery_checkpoint/checkpoint.py
+-e8c09824f526b25c497ad27530a7fbe03e9b7542358d233013879d672a78aa16  runtime/local_capture.py
+-1bcb8a2b31b9031fc3d60eeceeda543816f364941f0bd1b471ed99d138cd6885  runtime/notepad.py
++c3e77cd4a826050534464b154a8dc100b37cfedc67b23458af071ece095953e7  runtime/local_capture.py
++36783271d813edc29bf947a957667115a8e97cc597db1ce225fdf789000d8846  runtime/notepad.py
+ 700462dc1cbe7e31a659cb00a298c65a90c917264207adcf6c0ef326453bd60c  runtime/operational_handoff.py
+-171be9f0d71eebe2b9e47025e73388aa5b6c809184901b0d83ac9ab23f20bef6  runtime/protocol_bridge.py
++daadc733b52bc4b9f46e15f5f8868bef2bfad447ca599eff81eb7f0fd8d40fe5  runtime/protocol_bridge.py
+ 5cdc2656e7dc16590fb7a2253bce3ea3b33edb67fec211175a4c30e6276afc9e  runtime/research/MEMORY_PRUNING_AND_ABLATION_2026-12-14.md
+ 9e4466bfbede43f9d09c5ad1fb2be7bf8b11f8130c791523a8498bcae2f4d8f0  runtime/research/OPERATIONAL_MEMORY.md
+ f8d6bb42baa4b3be1192bb44f42d410dbd7f4ae8837c2927405ff716b8f24911  runtime/research/SOURCE_REFERENCES.md
+@@ -71,16 +71,16 @@ f8d6bb42baa4b3be1192bb44f42d410dbd7f4ae8837c2927405ff716b8f24911  runtime/resear
+ 24ba5589b7915d4efa14df84829ed516c21e94c08ee8093a793c205c03190fc9  runtime/test_criterion_identity.py
+ 8ea8fcfbf6612a0b5f6e72b25ec4bc6024956915ede99109df318c7e5ec7dc06  runtime/test_criterion_projection.py
+ 1d65b51edf992667f68e9b3d833a106e40fcdb95a774ed0caa8efdd52cca2bd3  runtime/test_distribution.py
+-afb5fc0f678aea6adc124ecf67979bd4431012d1d661f7162a9b9ebf0048a351  runtime/test_local_capture.py
++c3ceeb29e26e89e104b85da146295e23d6d58e07b1b96b6da9d5191bc9a3dbde  runtime/test_local_capture.py
+ c32f9c44289ab4838e9448982ab75a25367e1cf620ca94bcac2f1ff89f87874b  runtime/test_operational_handoff.py
+ 3eb151ff7af4f738f23a99834ecb3d06cbd8bca7e9e6fe14ce5eb4542a8fadde  runtime/trace_graph.py
+ ba4decbd1c5758cdbef08e9b17678907114537b36c227ac64d94ac438bacb385  seed/initial.sqlite
+ 9fa0d3d0d80d22ec1948b2c4f7759d27abedbda20cf30c098d4316ef4be367d8  test_capture_window.py
+-f2ec8ff582370a6a7749c0d22dc6622b625a042a3895c5fa2e6514654b15110c  test_local_chat_host.py
+-3841e443727917388dd48929843f699d0e44f6e7a1a2d6271d8bdd0caba42314  test_owned_chat_hooks.py
++42911c3841752fbe18fe48dac665ba53b03ca7e4d7cd6e2f83b149c1da980871  test_local_chat_host.py
++8f746f94d1f3fe2a32b6b532f3e1dc31439d8cb824235982d70168dc3f6d6c39  test_owned_chat_hooks.py
+ 5842e8fcd18198c1a291f9cc08066d1595e8187ccb95aab9b31bdddf3d3acd61  test_package_first_run.py
+ 89d0d590d0172afd6ab362d2eda23462e1d65979e76ba411eb4f21f79e376bfe  test_r1_authority.py
+-0644703a0afa07602f26f93d31f04e82e3e92ab3259b82ff40da589c71f75ba0  test_r1_c2_review.py
++57c9b85c2fcc29a3d490dd94da24cc8cc4afe70dacab413ebe0946705b43dbd3  test_r1_c2_review.py
+ 7141bcaf9e055c037f005ba468fd8e340b4db1edd3b1b10ca1cbfd9bf04ba8c0  test_r1_corrections.py
+ 20068a6582f1605cb919027843fe48a9f1298c363ab3f25b07864c3f175137e0  test_token_accounting.py
+ 75f258ef06c31e835f01bc4af42689d2d7050064e046dfb08d2367b84cf647ac  test_workspace_baseline.py
+diff --git a/LOCAL_CHAT_HOST.md b/LOCAL_CHAT_HOST.md
+index 0ccd42bf8c42e2fe8e53dbc2350531228f414816..613033e77836ad68f2139b134e73c87cbafee2a3 100644
+--- a/LOCAL_CHAT_HOST.md
++++ b/LOCAL_CHAT_HOST.md
+@@ -1,6 +1,6 @@
+ # Run Tracer hooks in a local chat host
+ 
+-Integration candidate `consolidation-20261229-c3`, based on published R2/R5a C2.
++Repair candidate `c3-repairs-138-r3`, based on consolidation-20261229-c3.
+ The R1 candidate note records the predecessor's review history.
+ 
+ Linux, Python 3.11+, no service credentials. The host commits published replies to one SQLite store, keeps the witness in another and uses the Tracer ledger for criterion-linked history. Only run backend commands you trust: they receive request text and any verified correction. Nothing is installed into Dot or sent to a model by default.
+@@ -155,6 +155,10 @@ hold. A criterion-unverified hold cannot use this release path. For new holds
+ the host also checks the invocation, original stdout, interpretation and
+ preparation before publication.
+ 
++If the held draft used a correction, resume rechecks the original reply's
++receipt against the current ledger before first publication. A new competing
++claim blocks release. Already published replies keep their recovery path.
++
+ The host publishes once under the original request ID, without invoking the
+ backend again. The original abort remains in the ledger; a distinct
+ retrospective action binds the verified visible reply. If the host published
+diff --git a/START_HERE.md b/START_HERE.md
+index 2de7051ea82905434ba74f4feb908ad6630291db..fc17188b7fe3181be66303936bc4c88a4bda38f6 100644
+--- a/START_HERE.md
++++ b/START_HERE.md
+@@ -1,10 +1,14 @@
+ # Temporal Notepad Tracer
+ 
+-**Integration candidate `consolidation-20261229-c3`** • core/event format 0.6.13
++**Repair candidate `c3-repairs-138-r3`** • core/event format 0.6.13
+ • Python 3.11+ with SQLite • Linux for the owned host. Use this single folder
+ for installation, operation and private recovery. Existing installations keep
+ their own matching installers.
+ 
++This candidate builds on consolidation-20261229-c3. See the [repair checks](AUDIT.md)
++for receipt qualification, preparation binding, manual review and revision
++adoption. Use a fresh destination. The owned host acknowledgment protocol is unchanged.
++
+ ## Before committing a reply or action
+ 
+ Use the [current review](runtime/ACTIVE_GATE.txt) in the prepared projection.
+diff --git a/install.py b/install.py
+index 03c3cc3367f0497c0a9419f5f86515226e9842f3..63414b14019dcaef1b8af0811e4c8817c8559fd9 100644
+--- a/install.py
++++ b/install.py
+@@ -18,10 +18,10 @@ import zipfile
+ from datetime import datetime, timezone
+ 
+ ROOT = Path(__file__).resolve().parent
+-REVISION = 'consolidation-20261229-c3'
++REVISION = 'c3-repairs-138-r3'
+ R11_BUNDLE = 'f5466331134f38ddf42a5d07847f23531efeef206654d7b201b9970fa19e8d8a'
+ R11_RUNTIME = '1397afc78e2d5b80376f935669cf14b332d7bafa8730b1a32a246879ad17842a'
+-PIN = '256832ec765e78805f3d36fe3d29b9db83049ec8532db2cb05a7bbc8a59302f8'
++PIN = '72e479320ae8ffafe389b5fbef47864ccebe56a2d335b5fd5506ec7e44aecba8'
+ INVENTORY = 'BUNDLE_SHA256SUMS.txt'
+ BASE = ('R1_CANDIDATE.md', 'test_r1_authority.py', 'test_r1_corrections.py', 'test_r1_c2_review.py', 'runtime', 'seed', 'history', 'install.py', 'START_HERE.md', 'LICENSE',
+         'tracer', 'chat_feedback.py', 'codex_feedback_hook.py', 'CODEX_HOOKS.md',
+diff --git a/local_chat_host.py b/local_chat_host.py
+index 2d505d51fc9d381ff5995bf9b5be0aa3a3d311c0..84a8f87f3b1d18a84690a64a653af0805140b22e 100644
+--- a/local_chat_host.py
++++ b/local_chat_host.py
+@@ -16,7 +16,7 @@ from time import perf_counter_ns
+ import uuid
+ 
+ from owned_chat_hooks import ChatHooks, GATE_HOLD_REASON, OutputBlocked, ROOT, VisibleReply
+-from chat_feedback import Notepad, preparation
++from chat_feedback import Notepad, preparation, authority
+ from capture_window import audit
+ 
+ from turn_collector import LOCAL_GATE_RESUME, snapshot
+@@ -395,6 +395,11 @@ def validate_hold(n, request_id, hold, *, reject_revised):
+         raise ResumeBlocked('original turn is not closed as a gate hold')
+     p = prep.get('criterion_projection', {})
+     criterion = p.get('criterion_identity')
++    if reject_revised and p.get('correction') is not None:
++        try:
++            authority.require_correction_receipt(events, p['correction'])
++        except ValueError as exc:
++            raise ResumeBlocked(str(exc)) from exc
+     if reject_revised and criterion is not None:
+         # Replay above validates every transition. A begin declaration is
+         # governing only if its turn finishes without a superseding finish
+diff --git a/owned_chat_hooks.py b/owned_chat_hooks.py
+index 2cbd51635b7dbe2e19d6412d6a7220dff012ea27..fc9db6129854a3928b5cf65625791aff7adb36df 100644
+--- a/owned_chat_hooks.py
++++ b/owned_chat_hooks.py
+@@ -221,6 +221,18 @@ class ChatHooks:
+                     abort_pending(GATE_HOLD_REASON)
+                     settle()
+                     return {"status": "HELD", "pre_reply": pre_reply}
++                if correction is not None:
++                    # Generation or admission may have exposed a competing claim.
++                    # Re-read the original pending binding before sending.
++                    try:
++                        with closing(Notepad(self.ledger, readonly=True)) as n:
++                            current = n.packet()
++                        if not same_record(current, prep):
++                            raise ValueError("pending correction changed")
++                    except (sqlite3.Error, OSError, ValueError, KeyError, IndexError, TypeError):
++                        abort_pending("Correction no longer verified at publication")
++                        return {"status": "HELD", "pre_reply": "CORRECTION_UNVERIFIED",
++                                "witness_settled": settle()}
+                 reply_id = send(draft)
+             except Exception:
+                 abort_pending("Host admission or send did not return a verifiable result")
+diff --git a/runtime/CRITERION_PROJECTION.md b/runtime/CRITERION_PROJECTION.md
+index 83e4d4fa5733b2a527de2d6f5a715e253d738d4f..77e9370eb62f086922919dac2618c349763fa815 100644
+--- a/runtime/CRITERION_PROJECTION.md
++++ b/runtime/CRITERION_PROJECTION.md
+@@ -14,4 +14,17 @@ correction, attempted publication and observed outcome.
+ 2. **Compare before a consequential reply or action.** Record the criterion actually answered by the proposed and selected response, the source in the prepared view, and the disposition with its reason. If a material distinction remains unresolved, hold the dependent action and record why. Same/different is reviewer-reported, not a semantic verdict. Routine capture needs no new ceremony.
+ 3. **Close.** Preserve the actual reply or action. Read back capture, reviewed-text match, criterion comparison, and timing separately. A started action is not a verified result. Missing comparison stays unassessed; missing or late host timing is not proof of pre-send review. A criterion declared at closure cannot justify an earlier action.
+ 
++When a revision cites a correction excerpt, the bridge checks its supporting
++receipt again in the closure transaction. A dispute preserves the observed
++reply and historical review, records `INSUFFICIENT_EVIDENCE` and leaves the
++prior criterion in force. A matched reply alone cannot establish adoption.
++Check the declaration and decision in the finish event.
++
++A later dispute leaves an installed revision in place. Check current state,
++resume or the current packet for `REVIEW_PROVENANCE_UNRESOLVED`. Historical
++packets retain the evidence boundary of their preparation. A qualified keep
++of the exact revision can supply a new support reference. Each cited excerpt
++must still qualify. An independently selected source can support a revision
++or keep even when an unused correction on the same preparation is disputed.
++
+ A prior note is recoverable, not automatically exposed. Supplied inputs are not relevance decisions. Preserve original source bytes and never infer source absence from a partial view. Capture does not need a criterion; it does not establish one.
+diff --git a/runtime/LOCAL_CAPTURE_PROCEDURE.md b/runtime/LOCAL_CAPTURE_PROCEDURE.md
+index 05ff7f81ade71678f599baabfcc6400b5d073207..efb0ebf7b66b32d3669586e3ef546f8744573b84 100644
+--- a/runtime/LOCAL_CAPTURE_PROCEDURE.md
++++ b/runtime/LOCAL_CAPTURE_PROCEDURE.md
+@@ -3,3 +3,25 @@
+ Read the prepared packet before selecting a command. The caller receives the gate through `--packet-out`. The wrapper does not inject instructions into arbitrary subprocesses or certify a prior review. Use the [decision procedure](CRITERION_PROJECTION.md). The wrapper's `begin` writes the prepared packet; `action` records actual subprocess input and result; `finish` closes the turn. `status` and `snapshot` support checkpoint recovery.
+ 
+ For a consequential local action, `action --target-ref EVENT --criterion-observation FILE -- COMMAND ...` records a report immediately before that exact invocation. The JSON binds `criterion` (text answered), `relationship` (`SAME_REPORTED` or `DIFFERENT_REPORTED`), `source` (event/block in the prepared view), and `basis`. Run only the action already warranted; the report grants no authorization. `tracer projection-audit` shows actions with `NOT_RECORDED` separately. The optional manual `review-read` exposes the draft plus exact referenced source; it does not intercept send.
++
++Use the exact `turn` and `begin_ref` returned together by `begin`. Relative database,
++receipt and input file paths start in the caller's directory. The action command
++still runs from the installation root. If packet export fails after preparation,
++recover the pending view with `./tracer packet` on the same database. Do not repeat
++the preparation or action to recreate the file.
++
++`review-read --target-ref BEGIN --draft-ref RESULT` reads the pending packet,
++draft, current_purpose and purpose_declaration from one ledger snapshot. Check
++the declaration against its source_block_id in context and the actual request.
++An absent purpose remains null. A participant declaration can be wrong.
++The read itself establishes neither inspection nor approval.
++
++Use the pending preparation event even on a restored r11 turn. The reader
++checks its exact sequence number in the same read transaction as the draft.
++A stored projection must also match its history boundary. An r11 preparation
++without a stored projection keeps `PREPARATION_NOT_BOUND`. Its purpose and
++source remain readable without assigning a historical criterion identity.
++
++`finish --turn TURN --target-ref BEGIN` checks both identifiers inside the
++commit transaction. On mismatch the turn remains open. Recover the current
++packet, verify the reply and retry closure with its own preparation reference.
+diff --git a/runtime/SHA256SUMS.txt b/runtime/SHA256SUMS.txt
+index 6656b7fda3edffc758f8460f4f1319a401ee58d0..9eb77cb5736325dc4f2881e354cc7017cba85424 100644
+--- a/runtime/SHA256SUMS.txt
++++ b/runtime/SHA256SUMS.txt
+@@ -1,29 +1,29 @@
+ 0944b9474ca803311044742bb68ffb057ad2fb1f7328ac3d340fc137d42b59f0  .gitignore
+ da9323a1d5b9f8474f03738ed28b1b506282e145f72fe9e430ee93274aaf9389  ACTIVE_GATE.txt
+ 8b42e8686411c432f091378bff8af664f622b6dfe064c1d83b9f451943132900  CRITERION_IDENTITY.md
+-11ece756ba20d94e1fde783330b4a7ee95ed5f5a58078710229df7328e070690  CRITERION_PROJECTION.md
++6ed16b4010943e70b5dce816dac64c948cdae76248b222df225ff701a92a1ffe  CRITERION_PROJECTION.md
+ b0cf08e3c114baaf0d45c1365b6d82ab33abc872a65cac8b39b496343598d9d4  DAO_ENVIRONMENT_PLUS_NOTEPAD.md
+-bdbf94cf91843a2eae6b26ea4b6b56c3316c80306aa8249dbf270563fafbddcc  LOCAL_CAPTURE_PROCEDURE.md
++eb9a3abdd16db043b62c4b1ec5fab042df9b8ef3c15b2837521255e70c78234a  LOCAL_CAPTURE_PROCEDURE.md
+ b10dc5fa94948e437c2dfdbaeaedea931fce40670309db7c155af9d5c3152e83  OPERATIONAL_RECORD_TEMPLATE.json
+ 364609b02bd42542f9e8b049817e9f545ff0b9498a3ec798ac2d919b1cff3219  README.txt
+ f8d6bb42baa4b3be1192bb44f42d410dbd7f4ae8837c2927405ff716b8f24911  SOURCE_REFERENCES.md
+ 35aaf08c8be6e0be9df0bc2ff5386227c8e638e9860fbfba3058afc25b9f323d  academic_evidence.py
+-bd3898ab95c7bc5fab91babf944dbfd6049b0cbe456ae203b52e6233b2f85082  evidence_authority.py
+-950c2d2324b1e793cd4fc22d49deb28873867e0f79f7cfa86af74da6072d587b  integrations/capture_baseline/baseline.py
+-95a527ef11f8b1acc7392b553d137c17d74f3aec7517b28acb7e64343d0e2cb1  integrations/capture_baseline/coverage_meter.py
+-648ff8efe3c54ab9ef094c0a9eb1bd0ffe502a38abedc41145d10af8223dc096  integrations/capture_baseline/test_baseline.py
+-b4caf5b79eda09bd1a6c4088bd4cd0615395eb1f63a6bea344264378187073d1  integrations/capture_baseline/test_coverage_meter.py
++683bcc24d2c3d1bb3ebe84af3526a595c9667bbabf1563b3e424c2aabf7f73a8  evidence_authority.py
++4a6a2bd85e53b38efff8332e310454baf04d6914908d3d2475b9c5c073cc798d  integrations/capture_baseline/baseline.py
++6ec6f8071ec9df2e0ac40c0c65bf0b7ed4d9e2b6e7c8292fa96d95b65df1b14c  integrations/capture_baseline/coverage_meter.py
++8c09c9b06b7b9cdda29c506c010c55d345d1021536834235217a927c9b0856bf  integrations/capture_baseline/test_baseline.py
++50dc8a7bc74b61031cf8810bb760572d48b528065b79f4cbf0109c7540d2a533  integrations/capture_baseline/test_coverage_meter.py
+ c6dc2b95b59bfd99fcf70a1a242046185396123ccccc5b1e8f98f5da172ca2be  integrations/chat_feedback/README.md
+ fee99d1a3cda99ef02aeef842b8d1ce1d3cc9e4b574e82dedcc8bb6cb87385b4  integrations/chat_feedback/chat_feedback.py
+-efa783a3f9a1d0685004a835fcf06ba937cecf7276261d97b0e096f96c4779b2  integrations/pre_reply/pre_reply.py
+-9ee701b4c6c17c43e305ea05a2e9c6c145399dde5a9fdbd3af0cb9512bbe779e  integrations/pre_reply/test_pre_reply.py
++3266a09e9bac2ff5b5db56fad56ffa1e6aa69298b21a3d9c30c11a8c9a070812  integrations/pre_reply/pre_reply.py
++e87dc22901a576c3fdf159bedc0c3285d1a16d8c7cfb5552ad75222429f3fff8  integrations/pre_reply/test_pre_reply.py
+ 960cfe65011d4b5928be116d659ccd1c14f9ea24ad65d20cbaca4fea59d5967b  integrations/recovery_checkpoint/AGENTS.md
+ 019620b21de51f63d1cbd1dbca464fcfd6a90bcb273a92c96491658b6655e6c5  integrations/recovery_checkpoint/README.md
+ 9a17e7f6c5cfd29ae39ba8b95a99708c3738206b3dda69e6d931fcc5460b799e  integrations/recovery_checkpoint/checkpoint.py
+-e8c09824f526b25c497ad27530a7fbe03e9b7542358d233013879d672a78aa16  local_capture.py
+-1bcb8a2b31b9031fc3d60eeceeda543816f364941f0bd1b471ed99d138cd6885  notepad.py
++c3e77cd4a826050534464b154a8dc100b37cfedc67b23458af071ece095953e7  local_capture.py
++36783271d813edc29bf947a957667115a8e97cc597db1ce225fdf789000d8846  notepad.py
+ 700462dc1cbe7e31a659cb00a298c65a90c917264207adcf6c0ef326453bd60c  operational_handoff.py
+-171be9f0d71eebe2b9e47025e73388aa5b6c809184901b0d83ac9ab23f20bef6  protocol_bridge.py
++daadc733b52bc4b9f46e15f5f8868bef2bfad447ca599eff81eb7f0fd8d40fe5  protocol_bridge.py
+ 5cdc2656e7dc16590fb7a2253bce3ea3b33edb67fec211175a4c30e6276afc9e  research/MEMORY_PRUNING_AND_ABLATION_2026-12-14.md
+ 9e4466bfbede43f9d09c5ad1fb2be7bf8b11f8130c791523a8498bcae2f4d8f0  research/OPERATIONAL_MEMORY.md
+ f8d6bb42baa4b3be1192bb44f42d410dbd7f4ae8837c2927405ff716b8f24911  research/SOURCE_REFERENCES.md
+@@ -31,6 +31,6 @@ f8d6bb42baa4b3be1192bb44f42d410dbd7f4ae8837c2927405ff716b8f24911  research/SOURC
+ 24ba5589b7915d4efa14df84829ed516c21e94c08ee8093a793c205c03190fc9  test_criterion_identity.py
+ 8ea8fcfbf6612a0b5f6e72b25ec4bc6024956915ede99109df318c7e5ec7dc06  test_criterion_projection.py
+ 1d65b51edf992667f68e9b3d833a106e40fcdb95a774ed0caa8efdd52cca2bd3  test_distribution.py
+-afb5fc0f678aea6adc124ecf67979bd4431012d1d661f7162a9b9ebf0048a351  test_local_capture.py
++c3ceeb29e26e89e104b85da146295e23d6d58e07b1b96b6da9d5191bc9a3dbde  test_local_capture.py
+ c32f9c44289ab4838e9448982ab75a25367e1cf620ca94bcac2f1ff89f87874b  test_operational_handoff.py
+ 3eb151ff7af4f738f23a99834ecb3d06cbd8bca7e9e6fe14ce5eb4542a8fadde  trace_graph.py
+diff --git a/runtime/evidence_authority.py b/runtime/evidence_authority.py
+index 5624fa7638f1fb58fb7c4610e7e9b6eb302691df..d68dea0284cc41c9cfd38ed53807c9288a5a6f27 100644
+--- a/runtime/evidence_authority.py
++++ b/runtime/evidence_authority.py
+@@ -235,6 +235,37 @@ def receipt(events, prep, reply_id=None, body=None):
+     return out
+ 
+ 
++def require_correction_receipt(events, card):
++    """Qualify the already source-checked assistant excerpt for current use.
++
++    Consider the entire observation snapshot, including claims outside the
++    selected pair. A subsequent conflict cannot rewrite an old preparation.
++    """
++    if card is None:
++        return
++    mistake = card['mistake']
++    end = events[mistake['finish_event'] - 1]
++    prep = events[end['evidence_binding']['preparation_ref'] - 1]
++    rec = receipt(events, prep, mistake['id'], end['response'])
++    require(rec['status'] == 'COMPLETE' and rec['closure']['seq'] == end['seq'],
++            'correction receipt unverified: ' + (rec['reason'] or rec['status']))
++
++
++def correction_dependency_failure(events, prep, review_result):
++    """Recheck only support obtained through the prepared correction card.
++
++    The original review resolved its cited source at the review boundary.
++    A complete block or record selected independently has no card dependency.
++    """
++    extent = review_result['source_extent']
++    if extent and extent['extent'] == 'EXCERPT_ONLY':
++        try:
++            require_correction_receipt(events, prep['criterion_projection']['correction'])
++        except ValueError as exc:
++            return str(exc)
++    return None
++
++
+ def exposure(events, prep, ref):
+     """Return the selected extent; a source locator alone never proves inspection."""
+     from notepad import projection_source
+@@ -252,6 +283,7 @@ def exposure(events, prep, ref):
+             selected = ({'event_ref':end['evidence_binding']['preparation_ref'],'block_id':entry['id']}
+                         if entry['role'] == 'user' else {'event_ref':entry['finish_event'],'block_id':None})
+             if same(ref, selected):
++                require_correction_receipt(events, card)
+                 return {'extent':'EXCERPT_ONLY','quote':entry['quote'],'reference':ref}
+     raise ValueError('review source is not part of this prepared view')
+ 
+@@ -411,7 +443,8 @@ def criterion_provenance(events, anchor):
+     host=timing(rec)['host_time'] if rec['status']=='COMPLETE' else None
+     reply_id=rec['start']['action']['arguments']['reply_id'] if rec['start'] and rec['status']=='COMPLETE' else None
+     v=review(events[:e['seq']],prep,e['response'],host,reply_id)
+-    supported=rec['status']=='COMPLETE' and revision_eligible(v,e['declaration']['value'])
++    failure=correction_dependency_failure(events,prep,v)
++    supported=rec['status']=='COMPLETE' and revision_eligible(v,e['declaration']['value']) and failure is None
+     # A later qualified, exact-text keep is a new current report, not a rewrite.
+     for f in events[e['seq']:]:
+         if f['kind']!='finish':continue
+@@ -422,8 +455,10 @@ def criterion_provenance(events, anchor):
+         h=timing(r)['host_time'] if r['status']=='COMPLETE' else None
+         rid=r['start']['action']['arguments']['reply_id'] if r['start'] and r['status']=='COMPLETE' else None
+         q=review(events[:f['seq']],p,f['response'],h,rid)
+-        if q['status']=='QUALIFIED' and q['disposition']=='keep' and q['selected']['relationship']=='SAME_REPORTED' and q['selected']['criterion']==anchor['value'] and q['timing']=='BEFORE_HOST_SEND_REPORTED':
++        if (r['status']=='COMPLETE' and q['status']=='QUALIFIED' and q['disposition']=='keep'
++                and q['selected']['relationship']=='SAME_REPORTED' and q['selected']['criterion']==anchor['value']
++                and q['timing']=='BEFORE_HOST_SEND_REPORTED' and correction_dependency_failure(events,p,q) is None):
+             return {'status':'CURRENT_KEEP_REPORTED','event_ref':e['seq'],'support_ref':q['result']['seq'],'semantic_support':'NOT_EVALUATED'}
+     return {'status':'REVIEW_QUALIFIED' if supported else 'REVIEW_PROVENANCE_UNRESOLVED',
+-            'event_ref':e['seq'],'review_status':v['status'],'reason':v['reason'],
++            'event_ref':e['seq'],'review_status':v['status'],'reason':v['reason'] or failure,
+             'semantic_support':'NOT_EVALUATED','requires_current_disposition_when_load_bearing':not supported}
+diff --git a/runtime/integrations/capture_baseline/baseline.py b/runtime/integrations/capture_baseline/baseline.py
+index 1ef394a968a305494e1fe7359a5f20bd6ec84756..a90c1cf98d25fc486c9c14fb50c5436ecec74c8c 100644
+--- a/runtime/integrations/capture_baseline/baseline.py
++++ b/runtime/integrations/capture_baseline/baseline.py
+@@ -87,7 +87,7 @@ def reconcile(root, run="demo", ledger=None):
+                 raise ValueError("mismatched receipt run")
+             saved = {row[0] for row in rows}
+             evidence = "available"
+-    except (sqlite3.Error, ValueError, KeyError, TypeError, AttributeError):
++    except (sqlite3.Error, ValueError, KeyError, TypeError, AttributeError, IndexError):
+         saved = set()
+         evidence = "unknown_receipts"
+ 
+@@ -104,34 +104,59 @@ def reconcile(root, run="demo", ledger=None):
+     ], "turns": turns, "witness_epoch": {key: epoch for key, _, epoch in seen}}
+ 
+ 
+-def verified_ledger_receipts(path, witnessed, *, uncertain=None):
+-    # Read only independently witnessed IDs. No criterion is needed to record a turn.
++def ledger_receipts(path, observed):
++    """Classify the supplied IDs against one validated, read-only history.
++
++    Keep the entire ledger in scope for competing claims. Never derive the
++    denominator from it. Both reports use the same receipt authority.
++    """
+     import sys
+-    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
++    runtime = str(Path(__file__).resolve().parents[2])
++    if runtime not in sys.path:
++        sys.path.insert(0, runtime)
+     from notepad import Notepad
+     import evidence_authority as authority
+-    n = Notepad(path, readonly=True)
+-    try:
++
++    with closing(Notepad(path, readonly=True)) as n:
+         events = n.history()
++        if not events:
++            return 0, {}
+         n._replay(events)
+-    finally:
+-        n.close()
+-    eligible=set();by_request={}
++    by_request = {}
+     for e in events:
+-        if e['kind']!='begin':continue
+-        try:req=authority.request(e)
+-        except (ValueError,KeyError,TypeError,IndexError):continue
+-        if req in witnessed:by_request.setdefault(req,[]).append(e)
+-    for req,preps in by_request.items():
+-        if len(preps)!=1:
+-            if uncertain is not None:uncertain.add(req)
++        if e['kind'] != 'begin':
++            continue
++        try:
++            req = authority.request(e)
++        except (ValueError, KeyError, TypeError, IndexError):
+             continue
+-        p=preps[0];ends=authority.closures(events,p)
+-        body=ends[0]['response'] if len(ends)==1 and ends[0]['kind']=='finish' else None
+-        rec=authority.receipt(events,p,body=body)
+-        if rec['status']=='COMPLETE':eligible.add(req)
+-        elif rec['status']=='INVALID' and uncertain is not None:uncertain.add(req)
+-    return eligible
++        if req in observed:
++            by_request.setdefault(req, []).append(e)
++
++    receipts = {}
++    for req, preps in by_request.items():
++        if len(preps) != 1:
++            receipts[req] = ('INVALID', None)
++            continue
++        rec = authority.receipt(events, preps[0])
++        finish = rec['closure']['seq'] if rec['status'] == 'COMPLETE' else None
++        receipts[req] = (rec['status'], finish)
++    # A stray mention is not ownership. Do not infer a definite miss from it.
++    for start, _ in authority.pairs(events, authority.RECEIPT):
++        args = start['action']['arguments']
++        req = args.get('request_id') if isinstance(args, dict) else None
++        if isinstance(req, str) and req in observed:
++            receipts.setdefault(req, ('UNBOUND', None))
++    return events[-1]['seq'], receipts
++
++
++def verified_ledger_receipts(path, witnessed, *, uncertain=None):
++    tail, receipts = ledger_receipts(path, witnessed)
++    if not tail:
++        raise ValueError('ledger has no initialization event')
++    if uncertain is not None:
++        uncertain.update(req for req, (status, _) in receipts.items() if status == 'INVALID')
++    return {req for req, (status, _) in receipts.items() if status == 'COMPLETE'}
+ 
+ 
+ DEMO = [
+diff --git a/runtime/integrations/capture_baseline/coverage_meter.py b/runtime/integrations/capture_baseline/coverage_meter.py
+index 307a1d0e4cfaba15caa8dba14fc198d53b20cf14..7484732192fea1cf25d9bbb6e8d656333924d893 100644
+--- a/runtime/integrations/capture_baseline/coverage_meter.py
++++ b/runtime/integrations/capture_baseline/coverage_meter.py
+@@ -1,79 +1,30 @@
+ #!/usr/bin/env python3
+-"""Reconcile independently observed Dot request IDs with r10 bridge receipts."""
++"""Reconcile independently observed Dot request IDs with qualified bridge receipts."""
+ import argparse
+-import hashlib
+-from collections import Counter, defaultdict
+-from contextlib import closing
++from collections import Counter
+ import json
+ from pathlib import Path
+ import sqlite3
+ import sys
+ 
+-QUERY = """
+-SELECT seq, json_extract(body,'$.kind'),
+-       coalesce(json_extract(body,'$.turn'),json_extract(body,'$.action.turn')),
+-       json_extract(body,'$.manifest[0].id'), json_extract(body,'$.manifest[0].role'),
+-       json_extract(body,'$.action.name'),json_extract(body,'$.action.origin'),
+-       json_extract(body,'$.action.target_preparation_ref'),
+-       json_extract(body,'$.action.arguments.request_id'),
+-       json_extract(body,'$.action.arguments.reply_id'),
+-       json_extract(body,'$.action.arguments.body_sha256'),
+-       json_extract(body,'$.action.start_ref'),json_extract(body,'$.action.status'),
+-       json_extract(body,'$.action.result.message_id'),
+-       json_extract(body,'$.action.result.body_sha256'),
+-       CASE WHEN json_extract(body,'$.kind')='finish' THEN json_extract(body,'$.response') END
+-FROM events ORDER BY seq
+-"""
++if __package__:
++    from .baseline import ledger_receipts
++else:
++    from baseline import ledger_receipts
+ 
+ 
+ def read_ledger(path, ids, expected_through):
+-    captured, requests, endings, starts, results, prep = {}, defaultdict(list), defaultdict(list), defaultdict(list), defaultdict(list), {}
+-    tail = 0
+-    with closing(sqlite3.connect(path.resolve().as_uri() + '?mode=ro', uri=True)) as db:
+-        db.execute('PRAGMA query_only=ON')
+-        db.execute('BEGIN')
+-        for row in db.execute(QUERY):
+-            seq, kind, turn, rid, role, name, origin, target, request, reply, digest, start, status, result_reply, result_digest, response = row
+-            if seq != tail + 1 or not isinstance(kind, str) or (seq == 1 and kind != 'init'):
+-                raise ValueError('invalid ledger boundary')
+-            tail = seq
+-            if kind == 'begin':
+-                prep[seq] = (turn, rid, role)
+-                if role == 'user' and isinstance(rid, str) and rid in ids:
+-                    requests[rid].append((seq, turn))
+-            elif kind in ('finish', 'abort'):
+-                endings[turn].append((seq, kind, hashlib.sha256(response.encode('utf-8')).hexdigest() if isinstance(response, str) else None))
+-            elif kind == 'action_start' and name == 'chatgpt_visible_reply':
+-                if isinstance(request, str) and request in ids:
+-                    starts[request].append((seq, target, turn, reply, digest, origin))
+-            elif kind == 'action_result' and type(start) is int:
+-                results[start].append((seq, target, turn, status, result_reply, result_digest, origin))
++    tail, receipts = ledger_receipts(path, ids)
+     if not tail or (expected_through is not None and tail < expected_through):
+         return tail, {}, 'ledger_boundary_unconfirmed'
++    classified = {}
+     for rid in ids:
+-        links = requests[rid]
+-        rs = starts[rid]
+-        if len(links) == 1 and len(rs) == 1:
+-            begin, turn = links[0]
+-            s, target, action_turn, reply, digest, origin = rs[0]
+-            end = endings[turn]
+-            rr = results[s]
+-            if (type(turn) is int and target == begin and turn == action_turn
+-                    and origin == 'PARTICIPANT_IMPORTED'
+-                    and prep[target] == (turn, rid, 'user')
+-                    and isinstance(reply, str) and reply and isinstance(digest, str)
+-                    and len(digest) == 64 and all(c in '0123456789abcdef' for c in digest)
+-                    and len(end) == 1 and len(rr) == 1):
+-                f, ending, finish_digest = end[0]
+-                a, rt, at, status, rply, d, result_origin = rr[0]
+-                if (begin < s < a < f and ending == 'finish' and rt == begin
+-                        and at == turn and status == 'RETURNED' and (rply,d) == (reply,digest)
+-                        and finish_digest == digest
+-                        and result_origin == origin):
+-                    captured[rid] = ('captured', f)
+-                    continue
+-        captured[rid] = ('unknown', None) if links or rs else ('not_captured', None)
+-    return tail, captured, None
++        if rid not in receipts:
++            classified[rid] = ('not_captured', None)
++        else:
++            status, finish = receipts[rid]
++            classified[rid] = ('captured', finish) if status == 'COMPLETE' else ('unknown', None)
++    return tail, classified, None
+ 
+ 
+ def reconcile(path, ids, expected_through=None):
+@@ -83,7 +34,7 @@ def reconcile(path, ids, expected_through=None):
+         raise ValueError('duplicate request IDs; denominator is ambiguous')
+     try:
+         tail, classified, reason = read_ledger(path, set(ids), expected_through)
+-    except (OSError, sqlite3.Error, ValueError, TypeError):
++    except (OSError, sqlite3.Error, ValueError, TypeError, KeyError, IndexError, AttributeError):
+         tail, classified, reason = None, {}, 'ledger_unavailable_or_invalid'
+     rows = []
+     for rid in ids:
+diff --git a/runtime/integrations/capture_baseline/test_baseline.py b/runtime/integrations/capture_baseline/test_baseline.py
+index 97af6cc4a697afc36d72c276e4a360379794310b..28d13d0f4e99c13481cc85f779dc370f93a04ff1 100644
+--- a/runtime/integrations/capture_baseline/test_baseline.py
++++ b/runtime/integrations/capture_baseline/test_baseline.py
+@@ -48,6 +48,16 @@ class BaselineTest(unittest.TestCase):
+         self.assertEqual(result["evidence"], "unknown_receipts")
+         self.assertEqual(set(result["turns"].values()), {"unknown"})
+ 
++    def test_empty_ledger_cannot_establish_a_witness_gap(self):
++        ledger = self.root.parent / "empty.sqlite"
++        with sqlite3.connect(ledger) as db:
++            db.execute("CREATE TABLE events(seq INTEGER PRIMARY KEY,body TEXT)")
++        before = ledger.read_bytes()
++        result = reconcile(self.root, ledger=ledger)
++        self.assertEqual(result["evidence"], "unknown_receipts")
++        self.assertEqual(result["turns"]["02-miss"], "unknown")
++        self.assertEqual(ledger.read_bytes(), before)
++
+     def test_wrong_receipt_run_is_unknown(self):
+         write(self.root / "receipts.db", "UPDATE identity SET run='wrong'")
+         self.assertEqual(reconcile(self.root)["evidence"], "unknown_receipts")
+diff --git a/runtime/integrations/capture_baseline/test_coverage_meter.py b/runtime/integrations/capture_baseline/test_coverage_meter.py
+index e8b4abc4641ff1518f41e2f9f1d91bad5c8fab9b..76cdc6d25e7620b5d8c4d1a23e89cdcac278b7b2 100644
+--- a/runtime/integrations/capture_baseline/test_coverage_meter.py
++++ b/runtime/integrations/capture_baseline/test_coverage_meter.py
+@@ -8,6 +8,9 @@ from tempfile import TemporaryDirectory
+ import unittest
+ 
+ SCRIPT = Path(__file__).with_name('coverage_meter.py')
++sys.path.insert(0, str(SCRIPT.resolve().parents[2]))
++from notepad import Notepad
++
+ USER = 'r1'
+ D = hashlib.sha256(b'PRIVATE FIXTURE').hexdigest()
+ 
+@@ -17,15 +20,11 @@ class MeterTest(unittest.TestCase):
+         self.temp = TemporaryDirectory()
+         self.addCleanup(self.temp.cleanup)
+         self.db = Path(self.temp.name) / 'ledger.sqlite'
+-        with sqlite3.connect(self.db) as db:
+-            db.execute('CREATE TABLE events(seq INTEGER PRIMARY KEY, body TEXT NOT NULL)')
+-        self.add({'kind':'init'})
++        self.n = Notepad(self.db)
++        self.addCleanup(self.n.close)
++        self.n.init("Synthetic passive coverage")
+         self.assertEqual(self.go()['requests'][0]['status'], 'not_captured')
+ 
+-    def add(self, *events):
+-        with sqlite3.connect(self.db) as db:
+-            db.executemany('INSERT INTO events(body) VALUES (?)', [(json.dumps(e),) for e in events])
+-
+     def run_cli(self, ids=None, *args):
+         before = self.db.read_bytes() if self.db.exists() else None
+         p = subprocess.run([sys.executable, '-B', str(SCRIPT), '--db', str(self.db), *args],
+@@ -40,17 +39,15 @@ class MeterTest(unittest.TestCase):
+         return json.loads(p.stdout)
+ 
+     def begin(self):
+-        self.add({'kind':'begin','turn':1,'manifest':[{'id':USER,'role':'user'}],
+-                  'packet':{'context':[{'content':'PRIVATE FIXTURE'}]}})
++        self.n.begin([{'id': USER, 'role': 'user', 'content': 'PRIVATE FIXTURE'}])
+ 
+     def receipt(self, match=True, body_match=True):
+         digest = D if body_match else hashlib.sha256(b'WRONG BODY').hexdigest()
+-        common = {'origin':'PARTICIPANT_IMPORTED','target_preparation_ref':2,'turn':1}
+-        self.add({'kind':'action_start','action':{**common,'name':'chatgpt_visible_reply',
+-                   'arguments':{'request_id':USER,'reply_id':'reply','body_sha256':digest}}},
+-                 {'kind':'action_result','action':{**common,'start_ref':3,'status':'RETURNED',
+-                   'result':{'message_id':'reply' if match else 'other','body_sha256':digest}}},
+-                 {'kind':'finish','turn':1,'response':'PRIVATE FIXTURE'})
++        ref = self.n.import_action_start(2, 'chatgpt_visible_reply',
++            {'request_id': USER, 'reply_id': 'reply', 'body_sha256': digest})
++        self.n.import_action_result(ref, 'RETURNED',
++            {'message_id': 'reply' if match else 'other', 'body_sha256': digest})
++        self.n.finish(1, 'PRIVATE FIXTURE')
+ 
+     def test_exact_bound_receipt_and_gap(self):
+         self.begin()
+@@ -72,7 +69,7 @@ class MeterTest(unittest.TestCase):
+ 
+     def test_unbound_finish_unknown(self):
+         self.begin()
+-        self.add({'kind':'finish','turn':1})
++        self.n.finish(1, 'PRIVATE FIXTURE')
+         self.assertEqual(self.go()['requests'][0]['status'], 'unknown')
+ 
+     def test_conflicting_receipt_unknown(self):
+@@ -85,6 +82,7 @@ class MeterTest(unittest.TestCase):
+         self.assertEqual(self.go([USER], '--expected-through','2')['counts']['unknown'], 1)
+ 
+     def test_missing_does_not_create_database(self):
++        self.n.close()
+         self.db.unlink()
+         self.assertEqual(self.go()['counts']['unknown'], 1)
+         self.assertFalse(self.db.exists())
+@@ -94,6 +92,19 @@ class MeterTest(unittest.TestCase):
+             db.execute("INSERT INTO events(body) VALUES ('{invalid')")
+         self.assertEqual(self.go()['counts']['unknown'], 1)
+ 
++    def test_incomplete_fixture_is_not_an_authoritative_ledger(self):
++        with sqlite3.connect(self.db) as db:
++            db.execute("UPDATE events SET body=? WHERE seq=1", (json.dumps({'kind':'init'}),))
++        self.assertEqual(self.go()['counts']['unknown'], 1)
++
++    def test_duplicate_preparation_is_unknown_without_losing_unrelated_rows(self):
++        self.begin()
++        self.receipt()
++        self.begin()
++        observed = self.go([USER, 'missing'])
++        self.assertEqual([r['status'] for r in observed['requests']], ['unknown', 'not_captured'])
++        self.assertEqual(observed['observed'], 2)
++
+     def test_duplicate_denominator_rejected(self):
+         self.assertEqual(self.run_cli([USER,USER]).returncode, 2)
+ 
+diff --git a/runtime/integrations/pre_reply/pre_reply.py b/runtime/integrations/pre_reply/pre_reply.py
+index d287c587dd521c2c6836abe7acabeae00c1d06f1..34ed50ba044860f78b711ed1a879d43846c57dd1 100644
+--- a/runtime/integrations/pre_reply/pre_reply.py
++++ b/runtime/integrations/pre_reply/pre_reply.py
+@@ -6,6 +6,11 @@ import hashlib
+ import json
+ from pathlib import Path
+ import sqlite3
++import sys
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
++from notepad import decode_json
++from evidence_authority import require_correction_receipt
+ 
+ 
+ def require(condition):
+@@ -13,22 +18,31 @@ def require(condition):
+         raise ValueError("source or binding did not match")
+ 
+ 
+-def event(db, seq):
+-    row = next(iter(db.execute("SELECT body FROM events WHERE seq=?", (seq,))), None)
+-    require(row is not None)
+-    return json.loads(row[0])
++def read_events(db):
++    events = []
++    for seq, body in db.execute("SELECT seq,body FROM events ORDER BY seq"):
++        row = decode_json(body)
++        require(seq == len(events) + 1 and isinstance(row, dict) and "seq" not in row)
++        events.append(dict(row, seq=seq))
++    return events
+ 
+ 
+ def verify(db, source, floor):
++    """Current diagnostic lookup for callers with an open SQLite connection."""
++    return verify_record(read_events(db), source, floor)
++
++
++def verify_record(events, source, floor, *, replay=False):
++    """The floor limits excerpt selection, never competing claims for current use."""
+     end = source["finish_event"]
+     role, uid, quote = (source[k] for k in ("role", "id", "quote"))
+-    require(type(end) is int and 1 < end <= floor)
++    require(type(end) is int and 1 < end <= floor <= len(events))
+     require(type(uid) is str and uid and type(quote) is str and 0 < len(quote) <= 500)
+-    f = event(db, end)
++    f = events[end - 1]
+     require(f["kind"] == "finish")
+     start = f["evidence_binding"]["preparation_ref"]
+     require(type(start) is int and 0 < start < end)
+-    b = event(db, start)
++    b = events[start - 1]
+     require(b["kind"] == "begin" and b["turn"] == f["turn"])
+     require(isinstance(b.get('manifest'),list) and bool(b['manifest']))
+     user = b["manifest"][0]
+@@ -38,8 +52,7 @@ def verify(db, source, floor):
+         text, = [x["content"] for x in b["packet"]["context"]
+                  if x["id"] == uid and x["role"] == "user"]
+     elif role == "assistant":
+-        actions = [(i, json.loads(body)) for i, body in db.execute(
+-            "SELECT seq,body FROM events WHERE seq>? AND seq<? ORDER BY seq", (start, end))]
++        actions = [(e["seq"], e) for e in events[start:end-1]]
+         (i, opened), = [(i, d["action"]) for i, d in actions
+                         if d["kind"] == "action_start"
+                         and d["action"].get("name") == "chatgpt_visible_reply"
+@@ -58,6 +71,8 @@ def verify(db, source, floor):
+     else:
+         raise ValueError("bad role")
+     require(type(text) is str and quote in text)
++    if role == "assistant" and not replay:
++        require_correction_receipt(events, {"mistake": source})
+     return {"id": uid, "finish_event": end, "role": role, "quote": quote}
+ 
+ 
+@@ -82,10 +97,10 @@ def lookup(db_path, catalog_path, key, floor):
+         with closing(sqlite3.connect(db_path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
+             db.execute("PRAGMA query_only=ON")
+             db.execute("BEGIN")
+-            event(db, floor)  # expected boundary is supplied independently
+-            sources = {label: verify(db, card[label], floor) for label in ("mistake", "correction")}
++            events = read_events(db)
++            sources = {label: verify_record(events, card[label], floor) for label in ("mistake", "correction")}
+         return {"status": "verified_excerpt_pair", "key": key, "through": floor, **sources}
+-    except (OSError, sqlite3.Error, ValueError, TypeError, KeyError, AttributeError):
++    except (OSError, sqlite3.Error, ValueError, TypeError, KeyError, AttributeError, IndexError):
+         return {"status": "unverified", "key": key}
+ 
+ 
+diff --git a/runtime/integrations/pre_reply/test_pre_reply.py b/runtime/integrations/pre_reply/test_pre_reply.py
+index 89bae555541aa1f9d953fd8146a41b467a0cecc2..0f7e1db4414dd402779ae355be4bdf3d0ed1c41f 100644
+--- a/runtime/integrations/pre_reply/test_pre_reply.py
++++ b/runtime/integrations/pre_reply/test_pre_reply.py
+@@ -63,6 +63,18 @@ class LookupTest(unittest.TestCase):
+     def test_no_unrelated_fallback(self):
+         self.assertEqual(self.run_lookup("irrelevant"), {"status":"no_selection","key":"irrelevant"})
+ 
++    def test_competition_after_floor_counts_even_without_a_result(self):
++        # The floor limits excerpt selection. It cannot hide a known dispute.
++        with sqlite3.connect(self.db) as db:
++            other = json.loads(db.execute("SELECT body FROM events WHERE seq=3").fetchone()[0])
++            a = other["action"]
++            a.update(turn=2, target_preparation_ref=6)
++            a["arguments"].update(request_id="prompt-2", body_sha256="1" * 64)
++            db.execute("INSERT INTO events VALUES (8, ?)", (json.dumps(other),))
++        before = self.db.read_bytes()
++        self.assertEqual(self.run_lookup(floor=7)["status"], "unverified")
++        self.assertEqual(self.db.read_bytes(), before)
++
+     def test_boundary_both_ways(self):
+         for floor in (6,8):
+             self.assertEqual(self.run_lookup(floor=floor)["status"], "unverified")
+diff --git a/runtime/local_capture.py b/runtime/local_capture.py
+index 88cb2b9800817f3f9c250ccc46502cedd91931d5..50a522d4581282f4ee6b5e977fd316bd4fe7bf99 100644
+--- a/runtime/local_capture.py
++++ b/runtime/local_capture.py
+@@ -1,15 +1,17 @@
+ #!/usr/bin/env python3
+ """Local capture wrapper for Muse's Tracer sandbox.
+ 
+-Uses existing checkpoint/run-action records. Does not import runtime modules,
+-so it does not create runtime/__pycache__. It records local mechanics only;
++Uses existing checkpoint/run-action records. The read-only review uses the
++core reader in the same SQLite snapshot. It records local mechanics only;
+ provider delivery, packet use, and operative reasons remain NOT ESTABLISHED.
+ """
+-import argparse, base64, hashlib, json, os, shutil, sqlite3, subprocess, sys, tempfile
++import argparse, base64, hashlib, json, os, shutil, subprocess, sys, tempfile
++from contextlib import closing
+ from pathlib import Path
+ from datetime import datetime, timezone
+ 
+-CAPTURE_REVISION = 3
++sys.dont_write_bytecode = True
++CAPTURE_REVISION = 5
+ 
+ def _root():
+     if os.environ.get('TRACER_ROOT'): return Path(os.environ['TRACER_ROOT']).resolve()
+@@ -18,13 +20,16 @@ def _root():
+         if (c/'state/operational.sqlite').exists() and ((c/'runtime/notepad.py').exists() or (c/'notepad.py').exists()): return c
+     return here
+ ROOT = _root()
+-DB = Path(os.environ.get('TRACER_DB', ROOT / 'state/operational.sqlite'))
+-RECEIPTS = Path(os.environ.get('TRACER_RECEIPTS', ROOT / 'evidence/checkpoint-receipts'))
++DB = Path(os.environ.get('TRACER_DB', ROOT / 'state/operational.sqlite')).resolve()
++RECEIPTS = Path(os.environ.get('TRACER_RECEIPTS', ROOT / 'evidence/checkpoint-receipts')).resolve()
+ def _first(*paths):
+     return next((p for p in paths if p.exists()), paths[0])
+ CHECKPOINT = _first(ROOT/'runtime/integrations/recovery_checkpoint/checkpoint.py', ROOT/'integrations/recovery_checkpoint/checkpoint.py', Path(__file__).resolve().parent/'integrations/recovery_checkpoint/checkpoint.py')
+ NOTEPAD = _first(ROOT/'runtime/notepad.py', ROOT/'notepad.py', Path(__file__).resolve().parent/'notepad.py')
+ ENV = {**os.environ, 'PYTHONDONTWRITEBYTECODE': '1'}
++for key, path in [('TRACER_DB', DB), ('TRACER_RECEIPTS', RECEIPTS), ('TRACER_ROOT', ROOT)]:
++    if key in ENV:
++        ENV[key] = str(path)
+ 
+ def run(argv, *, capture=True):
+     return subprocess.run(argv, cwd=ROOT, env=ENV, text=True,
+@@ -51,10 +56,6 @@ def copy_readback(source, destination):
+         Path(destination).unlink(missing_ok=True)
+         raise
+ 
+-def last_event():
+-    with sqlite3.connect(DB.resolve().as_uri() + '?mode=ro', uri=True) as c:
+-        return c.execute('select max(seq) from events').fetchone()[0]
+-
+ def digest(x):
+     raw = json.dumps(x, ensure_ascii=True, sort_keys=True, separators=(',', ':'), allow_nan=False).encode()
+     return hashlib.sha256(raw).hexdigest()
+@@ -83,7 +84,12 @@ def claims(target_ref):
+ 
+ def review_read(target_ref, draft_ref, source_refs):
+     """Read exact recorded draft/request before a manual review. No judgment or writes."""
+-    with sqlite3.connect(DB.resolve().as_uri() + '?mode=ro', uri=True) as c:
++    runtime = str(NOTEPAD.parent)
++    if runtime not in sys.path:
++        sys.path.insert(0, runtime)
++    from notepad import Notepad
++    with closing(Notepad(DB, readonly=True)) as n:
++        c = n.db
+         c.execute("PRAGMA query_only=ON")
+         c.execute("BEGIN")
+         rows=c.execute("SELECT seq,CAST(body AS BLOB) FROM events ORDER BY seq").fetchall()
+@@ -117,11 +123,22 @@ def review_read(target_ref, draft_ref, source_refs):
+                record(i).get("turn")==b["turn"] for i in raw if i>target_ref):
+             raise ValueError("manual pre-send read requires pending turn")
+         draft=base64.b64decode(a["result"]["stdout_base64"],validate=True)
+-        packet=json.loads(checked([sys.executable, "-B", str(NOTEPAD), "--db", str(DB),
+-                                   "packet", "--turn", str(b["turn"])]).stdout)
++        # The pending event identifies the turn even when r11 stored no projection.
++        packet = n.packet(expected_pending_ref=target_ref)
++        projection = packet['criterion_projection']
++        if packet['turn'] != b['turn']:
++            raise ValueError("review target differs from pending preparation")
++        if 'criterion_projection' in b:
++            through = projection.get('history_through_event')
++            if type(through) is not int or through != target_ref - 1:
++                raise ValueError("review projection differs from pending preparation")
++        elif projection.get('status') != 'PREPARATION_NOT_BOUND':
++            raise ValueError("unexpected binding for historical preparation")
+         context=packet["context"]
+         return {"mode":"MANUAL_PRE_SEND_READ","turn":b["turn"],"preparation":stamped(target_ref),
+                 "context":context,
++                "current_purpose":packet.get("current_purpose"),
++                "purpose_declaration":packet.get("purpose_declaration"),
+                 "criterion_projection": packet.get("criterion_projection"),
+                 "previous_inference":packet.get("previous_inference"),
+                 "draft_start":stamped(a["start_ref"]),"draft_result":stamped(draft_ref),
+@@ -145,6 +162,12 @@ def main():
+     q = s.add_parser("review-read"); q.add_argument("--target-ref", type=int, required=True); q.add_argument("--draft-ref", type=int, required=True); q.add_argument("--source-ref", type=int, action="append", default=[])
+     q = s.add_parser('snapshot'); q.add_argument('--output', required=True); q.add_argument('--restore-to')
+     a = p.parse_args()
++    # Resolve user-supplied files in the caller's directory before entering ROOT.
++    # The action command itself still runs in the installation root.
++    for key in ('context', 'correction_catalog', 'criterion_observation', 'response',
++                'decisions', 'next_inference_note', 'restore_to'):
++        if getattr(a, key, None) is not None:
++            setattr(a, key, str(Path(getattr(a, key)).absolute()))
+ 
+     if a.cmd == 'status':
+         r = checked([sys.executable, '-B', str(CHECKPOINT), '--db', str(DB), '--receipts', str(RECEIPTS), 'status'])
+@@ -161,9 +184,14 @@ def main():
+             selection += ['--projection-source', ref]
+         r = checked([sys.executable, '-B', str(CHECKPOINT), '--db', str(DB), '--receipts', str(RECEIPTS), 'run', 'begin',
+                      '--context', a.context, '--purpose', a.purpose, '--purpose-source', a.purpose_source, *selection])
+-        Path(a.packet_out).write_text(r.stdout, encoding='utf-8')
+         packet = json.loads(r.stdout)
+-        print(json.dumps({'turn': packet['turn'], 'begin_ref': last_event(), 'packet': a.packet_out}, indent=2))
++        ref = packet['criterion_projection']['history_through_event'] + 1
++        try:
++            Path(a.packet_out).write_text(r.stdout, encoding='utf-8')
++        except OSError as exc:
++            p.error(f"turn {packet['turn']} prepared at event {ref}, packet export failed: {exc}. "
++                    f"Recover with tracer packet using TRACER_DB={DB}")
++        print(json.dumps({'turn': packet['turn'], 'begin_ref': ref, 'packet': a.packet_out}, indent=2))
+     elif a.cmd == 'action':
+         argv = a.argv[1:] if a.argv[:1] == ['--'] else a.argv
+         if not argv:
+@@ -187,10 +215,12 @@ def main():
+             Path(a.out).write_text(text, encoding='utf-8')
+         print(text, end='')
+     elif a.cmd == 'finish':
++        facts = claims(a.target_ref)
+         with tempfile.NamedTemporaryFile('w', suffix='.json', delete=False, encoding='utf-8') as f:
+-            json.dump(claims(a.target_ref), f); claims_path = f.name
++            json.dump(facts, f); claims_path = f.name
+         argv = [sys.executable, '-B', str(CHECKPOINT), '--db', str(DB), '--receipts', str(RECEIPTS), 'run', 'finish',
+-                '--turn', str(a.turn), '--response', a.response, '--operational-claims', claims_path,
++                '--turn', str(a.turn), '--target-ref', str(a.target_ref),
++                '--response', a.response, '--operational-claims', claims_path,
+                 '--next-inference-note', a.next_inference_note]
+         if a.decisions:
+             argv += ['--decisions', a.decisions]
+diff --git a/runtime/notepad.py b/runtime/notepad.py
+index 0e5b9cf42b8651d431afb028b4cbcba913ee8ce1..c08d0735af0f7f235b4ef5d6808c4c5a65b4ba32 100644
+--- a/runtime/notepad.py
++++ b/runtime/notepad.py
+@@ -196,7 +196,9 @@ def projected_packet(events, prep):
+     output = {**packet, 'criterion_identity': binding} if binding else dict(packet)
+     from evidence_authority import selection, criterion_provenance
+     output['criterion_selection'] = selection(prep)
+-    output['criterion_provenance'] = criterion_provenance(events[:prep['seq']], criterion_anchor(prep, packet.get('prior_criterion')))
++    # Current packets see later disputes. Historical callers pass only the
++    # preparation prefix. The selected evidence below stays prefix-bound.
++    output['criterion_provenance'] = criterion_provenance(events, criterion_anchor(prep, packet.get('prior_criterion')))
+     # Historical validation stays available through event/raw-event; don't surface old prompts.
+     output.pop('epistemic_gate', None)
+     output.pop('kernel', None)
+@@ -497,7 +499,7 @@ def projection_source(events, ref):
+     return cycle_source(events, ref)
+ 
+ 
+-def criterion_projection(prefix, prep, governing, refs, correction=None, *, schema=2):
++def criterion_projection(prefix, prep, governing, refs, correction=None, *, schema=2, replay=False):
+     # Bind a prepared view; never invent a criterion, historical selection or use.
+     check(isinstance(refs, list), 'projection sources must be a list')
+     anchor = criterion_anchor(prep, governing)
+@@ -520,11 +522,11 @@ def criterion_projection(prefix, prep, governing, refs, correction=None, *, sche
+             'history_selection': ('EXPLICIT' if refs or feedback or cycles else 'NOT_RECORDED'),
+             'semantic_relevance': 'NOT_EVALUATED', 'provider_use': 'UNKNOWN'}
+     if schema == 2:
+-        record['correction'] = check_correction(prefix, record['criterion_identity'], correction)
++        record['correction'] = check_correction(prefix, record['criterion_identity'], correction, replay=replay)
+     return record
+ 
+ 
+-def check_correction(prefix, governing, card):
++def check_correction(prefix, governing, card, *, replay=False):
+     if card is None:
+         return None
+     check(isinstance(card, dict) and set(card) == {'criterion','mistake','correction'},
+@@ -532,26 +534,15 @@ def check_correction(prefix, governing, card):
+     expected = {k: governing[k] for k in ('id','revision','declaration_event_ref')} if governing else None
+     check(expected is not None and same_record(expected, card['criterion']),
+           'correction does not match governing criterion revision')
+-    from integrations.pre_reply.pre_reply import verify
+-    class PrefixReader:
+-        # Reuse the existing verifier over already replayed records, not a second database or live catalog.
+-        def execute(self, sql, params):
+-            if sql == 'SELECT body FROM events WHERE seq=?':
+-                i, = params
+-                if 0 < i <= len(prefix):
+-                    return [(encode(prefix[i-1]),)]
+-                return []
+-            if sql == 'SELECT seq,body FROM events WHERE seq>? AND seq<? ORDER BY seq':
+-                start, end = params
+-                return iter((e['seq'], encode(e)) for e in prefix[start:end-1])
+-            raise AssertionError('unexpected correction query')
+-    reader = PrefixReader()
++    from integrations.pre_reply.pre_reply import verify_record
+     a, b = card['mistake'], card['correction']
+     check(a['role'] == 'assistant' and b['role'] == 'user' and a['finish_event'] < b['finish_event'],
+           'correction must follow the mistaken reply')
++    # Replay retains C3's source relation. Current use must also qualify the
++    # occurrence against all claims, including those outside this pair.
+     return {'criterion': expected,
+-            'mistake': verify(reader, a, len(prefix)),
+-            'correction': verify(reader, b, len(prefix))}
++            'mistake': verify_record(prefix, a, len(prefix), replay=replay),
++            'correction': verify_record(prefix, b, len(prefix), replay=replay)}
+ 
+ 
+ def select_correction(path, key):
+@@ -975,7 +966,7 @@ class Notepad:
+                               'invalid historical projection marker')
+                     check(same_record(actual, criterion_projection(events[:expected_seq-1], e, prior,
+                                                                     p['historical_sources'], p.get('correction'),
+-                                                                    schema=schema)),
++                                                                    schema=schema, replay=True)),
+                           'invalid criterion projection')
+                 prepared, pending, closure = e, True, None
+                 prepared_prior = historical(e) if version == '0.1' or e.get('declaration', {}).get('status') != 'NO_NEW_DECLARATION' else prior
+@@ -1172,7 +1163,9 @@ class Notepad:
+             prep = self.event(ref)
+             return projected_packet(events + [prep], prep)
+ 
+-    def finish(self, turn, response, current=KEEP, *, decisions=None, operational_claims=None, next_inference_note=None, revise_criterion_ref=None):
++    def finish(self, turn, response, current=KEEP, *, decisions=None, operational_claims=None,
++               next_inference_note=None, revise_criterion_ref=None, target_ref=None,
++               _resolve_declaration=None):
+         positive_int(turn, 'invalid turn')
+         check(isinstance(response, str), 'visible response text required')
+         with self.atomic():
+@@ -1180,6 +1173,15 @@ class Notepad:
+             check(s['pending'] and s['turn'] == turn, 'wrong/no pending turn')
+             events = self.history()
+             prepared = self._replay(events)[0]
++            if target_ref is not None:
++                check(positive_int(target_ref, 'invalid target reference') == prepared['seq'],
++                      'target reference differs from pending preparation')
++            if _resolve_declaration is not None:
++                # The bridge owns qualification. Give it the locked snapshot used
++                # for this append, after verifying the exact pending preparation.
++                check(target_ref is not None and current is KEEP and decisions is None
++                      and revise_criterion_ref is None, 'conflicting closure inputs')
++                current, decisions, revise_criterion_ref = _resolve_declaration(events, prepared)
+             binding = decision_binding(events, prepared, [] if decisions is None else decisions)
+             claims = [] if operational_claims is None else operational_claims
+             boundary = operational_boundary(events, prepared, claims)
+@@ -1317,12 +1319,18 @@ class Notepad:
+         self._replay(events)
+         return feedback_view(events, seq, index)
+ 
+-    def packet(self, turn=None):
++    def packet(self, turn=None, *, expected_pending_ref=None):
+         if turn is None:
+             events = self.history()
+             prepared, _, _, _, pending, _ = self._replay(events)
+             check(pending, 'no pending turn; select --turn for historical packet')
++            if expected_pending_ref is not None:
++                check(positive_int(expected_pending_ref, 'invalid pending reference') == prepared['seq'],
++                      'review target differs from pending preparation')
++            from evidence_authority import require_correction_receipt
++            require_correction_receipt(events, prepared.get('criterion_projection', {}).get('correction'))
+             return projected_packet(events, prepared)
++        check(expected_pending_ref is None, 'historical packet cannot verify a pending reference')
+         positive_int(turn, 'invalid turn')
+         # Only read and validate the history through the selected preparation.
+         # A historical read is not a check of current state or the rest of the run.
+@@ -1347,6 +1355,7 @@ def main():
+     a.add_argument('--recover-sequence', '--recover-cycle', dest='recover_cycle', action='append', type=int, default=[])
+     b = sub.add_parser('finish'); b.add_argument('--turn', type=int, required=True); b.add_argument('--response', required=True); b.add_argument('--decisions', help='JSON decision evidence reports')
+     b.add_argument('--operational-claims', help='JSON list of exact local execution observation objects')
++    b.add_argument('--target-ref', type=int, help='require this exact pending preparation at commit')
+     b.add_argument('--next-inference-note', help='UTF-8 note file for the next preparation')
+     a.add_argument('--continue-criterion', type=int)
+     a.add_argument('--projection-source', action='append', default=[], metavar='SEQ[:BLOCK_ID]')
+@@ -1386,7 +1395,13 @@ def main():
+                         recover=selections, cycles=a.recover_cycle, academic_urls=a.academic_url, revise_criterion_ref=a.revise_criterion_ref, continue_criterion_ref=a.continue_criterion,
+                         projection_sources=[projection_ref(x) for x in a.projection_source],
+                         correction_card=select_correction(a.correction_catalog, a.correction_key))
+-        elif a.cmd == 'finish': out=n.finish(a.turn,Path(a.response).read_bytes().decode('utf-8'),None if a.release else a.criterion, decisions=decode_json(Path(a.decisions).read_text(encoding='utf-8')) if a.decisions else None, operational_claims=decode_json(Path(a.operational_claims).read_text(encoding='utf-8')) if a.operational_claims else None, next_inference_note=Path(a.next_inference_note).read_bytes().decode('utf-8') if a.next_inference_note is not None else None, revise_criterion_ref=a.revise_criterion_ref)
++        elif a.cmd == 'finish':
++            out=n.finish(a.turn, Path(a.response).read_bytes().decode('utf-8'),
++                         None if a.release else a.criterion, target_ref=a.target_ref,
++                         decisions=decode_json(Path(a.decisions).read_text(encoding='utf-8')) if a.decisions else None,
++                         operational_claims=decode_json(Path(a.operational_claims).read_text(encoding='utf-8')) if a.operational_claims else None,
++                         next_inference_note=Path(a.next_inference_note).read_bytes().decode('utf-8') if a.next_inference_note is not None else None,
++                         revise_criterion_ref=a.revise_criterion_ref)
+         elif a.cmd == 'abort': n.abort(a.turn,a.reason, decisions=decode_json(Path(a.decisions).read_text(encoding='utf-8')) if a.decisions else None, operational_claims=decode_json(Path(a.operational_claims).read_text(encoding='utf-8')) if a.operational_claims else None, next_inference_note=Path(a.next_inference_note).read_bytes().decode('utf-8') if a.next_inference_note is not None else None); out=n.state()
+         elif a.cmd == 'run-action':
+             out=n.run_action(a.target_ref, decode_json(Path(a.argv).read_text(encoding='utf-8')),
+diff --git a/runtime/protocol_bridge.py b/runtime/protocol_bridge.py
+index f70a7381286d1fb942a5c36ac912e62811e8b052..39848182d7bbc8a329421906fd919bd88b205155 100644
+--- a/runtime/protocol_bridge.py
++++ b/runtime/protocol_bridge.py
+@@ -230,8 +230,10 @@ def review_readback(n, prep, body, observed_time, reply_id=None):
+             'semantic_support':'NOT_EVALUATED'}
+ 
+ 
+-def criterion_close(n, prep, body, observed_time, reply_id=None):
+-    v = authority.review(n.history(), prep, body, observed_time, reply_id)
++def criterion_close(n, prep, body, observed_time, reply_id=None, *, events=None):
++    if events is None:
++        events = n.history()
++    v = authority.review(events, prep, body, observed_time, reply_id)
+     if v['status']=='NOT_RECORDED':
+         return KEEP, [], 'NOT_RECORDED'
+     refs=[{'event_ref':e['seq'],'block_id':None} for e in (v['start'],v['result']) if e]
+@@ -241,8 +243,13 @@ def criterion_close(n, prep, body, observed_time, reply_id=None):
+                       'status':'INSUFFICIENT_EVIDENCE'}], v['status']
+     result=v['result']['action']['result']
+     if result['source'] not in refs:refs.append(result['source'])
+-    c=v['selected']
+     revise=authority.revision_eligible(v)
++    if revise:
++        failure=authority.correction_dependency_failure(events,prep,v)
++        if failure:
++            return KEEP, [{'decision':'Criterion revision withheld at closure',
++                           'rationale':failure, 'evidence':refs,
++                           'status':'INSUFFICIENT_EVIDENCE'}], 'MATCH'
+     return (result['revised_criterion'] if revise else KEEP,
+             [{'decision':'Current review disposition reported; semantic warrant not established',
+               'rationale':result['basis'], 'evidence':refs, 'status':'JUSTIFICATION_REPORTED'}], 'MATCH')
+@@ -280,21 +287,28 @@ def finish(n, args):
+         if host_time is not None:result['host_sent_at']=host_time.isoformat()
+         n.import_action_result(rec['start']['seq'],'RETURNED',result)
+     # Conflicting receipts get no credit, but do not suppress the observed body.
+-    if not ended:
+-        rec=authority.receipt(n.history(),prep,ident,body)
++    def resolve(events, target):
++        rec=authority.receipt(events,target,ident,body)
+         clock=authority.timing(rec,host_time)
+-        current,decisions,_=criterion_close(n,prep,body,clock['host_time'],ident)
+-        if rec['status']!='RETURNED' or clock['status']=='CONFLICT' or getattr(args,'_capture_only',False):
++        current,decisions,_=criterion_close(n,target,body,clock['host_time'],ident,events=events)
++        if rec['status']!='RETURNED' or clock['status']=='CONFLICT':
+             current=KEEP
+         if clock['status']=='CONFLICT':
+             decisions.append({'decision':authority.TIME_CONFLICT,
+                               'rationale':json.dumps({'stored':clock['stored'],'supplied':clock['supplied']},sort_keys=True),
+                               'evidence':[{'event_ref':rec['result']['seq'],'block_id':None}],
+                               'status':'INSUFFICIENT_EVIDENCE'})
+-        ref=criterion_ref(prep) if current is not KEEP else None
+-        n.finish(args.turn,body,current,decisions=decisions,
+-                 revise_criterion_ref=ref if ref and n.event(ref).get('criterion_identity') else None,
+-                 next_inference_note=note)
++        ref=criterion_ref(target) if current is not KEEP else None
++        return current, decisions, ref
++
++    if not ended:
++        if getattr(args,'_capture_only',False):
++            # The portable adapter can use an older core and never adopts.
++            _,decisions,_=resolve(n.history(),prep)
++            n.finish(args.turn,body,decisions=decisions,next_inference_note=note)
++        else:
++            n.finish(args.turn,body,target_ref=prep['seq'],next_inference_note=note,
++                     _resolve_declaration=resolve)
+     return readback(n,args,observed=(ident,body,host_time),expected=(prep['seq'],args.request_id))
+ 
+ 
+diff --git a/runtime/test_local_capture.py b/runtime/test_local_capture.py
+index bb2c3693f5909705294dc32f568c9e45f71693fc..770b09052c7e564cccfe4f7df926637ef8a96d89 100644
+--- a/runtime/test_local_capture.py
++++ b/runtime/test_local_capture.py
+@@ -30,18 +30,20 @@ class CaptureTests(unittest.TestCase):
+             packet = Path(td) / "packet.json"
+             cases = [
+                 (["begin", "--context", "request", "--purpose", "purpose", "--criterion", "criterion",
+-                  "--packet-out", str(packet)], '{"turn":1}\n'),
++                  "--packet-out", str(packet)], '{"turn":1,"criterion_projection":{"history_through_event":1}}\n'),
+                 (["finish", "--turn", "1", "--target-ref", "2", "--response", "reply",
+                   "--next-inference-note", "note"], '{"pending":false}\n'),
+             ]
+             for args, stdout in cases:
+                 err, out = io.StringIO(), io.StringIO()
+                 result = SimpleNamespace(returncode=0, stdout=stdout, stderr='{"due_milestone":10}\n')
+-                with mock.patch.object(capture, "run", return_value=result), mock.patch.object(capture, "claims", return_value=[]), mock.patch.object(capture, "last_event", return_value=2), mock.patch("sys.argv", ["local_capture.py"] + args), contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
++                with mock.patch.object(capture, "run", return_value=result), mock.patch.object(capture, "claims", return_value=[]), mock.patch("sys.argv", ["local_capture.py"] + args), contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                     capture.main()
+-                json.loads(out.getvalue())
++                result_data = json.loads(out.getvalue())
++                if args[0] == "begin":
++                    self.assertEqual(result_data["begin_ref"], 2)
+                 self.assertEqual(err.getvalue(), result.stderr)
+-            self.assertEqual(json.loads(packet.read_text()), {"turn": 1})
++            self.assertEqual(packet.read_text(), cases[0][1])
+ 
+     def test_readback_copy_is_exact_private_and_exclusive(self):
+         with tempfile.TemporaryDirectory() as td:
+@@ -80,5 +82,212 @@ class CaptureTests(unittest.TestCase):
+             self.assertTrue(readback.is_symlink())
+ 
+ 
++class BoundClosure(unittest.TestCase):
++    def setUp(self):
++        import sys
++        from notepad import Notepad
++        scratch = tempfile.TemporaryDirectory()
++        self.addCleanup(scratch.cleanup)
++        self.root = Path(scratch.name)
++        self.db = self.root / "ledger.sqlite"
++        self.env = {**os.environ, "TRACER_DB": str(self.db),
++                    "TRACER_RECEIPTS": str(self.root / "receipts")}
++        self.command = [sys.executable, "-B", str(Path(capture.__file__).resolve())]
++        self.n = Notepad(self.db)
++        self.addCleanup(self.n.close)
++        self.n.init("Check the release")
++        self.n.begin([{"role": "user", "id": "old", "content": "Earlier task"}], "Old")
++        self.n.run_action(2, ["printf", "old"])
++        self.n.finish(1, "Prior")
++        (self.root / "reply").write_text("Current")
++        (self.root / "note").write_text("")
++
++    def execute(self, *args):
++        import subprocess
++        return subprocess.run([*self.command, *map(str, args)], cwd=self.root,
++                              env=self.env, text=True, capture_output=True)
++
++    def begin(self, purpose):
++        self.n.begin([{"role": "user", "id": "q", "content": "Check capture and publication."}],
++                     "Verify the receipt", purpose=purpose, purpose_source="q" if purpose else None)
++        self.n.run_action(6, ["printf", "Current"])
++
++    def test_stale_target_cannot_close_or_displace_current_claim(self):
++        self.begin("Check publication")
++        def close(ref):
++            return self.execute("finish", "--turn", 2, "--target-ref", ref,
++                                "--response", self.root / "reply", "--next-inference-note", self.root / "note")
++        before = self.db.read_bytes()
++        wrong = close(2)
++        self.assertNotEqual(wrong.returncode, 0)
++        self.assertEqual(before, self.db.read_bytes())
++        self.assertTrue(self.n.state()["pending"])
++        self.assertEqual(self.n.packet()["turn"], 2)
++        ok = close(6)
++        self.assertEqual(ok.returncode, 0, ok.stderr)
++        event = self.n.event(9)
++        self.assertEqual(event["criterion_projection_ref"], 6)
++        self.assertEqual([x["start_ref"] for x in event["operational_boundary"]["admitted"]], [7])
++        self.assertEqual(event["operational_boundary"]["not_established"], [])
++
++    def check_purpose(self, purpose):
++        self.begin(purpose)
++        before = self.db.read_bytes()
++        read = self.execute("review-read", "--target-ref", 6, "--draft-ref", 8)
++        self.assertEqual(read.returncode, 0, read.stderr)
++        view = json.loads(read.stdout)
++        self.assertEqual(view["current_purpose"], purpose)
++        self.assertEqual(view["purpose_declaration"], self.n.event(6)["purpose"])
++        self.assertEqual(view["criterion_projection"]["criterion"]["value"], "Verify the receipt")
++        self.assertEqual(view["criterion_projection"]["active_gate"]["review"], "UNOBSERVED")
++        self.assertEqual(before, self.db.read_bytes())
++
++    def test_declared_purpose_reaches_review_with_source(self):
++        self.check_purpose("Check publication against the requested restriction")
++
++    def test_absent_purpose_stays_absent(self):
++        self.check_purpose(None)
++
++    def test_pending_reference_requires_exact_event_and_current_read(self):
++        self.begin("Check publication")
++        before = self.db.read_bytes()
++        for wrong in (2, 7, 6.0, True):
++            with self.subTest(wrong=wrong), self.assertRaises(ValueError):
++                self.n.packet(expected_pending_ref=wrong)
++        with self.assertRaises(ValueError):
++            self.n.packet(1, expected_pending_ref=2)
++        self.assertEqual(self.n.packet(expected_pending_ref=6), self.n.packet())
++        self.assertEqual(self.db.read_bytes(), before)
++
++    def test_modern_review_requires_exact_projection_boundary(self):
++        from notepad import Notepad
++        self.begin("Check publication")
++        before = self.db.read_bytes()
++        for through in (None, 4, 5.0):
++            packet = self.n.packet()
++            projection = packet["criterion_projection"]
++            if through is None:
++                del projection["history_through_event"]
++            else:
++                projection["history_through_event"] = through
++            with self.subTest(through=through), mock.patch.object(capture, "DB", self.db), \
++                    mock.patch.object(Notepad, "packet", return_value=packet) as read:
++                with self.assertRaisesRegex(ValueError, "projection differs"):
++                    capture.review_read(6, 8, [])
++                read.assert_called_once_with(expected_pending_ref=6)
++        self.assertEqual(self.db.read_bytes(), before)
++
++    def test_relative_files_resolve_once_and_export_failure_keeps_preparation(self):
++        other = self.root / "installation"
++        other.mkdir()
++        self.env.update(TRACER_ROOT=str(other), TRACER_DB="ledger.sqlite")
++        (other / "ledger.sqlite").write_bytes(self.db.read_bytes())
++        other_before = (other / "ledger.sqlite").read_bytes()
++        context = [{"role": "user", "id": "operator_request", "content": "Caller"}]
++        (self.root / "input.json").write_text(json.dumps(context))
++        (other / "input.json").write_text(json.dumps([{**context[0], "content": "Other"}]))
++        args = ["begin", "--context", "input.json", "--purpose", "Review caller",
++                "--criterion", "Check caller", "--packet-out"]
++        started = self.execute(*args, "view.json")
++        self.assertEqual(started.returncode, 0, started.stderr)
++        self.assertEqual(json.loads(started.stdout)["begin_ref"], 6)
++        self.assertEqual(json.loads((self.root / "view.json").read_text())["context"], context)
++        self.assertEqual(self.n.packet()["context"], context)
++        closed = self.execute("finish", "--turn", 2, "--target-ref", 6, "--response", "reply",
++                              "--next-inference-note", "note")
++        self.assertEqual(closed.returncode, 0, closed.stderr)
++        self.assertEqual(self.n.event(7)["response"], "Current")
++        failure = self.execute(*args, "missing/view.json")
++        self.assertNotEqual(failure.returncode, 0)
++        self.assertIn("prepared at event 8", failure.stderr)
++        self.assertEqual(self.n.packet()["turn"], 3)
++        self.assertEqual((other / "ledger.sqlite").read_bytes(), other_before)
++
++    def test_wrong_reference_fails_even_without_claims(self):
++        self.n.begin([{"id": "next", "role": "user", "content": "Next"}])
++        before = self.db.read_bytes()
++        for target in (2, 6.0, True, 999):
++            with self.subTest(target=target), self.assertRaises(ValueError):
++                self.n.finish(2, "Current", target_ref=target)
++        self.assertEqual(self.db.read_bytes(), before)
++        self.n.finish(2, "Current", target_ref=6)
++        self.assertFalse(self.n.state()["pending"])
++
++
++class RestoredReview(unittest.TestCase):
++    @unittest.skipUnless(os.environ.get("TRACER_ARCHIVE_DIR"), "pinned r11 installation archive required")
++    def test_r11_restored_pending_draft(self):
++        import hashlib
++        import sqlite3
++        import subprocess
++        import sys
++        import zipfile
++        archive = Path(os.environ["TRACER_ARCHIVE_DIR"]) / "Dao-Temporal-Notepad-Tracer-v0.6.13-r11-installation.zip"
++        self.assertEqual(hashlib.sha256(archive.read_bytes()).hexdigest(),
++                         "7e0b8907e4c82052b6dcab711fb095c3085d8b651c3e34712e3872934d454b89")
++        candidate = Path(__file__).resolve().parents[1]
++        env = {k: v for k, v in os.environ.items() if not k.startswith("TRACER_")}
++
++        def call(root, *args, reject=False):
++            proc = subprocess.run([sys.executable, "-B", *map(str, args)], cwd=root,
++                                  env=env, capture_output=True)
++            if reject:
++                self.assertNotEqual(proc.returncode, 0)
++                return
++            self.assertEqual(proc.returncode, 0, proc.stderr)
++            return proc.stdout
++
++        def rows(root):
++            path = root / "state/operational.sqlite"
++            with contextlib.closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as db:
++                return db.execute("SELECT seq,CAST(body AS BLOB) FROM events ORDER BY seq").fetchall()
++
++        with tempfile.TemporaryDirectory() as td:
++            d = Path(td).resolve()
++            old, restored, new = d / "old", d / "restored", d / "new"
++            with zipfile.ZipFile(archive) as z:
++                z.extractall(d / "r11")
++            call(d / "r11", "install.py", "install", "--destination", old)
++            context = [{"role": "user", "id": "q", "content": "Who should see the note?"},
++                       {"role": "user", "id": "scope", "content": "Inspect the audience restriction."}]
++            request = d / "request.json"
++            request.write_text(json.dumps(context))
++            purpose = "Check the wording against the customer\u2019s request"
++            draft = b"Draft: reviewers only.\r\n"
++            wrapper = "runtime/local_capture.py"
++            call(old, wrapper, "begin", "--context", request, "--purpose", purpose,
++                 "--purpose-source", "scope", "--criterion", "Verify recipient", "--packet-out", d / "packet")
++            call(old, wrapper, "action", "--target-ref", 2, "--", sys.executable, "-c",
++                 "import sys; sys.stdout.buffer.write(" + repr(draft) + ")")
++            original = rows(old)
++            self.assertEqual([i for i, _ in original], [1, 2, 3, 4])
++            self.assertNotIn("criterion_projection", json.loads(original[1][1]))
++            call(old, "install.py", "backup", "--installation", old, "--output", d / "snapshot.zip")
++            with zipfile.ZipFile(d / "snapshot.zip") as z:
++                z.extractall(d / "snapshot")
++            call(d / "snapshot", "install.py", "install", "--resume-snapshot", "--destination", restored)
++            result = json.loads(call(candidate, "install.py", "install", "--continue-r11",
++                                     restored, "--destination", new))
++            self.assertEqual(result["continuation"], "R11_CORE_COPY_VERIFIED")
++            self.assertTrue(result["pending"])
++            self.assertEqual(rows(new), original)
++            view = json.loads(call(new, wrapper, "review-read", "--target-ref", 2, "--draft-ref", 4))
++            self.assertEqual(view["preparation"]["event_ref"], 2)
++            self.assertEqual(view["draft_text"].encode(), draft)
++            self.assertEqual(view["draft_sha256"], hashlib.sha256(draft).hexdigest())
++            self.assertEqual(view["current_purpose"], purpose)
++            self.assertEqual(view["purpose_declaration"], json.loads(original[1][1])["purpose"])
++            self.assertEqual(view["purpose_declaration"]["source_block_id"], "scope")
++            self.assertEqual(view["context"], context)
++            projection = view["criterion_projection"]
++            self.assertEqual(projection["status"], "PREPARATION_NOT_BOUND")
++            for field in ("criterion_identity", "criterion", "history_through_event"):
++                self.assertNotIn(field, projection)
++            self.assertEqual(projection["active_gate"]["review"], "UNOBSERVED")
++            call(new, wrapper, "review-read", "--target-ref", 3, "--draft-ref", 4, reject=True)
++            for root in (new, restored, old):
++                self.assertEqual(rows(root), original)
++
++
+ if __name__ == "__main__":
+     unittest.main()
+diff --git a/test_local_chat_host.py b/test_local_chat_host.py
+index bead9b99cf4fc1fbd87b2873e3e62ffd4af220f1..739ea58b58bc42f74cb0281740af1de37a714956 100644
+--- a/test_local_chat_host.py
++++ b/test_local_chat_host.py
+@@ -20,6 +20,45 @@ def legacy_paused_host(space):
+ 
+ 
+ class HostTest(unittest.TestCase):
++    def test_held_correction_rechecked_before_resume(self):
++        from chat_feedback import Notepad, NAME, sha
++        from contextlib import closing
++        with tempfile.TemporaryDirectory() as d:
++            space = Path(d) / 'host'
++            def cli(*args, code=0):
++                r = subprocess.run([sys.executable, '-B', str(ROOT/'local_chat_host.py'),
++                                    '--workspace', str(space), *map(str, args)], text=True, capture_output=True)
++                self.assertEqual(r.returncode, code, r.stderr)
++                return json.loads(r.stderr if code else r.stdout)
++            def send(key, ack, *options):
++                adapter = 'import sys,json;json.load(sys.stdin);print(json.dumps(dict(text="Draft",gate_ack=sys.argv[1])))'
++                return cli('send', '--id', key, '--text', key, *options,
++                           '--backend', sys.executable, '-c', adapter, ack)
++            cli('init')
++            a = send('first', 'NOT_NEEDED', '--criterion', 'Check audience')
++            b = send('private', 'NOT_NEEDED', '--continue-ref', 2)
++            with closing(Notepad(space/'ledger.sqlite', readonly=True)) as n:
++                ident = n.packet(1)['criterion_identity']
++            card = {'criterion': {k: ident[k] for k in ('id','revision','declaration_event_ref')},
++                    'mistake': {'role':'assistant', 'finish_event':a['capture']['finish_event'],
++                                'id':a['reply_id'], 'quote':'Draft'},
++                    'correction': {'role':'user', 'finish_event':b['capture']['finish_event'],
++                                   'id':'private', 'quote':'private'}}
++            catalog = Path(d)/'catalog'
++            catalog.write_text(json.dumps({'schema':'pre-reply/v2', 'cards':{'c':card}}))
++            hold = send('held', 'NEEDED', '--continue-ref', 2, '--require-correction',
++                        '--catalog', catalog, '--key', 'c')
++            self.assertEqual(hold['pre_reply'], 'SOURCE_VERIFIED')
++            draft = cli('held-draft', '--id', 'held')
++            with closing(Notepad(space/'ledger.sqlite')) as n:
++                n.import_action_start(b['capture']['preparation_ref'], NAME,
++                    {'request_id':'private', 'reply_id':a['reply_id'], 'body_sha256':sha('Other')})
++            blocked = cli('resume', '--id', 'held', '--draft-sha256', draft['draft_sha256'],
++                          '--review-source', 'fixture', code=1)
++            self.assertEqual(blocked['status'], 'RESUME_BLOCKED')
++            self.assertIn('correction receipt unverified', blocked['reason'])
++            self.assertEqual(cli('read', '--id', 'held')['status'], 'NOT_PUBLISHED')
++
+     def test_resume_checks_committed_revision_and_release_not_abandoned_attempts(self):
+         from chat_feedback import Notepad
+         for change in ('revise','release','replace'):
+diff --git a/test_owned_chat_hooks.py b/test_owned_chat_hooks.py
+index ee7a01e70509f040ca609dda9890b71ba8523953..159e2fdf7962f6bada95d151e304ff9c059b3ef6 100644
+--- a/test_owned_chat_hooks.py
++++ b/test_owned_chat_hooks.py
+@@ -227,5 +227,122 @@ class HooksTest(unittest.TestCase):
+             self.assertEqual(db.execute('select id,settled from seen').fetchall(), [('meta',1)])
+ 
+ 
++class OccurrenceTest(unittest.TestCase):
++    setUp = HooksTest.setUp
++    turn = HooksTest.turn
++
++    def prepare_pair(self):
++        a = self.turn('mistake', answer='Share publicly', criterion='Decide who may see it')
++        scope = self.hooks._cli('packet', '--turn', 1)['criterion_identity']
++        b = self.turn('correction', 'Reviewers only.', continue_ref=2)
++        self.card = {
++            'criterion': {k: scope[k] for k in ('id', 'revision', 'declaration_event_ref')},
++            'mistake': {'finish_event': a['capture']['finish_event'], 'role': 'assistant',
++                        'id': 'reply-mistake', 'quote': 'Share publicly'},
++            'correction': {'finish_event': b['capture']['finish_event'], 'role': 'user',
++                           'id': 'correction', 'quote': 'Reviewers only.'}}
++        catalog = self.root / 'catalog.json'
++        catalog.write_text(json.dumps({'schema': 'pre-reply/v2', 'cards': {'scope': self.card}}))
++        self.options = dict(continue_ref=2, catalog=catalog, key='scope', require_correction=True)
++        self.calls.clear()
++
++    def dispute(self, *, bound=True, incomplete=False):
++        from contextlib import closing
++        from chat_feedback import Notepad, NAME, sha
++        with closing(Notepad(self.db)) as n:
++            p = n.begin([{'id': 'other', 'role': 'user', 'content': 'Different request'}])
++            other = p['criterion_projection']['history_through_event'] + 1
++            body = 'Different reply'
++            s = n.import_action_start(other, NAME, {'request_id': 'other' if bound else 'wrong',
++                                      'reply_id': 'reply-mistake', 'body_sha256': sha(body)})
++            if not incomplete:
++                n.import_action_result(s, 'RETURNED', {'message_id': 'reply-mistake', 'body_sha256': sha(body)})
++            n.finish(p['turn'], body)
++
++    def test_conflict_outside_denominator_blocks_current_credit_and_delivery(self):
++        from runtime.integrations.capture_baseline.coverage_meter import reconcile
++        self.prepare_pair()
++        self.assertEqual(reconcile(self.db, ['mistake'])['counts']['captured'], 1)
++        self.dispute()
++        before = self.db.read_bytes()
++        self.assertEqual(self.hooks.report()['turns']['mistake'], 'unknown')
++        with self.subTest('meter'):
++            rows = reconcile(self.db, ['mistake', 'correction', 'unseen'])['requests']
++            self.assertEqual([r['status'] for r in rows], ['unknown', 'captured', 'not_captured'])
++            self.assertNotIn('finish_event', rows[0])
++        with self.subTest('delivery'):
++            held = self.turn('next', **self.options)
++            self.assertEqual(held['status'], 'HELD')
++            self.assertNotEqual(held['pre_reply'], 'SOURCE_VERIFIED')
++            self.assertEqual(self.calls, [])
++            self.assertEqual(self.db.read_bytes(), before)
++
++    def test_conflict_cannot_rewrite_history_or_requalify_on_reuse(self):
++        from runtime.integrations.capture_baseline.coverage_meter import reconcile
++        self.prepare_pair()
++        self.assertEqual(self.turn('clean', **self.options)['pre_reply'], 'SOURCE_VERIFIED')
++        old = self.hooks._cli('packet', '--turn', 3)
++        self.dispute(incomplete=True)
++        self.assertEqual(self.hooks._cli('packet', '--turn', 3), old)
++        self.assertEqual(reconcile(self.db, ['mistake'])['requests'][0]['status'], 'unknown')
++        self.calls.clear()
++        self.assertEqual(self.turn('new', **self.options)['status'], 'HELD')
++        self.assertEqual(self.calls, [])
++        self.assertEqual(self.turn('unrelated')['status'], 'CAPTURED')
++
++    def test_malformed_second_start_on_same_target_withholds_credit(self):
++        from contextlib import closing
++        from chat_feedback import Notepad, NAME, authority
++        from runtime.integrations.capture_baseline.coverage_meter import reconcile
++        from runtime.integrations.pre_reply.pre_reply import lookup
++        self.prepare_pair()
++        with closing(Notepad(self.db)) as n:
++            n.import_action_start(2, NAME, {'reply_id': 'unrelated'})
++            events = n.history()
++            self.assertEqual(len(authority.occurrence_claims(events, 'reply-mistake')), 1)
++            receipt = authority.receipt(events, events[1])
++            self.assertEqual((receipt['status'], receipt['reason']),
++                             ('INVALID', 'ambiguous receipt occurrence'))
++        before = self.db.read_bytes()
++        self.assertEqual(self.hooks.report()['turns']['mistake'], 'unknown')
++        rows = reconcile(self.db, ['mistake', 'correction'])['requests']
++        self.assertEqual(rows[0], {'request_id': 'mistake', 'status': 'unknown'})
++        self.assertEqual(rows[1]['status'], 'captured')
++        legacy = self.root / 'legacy.json'
++        pair = {k: self.card[k] for k in ('mistake', 'correction')}
++        legacy.write_text(json.dumps({'schema':'pre-reply/v1', 'cards':{'scope':pair}}))
++        self.assertEqual(lookup(self.db, legacy, 'scope', 9)['status'], 'unverified')
++        self.assertEqual(self.turn('next', **self.options)['status'], 'HELD')
++        self.assertEqual(self.calls, [])
++        self.assertEqual(self.db.read_bytes(), before)
++
++    def test_unbound_reply_id_does_not_override_valid_occurrence(self):
++        from runtime.integrations.capture_baseline.coverage_meter import reconcile
++        self.prepare_pair()
++        self.dispute(bound=False)
++        self.assertEqual(reconcile(self.db, ['mistake'])['counts']['captured'], 1)
++        self.assertEqual(self.turn('next', **self.options)['pre_reply'], 'SOURCE_VERIFIED')
++
++    def test_late_dispute_stops_send_without_losing_historical_packet(self):
++        from contextlib import closing
++        from chat_feedback import Notepad, NAME, sha
++        self.prepare_pair()
++        def generate(prompt, card):
++            self.assertEqual(card, self.card)
++            with closing(Notepad(self.db)) as n:
++                current = n.packet()
++                n.import_action_start(6, NAME, {'request_id': 'correction',
++                    'reply_id': 'reply-mistake', 'body_sha256': sha('Other body')})
++                with self.assertRaisesRegex(ValueError, 'correction receipt unverified'):
++                    n.packet()
++                self.assertEqual(n.packet(3), current)
++            return 'Draft'
++        result = self.hooks.handle('pending', 'Where?', generate=generate,
++                                   send=self.fail, read_visible=self.fail, **self.options)
++        self.assertEqual(result['status'], 'HELD')
++        self.assertEqual(result['pre_reply'], 'CORRECTION_UNVERIFIED')
++        self.assertTrue(result['witness_settled'])
++
++
+ if __name__ == '__main__':
+     unittest.main()
+diff --git a/test_r1_c2_review.py b/test_r1_c2_review.py
+index 54b217fc8d274a6f17a7905108edb64d6aad9e3e..21bfa9b26b367be1de9c9a90adfc3cb4efbe1c39 100644
+--- a/test_r1_c2_review.py
++++ b/test_r1_c2_review.py
+@@ -162,4 +162,174 @@ class C2Review(unittest.TestCase):
+                     self.assertIn(window,('TURN_WINDOW_MATCH','MATCH_TIMING_UNKNOWN'));self.assertEqual(saved,{'q2'})
+ 
+ 
++class CorrectionAdoption(unittest.TestCase):
++    """Historical review, current support and actual capture can differ."""
++    envelope = C2Review.envelope
++    revised = 'Written approval required'
++
++    def setUp(self):
++        fixture.R1.setUp(self)
++        self.body = 'Publish now'
++        self.envelope('r', LATE)
++        self.assertEqual(finish(self.n, self.args)['finish_event'], 5)
++        self.n.begin([dict(id='q2', role='user', content='Require written approval.')],
++                     continue_criterion_ref=2)
++        self.close_turn(2)
++        self.n.begin([dict(id='other', role='user', content='Different question')])
++        self.n.abort(3, 'Unrelated turn')
++        self.prepare(4, 2, card=True)
++        self.assertEqual(self.n.state()['pending_packet_ref'], 12)
++        self.body = 'Wait for written approval.'
++        self.draft = self.root / 'draft'
++        self.draft.write_text(self.body)
++        self.propose(4)
++
++    def prepare(self, turn, ref, card=False):
++        correction = None
++        if card:
++            scope = self.n.state()['active_criterion_identity']
++            correction = {
++                'criterion': {k:scope[k] for k in ('id','revision','declaration_event_ref')},
++                'mistake': dict(finish_event=5, role='assistant', id='r', quote='Publish now'),
++                'correction': dict(finish_event=9, role='user', id='q2', quote='Require written approval.')}
++        return self.n.begin([dict(id=f'q{turn}',role='user',content='Get written approval first.')],
++                            continue_criterion_ref=ref, correction_card=correction)
++
++    def propose(self, turn):
++        dot_propose(self.n, NS(turn=turn, request_id=f'q{turn}', candidate=self.draft))
++
++    def review(self, source=(6,'q2'), turn=4, keep=False):
++        return dot_review(self.n, NS(turn=turn, request_id=f'q{turn}', selected=self.draft,
++            source_event=source[0], source_block=source[1], basis='Check for written approval.',
++            disposition='keep' if keep else 'revise', revised_criterion=None if keep else self.revised,
++            proposed_criterion=self.revised if keep else 'Authorization required', proposed_relationship='same',
++            selected_criterion=self.revised, selected_relationship='same' if keep else 'different'))
++
++    def close_turn(self, turn):
++        self.envelope(f'r{turn}', LATE)
++        args = NS(turn=turn, request_id=f'q{turn}', reply=self.reply, next_inference_note=None)
++        result = finish(self.n, args)
++        self.assertEqual((result['status'],result['receipt_status']), ('MATCH','COMPLETE'))
++        self.assertEqual(self.n.event(result['finish_event'])['response'], self.body)
++        return result
++
++    def dispute(self, db=None):
++        return (db or self.n).import_action_start(10, NAME, dict(
++            request_id='other', reply_id='r', body_sha256=sha('Different observation')))
++
++    def test_dispute_before_review_blocks_excerpt_only(self):
++        self.dispute()
++        before = self.n.history()
++        with self.assertRaisesRegex(ValueError, 'correction receipt unverified'):
++            self.review()
++        self.assertEqual(self.n.history(), before)
++        self.review((12,'q4'))
++        self.close_turn(4)
++        self.assertEqual(self.n.state()['criterion_provenance']['status'], 'REVIEW_QUALIFIED')
++
++    def test_dispute_between_review_and_capture_withholds_revision(self):
++        self.assertEqual(self.review()['review_ref'], 14)
++        self.assertEqual(self.dispute(), 15)
++        before = [self.n.raw_event(i) for i in range(1,16)]
++        with self.assertRaisesRegex(ValueError, 'correction receipt unverified'):
++            self.n.packet()
++        report = self.close_turn(4)
++        self.assertEqual((report['finish_event'],report['criterion_review']), (18,'MATCH'))
++        self.assertEqual(report['review_source_extent']['extent'], 'EXCERPT_ONLY')
++        end = self.n.event(18)
++        self.assertEqual(end['declaration']['status'], 'NO_NEW_DECLARATION')
++        decision, = end['evidence_binding']['decisions']
++        self.assertEqual(decision['status'], 'INSUFFICIENT_EVIDENCE')
++        self.assertIn('correction receipt unverified', decision['rationale'])
++        self.assertEqual([r['event_ref'] for r in decision['evidence']], [13,14,6])
++        self.assertEqual(self.n.state()['active_criterion_identity']['revision'], 1)
++        self.assertEqual(self.close_turn(4), report)
++        self.assertEqual(len(self.n.history()), 18)
++        self.assertEqual(before, [self.n.raw_event(i) for i in range(1,16)])
++
++    def test_dispute_at_transaction_entry_seen_under_write_lock(self):
++        from contextlib import closing, contextmanager
++        from unittest.mock import patch
++        import sqlite3
++        self.review((5,None))
++        atomic = self.n.atomic
++        qualify = au.require_correction_receipt
++        seen = []
++        with closing(fixture.Notepad(self.root/'ledger.sqlite')) as writer:
++            writer.db.execute('PRAGMA busy_timeout=0')
++
++            @contextmanager
++            def race():
++                if len(self.n.history()) == 16:  # reply returned, immediately before finish
++                    self.assertEqual(self.dispute(writer), 17)
++                with atomic():
++                    yield
++
++            def check_locked(events, card):
++                if len(events)==17 and card is not None:
++                    self.assertTrue(self.n.db.in_transaction)
++                    with self.assertRaisesRegex(sqlite3.OperationalError, 'locked'):
++                        writer.db.execute('BEGIN IMMEDIATE')
++                    seen.append(events[-1]['seq'])
++                return qualify(events, card)
++
++            with patch.object(self.n,'atomic',race), patch.object(au,'require_correction_receipt',check_locked):
++                self.close_turn(4)
++        self.assertIn(17, seen)
++        self.assertEqual(self.n.state()['active_criterion_identity']['revision'], 1)
++        self.assertEqual(self.n.event(18)['declaration']['status'], 'NO_NEW_DECLARATION')
++
++    def test_dispute_does_not_veto_independent_revision(self):
++        self.review((12,'q4'))
++        self.dispute()
++        result = self.close_turn(4)
++        self.assertEqual(result['review_source_extent']['extent'], 'BLOCK_OR_RECORD')
++        self.assertEqual(self.n.state()['active_criterion_identity']['revision'], 2)
++        self.assertEqual(self.n.state()['criterion_provenance']['status'], 'REVIEW_QUALIFIED')
++
++    def test_later_dispute_refreshes_current_views_and_allows_new_support(self):
++        self.review((5,None))
++        ref = self.close_turn(4)['finish_event']
++        historical = self.prepare(5,ref)
++        self.assertEqual(historical['criterion_provenance']['status'], 'REVIEW_QUALIFIED')
++        original = [self.n.raw_event(i+1) for i in range(len(self.n.history()))]
++        self.dispute()
++        state = self.n.state()
++        p = state['criterion_provenance']
++        self.assertEqual(state['active_criterion_identity']['revision'], 2)
++        self.assertEqual(p['status'], 'REVIEW_PROVENANCE_UNRESOLVED')
++        self.assertEqual(p['review_status'], 'QUALIFIED')
++        self.assertTrue(p['requires_current_disposition_when_load_bearing'])
++        self.assertIn('correction receipt unverified', p['reason'])
++        self.assertEqual(self.n.resume()['criterion_provenance'], p)
++        self.assertEqual(self.n.packet()['criterion_provenance'], p)
++        self.assertEqual(self.n.packet()['criterion_projection']['criterion_provenance'], p)
++        self.assertEqual(self.n.packet(5), historical)
++        self.propose(5)
++        renewed = self.review((state['pending_packet_ref'],'q5'),5,keep=True)
++        self.close_turn(5)
++        support = self.n.state()['criterion_provenance']
++        self.assertEqual(support['status'], 'CURRENT_KEEP_REPORTED')
++        self.assertEqual(support['support_ref'], renewed['review_ref'])
++        self.assertEqual(self.n.state()['active_criterion_identity']['revision'], 2)
++        self.assertEqual(original, [self.n.raw_event(i+1) for i in range(len(original))])
++
++    def test_disputed_keep_cannot_requalify_but_later_clean_keep_can(self):
++        self.review()
++        ref = self.close_turn(4)['finish_event']
++        self.prepare(5,ref,card=True)
++        self.propose(5)
++        self.review(turn=5,keep=True)
++        self.close_turn(5)
++        self.assertEqual(self.n.state()['criterion_provenance']['status'], 'CURRENT_KEEP_REPORTED')
++        self.dispute()
++        self.assertEqual(self.n.state()['criterion_provenance']['status'], 'REVIEW_PROVENANCE_UNRESOLVED')
++        packet = self.prepare(6,ref)
++        self.assertEqual(packet['criterion_provenance']['status'], 'REVIEW_PROVENANCE_UNRESOLVED')
++        self.propose(6)
++        current = self.review((self.n.state()['pending_packet_ref'],'q6'),6,keep=True)
++        self.close_turn(6)
++        self.assertEqual(self.n.state()['criterion_provenance']['support_ref'], current['review_ref'])
++
++
+ if __name__=='__main__':unittest.main()

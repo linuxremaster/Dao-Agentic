@@ -235,6 +235,37 @@ def receipt(events, prep, reply_id=None, body=None):
     return out
 
 
+def require_correction_receipt(events, card):
+    """Qualify the already source-checked assistant excerpt for current use.
+
+    Consider the entire observation snapshot, including claims outside the
+    selected pair. A subsequent conflict cannot rewrite an old preparation.
+    """
+    if card is None:
+        return
+    mistake = card['mistake']
+    end = events[mistake['finish_event'] - 1]
+    prep = events[end['evidence_binding']['preparation_ref'] - 1]
+    rec = receipt(events, prep, mistake['id'], end['response'])
+    require(rec['status'] == 'COMPLETE' and rec['closure']['seq'] == end['seq'],
+            'correction receipt unverified: ' + (rec['reason'] or rec['status']))
+
+
+def correction_dependency_failure(events, prep, review_result):
+    """Recheck only support obtained through the prepared correction card.
+
+    The original review resolved its cited source at the review boundary.
+    A complete block or record selected independently has no card dependency.
+    """
+    extent = review_result['source_extent']
+    if extent and extent['extent'] == 'EXCERPT_ONLY':
+        try:
+            require_correction_receipt(events, prep['criterion_projection']['correction'])
+        except ValueError as exc:
+            return str(exc)
+    return None
+
+
 def exposure(events, prep, ref):
     """Return the selected extent; a source locator alone never proves inspection."""
     from notepad import projection_source
@@ -252,6 +283,7 @@ def exposure(events, prep, ref):
             selected = ({'event_ref':end['evidence_binding']['preparation_ref'],'block_id':entry['id']}
                         if entry['role'] == 'user' else {'event_ref':entry['finish_event'],'block_id':None})
             if same(ref, selected):
+                require_correction_receipt(events, card)
                 return {'extent':'EXCERPT_ONLY','quote':entry['quote'],'reference':ref}
     raise ValueError('review source is not part of this prepared view')
 
@@ -411,7 +443,8 @@ def criterion_provenance(events, anchor):
     host=timing(rec)['host_time'] if rec['status']=='COMPLETE' else None
     reply_id=rec['start']['action']['arguments']['reply_id'] if rec['start'] and rec['status']=='COMPLETE' else None
     v=review(events[:e['seq']],prep,e['response'],host,reply_id)
-    supported=rec['status']=='COMPLETE' and revision_eligible(v,e['declaration']['value'])
+    failure=correction_dependency_failure(events,prep,v)
+    supported=rec['status']=='COMPLETE' and revision_eligible(v,e['declaration']['value']) and failure is None
     # A later qualified, exact-text keep is a new current report, not a rewrite.
     for f in events[e['seq']:]:
         if f['kind']!='finish':continue
@@ -422,8 +455,10 @@ def criterion_provenance(events, anchor):
         h=timing(r)['host_time'] if r['status']=='COMPLETE' else None
         rid=r['start']['action']['arguments']['reply_id'] if r['start'] and r['status']=='COMPLETE' else None
         q=review(events[:f['seq']],p,f['response'],h,rid)
-        if q['status']=='QUALIFIED' and q['disposition']=='keep' and q['selected']['relationship']=='SAME_REPORTED' and q['selected']['criterion']==anchor['value'] and q['timing']=='BEFORE_HOST_SEND_REPORTED':
+        if (r['status']=='COMPLETE' and q['status']=='QUALIFIED' and q['disposition']=='keep'
+                and q['selected']['relationship']=='SAME_REPORTED' and q['selected']['criterion']==anchor['value']
+                and q['timing']=='BEFORE_HOST_SEND_REPORTED' and correction_dependency_failure(events,p,q) is None):
             return {'status':'CURRENT_KEEP_REPORTED','event_ref':e['seq'],'support_ref':q['result']['seq'],'semantic_support':'NOT_EVALUATED'}
     return {'status':'REVIEW_QUALIFIED' if supported else 'REVIEW_PROVENANCE_UNRESOLVED',
-            'event_ref':e['seq'],'review_status':v['status'],'reason':v['reason'],
+            'event_ref':e['seq'],'review_status':v['status'],'reason':v['reason'] or failure,
             'semantic_support':'NOT_EVALUATED','requires_current_disposition_when_load_bearing':not supported}

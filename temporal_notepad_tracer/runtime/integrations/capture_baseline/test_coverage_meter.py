@@ -8,6 +8,9 @@ from tempfile import TemporaryDirectory
 import unittest
 
 SCRIPT = Path(__file__).with_name('coverage_meter.py')
+sys.path.insert(0, str(SCRIPT.resolve().parents[2]))
+from notepad import Notepad
+
 USER = 'r1'
 D = hashlib.sha256(b'PRIVATE FIXTURE').hexdigest()
 
@@ -17,14 +20,10 @@ class MeterTest(unittest.TestCase):
         self.temp = TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.db = Path(self.temp.name) / 'ledger.sqlite'
-        with sqlite3.connect(self.db) as db:
-            db.execute('CREATE TABLE events(seq INTEGER PRIMARY KEY, body TEXT NOT NULL)')
-        self.add({'kind':'init'})
+        self.n = Notepad(self.db)
+        self.addCleanup(self.n.close)
+        self.n.init("Synthetic passive coverage")
         self.assertEqual(self.go()['requests'][0]['status'], 'not_captured')
-
-    def add(self, *events):
-        with sqlite3.connect(self.db) as db:
-            db.executemany('INSERT INTO events(body) VALUES (?)', [(json.dumps(e),) for e in events])
 
     def run_cli(self, ids=None, *args):
         before = self.db.read_bytes() if self.db.exists() else None
@@ -40,17 +39,15 @@ class MeterTest(unittest.TestCase):
         return json.loads(p.stdout)
 
     def begin(self):
-        self.add({'kind':'begin','turn':1,'manifest':[{'id':USER,'role':'user'}],
-                  'packet':{'context':[{'content':'PRIVATE FIXTURE'}]}})
+        self.n.begin([{'id': USER, 'role': 'user', 'content': 'PRIVATE FIXTURE'}])
 
     def receipt(self, match=True, body_match=True):
         digest = D if body_match else hashlib.sha256(b'WRONG BODY').hexdigest()
-        common = {'origin':'PARTICIPANT_IMPORTED','target_preparation_ref':2,'turn':1}
-        self.add({'kind':'action_start','action':{**common,'name':'chatgpt_visible_reply',
-                   'arguments':{'request_id':USER,'reply_id':'reply','body_sha256':digest}}},
-                 {'kind':'action_result','action':{**common,'start_ref':3,'status':'RETURNED',
-                   'result':{'message_id':'reply' if match else 'other','body_sha256':digest}}},
-                 {'kind':'finish','turn':1,'response':'PRIVATE FIXTURE'})
+        ref = self.n.import_action_start(2, 'chatgpt_visible_reply',
+            {'request_id': USER, 'reply_id': 'reply', 'body_sha256': digest})
+        self.n.import_action_result(ref, 'RETURNED',
+            {'message_id': 'reply' if match else 'other', 'body_sha256': digest})
+        self.n.finish(1, 'PRIVATE FIXTURE')
 
     def test_exact_bound_receipt_and_gap(self):
         self.begin()
@@ -72,7 +69,7 @@ class MeterTest(unittest.TestCase):
 
     def test_unbound_finish_unknown(self):
         self.begin()
-        self.add({'kind':'finish','turn':1})
+        self.n.finish(1, 'PRIVATE FIXTURE')
         self.assertEqual(self.go()['requests'][0]['status'], 'unknown')
 
     def test_conflicting_receipt_unknown(self):
@@ -85,6 +82,7 @@ class MeterTest(unittest.TestCase):
         self.assertEqual(self.go([USER], '--expected-through','2')['counts']['unknown'], 1)
 
     def test_missing_does_not_create_database(self):
+        self.n.close()
         self.db.unlink()
         self.assertEqual(self.go()['counts']['unknown'], 1)
         self.assertFalse(self.db.exists())
@@ -93,6 +91,19 @@ class MeterTest(unittest.TestCase):
         with sqlite3.connect(self.db) as db:
             db.execute("INSERT INTO events(body) VALUES ('{invalid')")
         self.assertEqual(self.go()['counts']['unknown'], 1)
+
+    def test_incomplete_fixture_is_not_an_authoritative_ledger(self):
+        with sqlite3.connect(self.db) as db:
+            db.execute("UPDATE events SET body=? WHERE seq=1", (json.dumps({'kind':'init'}),))
+        self.assertEqual(self.go()['counts']['unknown'], 1)
+
+    def test_duplicate_preparation_is_unknown_without_losing_unrelated_rows(self):
+        self.begin()
+        self.receipt()
+        self.begin()
+        observed = self.go([USER, 'missing'])
+        self.assertEqual([r['status'] for r in observed['requests']], ['unknown', 'not_captured'])
+        self.assertEqual(observed['observed'], 2)
 
     def test_duplicate_denominator_rejected(self):
         self.assertEqual(self.run_cli([USER,USER]).returncode, 2)

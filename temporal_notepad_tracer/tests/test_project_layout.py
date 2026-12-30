@@ -39,6 +39,7 @@ class ProjectLayoutTests(unittest.TestCase):
         expected.add('Temporal-Notepad-Tracer-R1-C3-20261227.zip')
         expected.add('Temporal-Notepad-Tracer-R2-R5a-C2-20261228.zip')
         expected.add('Temporal-Notepad-Tracer-consolidation-20261229-c3.zip')
+        expected.add('Temporal-Notepad-Tracer-c3-repairs-138-r3.zip')
         expected.add('experiments' if variant=='private' else 'ledger')
         self.assertEqual(set(distribution['root_entries']),expected)
         self.assertEqual({p.name for p in REPO.iterdir() if p.name!='.git'},expected)
@@ -51,6 +52,10 @@ class ProjectLayoutTests(unittest.TestCase):
                          candidate['bundle_inventory_sha256'])
         self.assertTrue((install_root/'tracer').stat().st_mode & 0o111)
         self.assertEqual(candidate['launcher_mode'],'100755')
+        c3=m['preserved_releases']['consolidation_c3']['offline_installation']
+        self.assertEqual(hashlib.sha256((REPO/c3['standalone_archive']).read_bytes()).hexdigest(),
+                         c3['standalone_archive_sha256'])
+        self.assertEqual(active['source_delta']['predecessor_git_tree'],c3['payload_git_tree'])
         c2=m['preserved_releases']['c2']
         self.assertEqual(hashlib.sha256((REPO/c2['standalone_archive']).read_bytes()).hexdigest(),
                          c2['standalone_archive_sha256'])

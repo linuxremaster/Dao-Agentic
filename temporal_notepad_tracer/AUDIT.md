@@ -1,5 +1,47 @@
 # Distribution audit
 
+## C3 repair candidate
+
+Run `python3 -B -m unittest test_owned_chat_hooks.OccurrenceTest test_local_chat_host.HostTest.test_held_correction_rechecked_before_resume`
+and `python3 -B -m unittest discover -s runtime -p test_local_capture.py`.
+
+Run `python3 -B -m unittest -v test_r1_c2_review.CorrectionAdoption` to
+check receipt disputes before review, at closure and after adoption.
+The transaction test inserts a competing claim from a second connection
+after the reply receipt and checks that a concurrent writer is excluded
+during qualification. Separate controls exercise independent evidence,
+historical replay and later support for an installed revision.
+
+Correction selection and passive coverage now consult the same receipt
+authority as the witness report. An independently supplied ID remains in
+the denominator when a competing occurrence makes its capture unknown.
+The passive meter reads a complete Tracer ledger. Invalid or incomplete
+ledger structures yield unknown. Its output omits transcript content.
+The v1 diagnostic still accepts its historical excerpt format and checks
+for competing claims beyond the excerpt boundary.
+
+Two receipt starts targeting the same preparation make its receipt ambiguous,
+even when the second has only an unrelated reply ID. The witness and passive
+meter report `unknown`, and the reply cannot qualify a current correction.
+A malformed mention on a different preparation does not by itself establish
+competing ownership. The receipt resolver is unchanged in R2.
+
+To repeat the restored r11 manual review test, set `TRACER_ARCHIVE_DIR` to
+the directory containing the original `Dao-Temporal-Notepad-Tracer-v0.6.13-r11-installation.zip`
+and run the local capture tests above. The test verifies the archive digest
+before running the original installer, backup, restore and continuation in
+temporary directories. If the directory is unset, this integration test skips.
+
+A conflict can withhold a new correction even when the original event
+and quote remain readable. Use `packet --turn N` for the historical view
+and `raw-event --seq N` for the original record. A pending packet checks
+current correction eligibility. A dispute leaves the original data intact.
+Do not resubmit a held request as a new send to bypass a dispute.
+
+See the [local capture procedure](runtime/LOCAL_CAPTURE_PROCEDURE.md) for
+review inputs, exact closure binding and recovery. The synthetic controls
+exercise reported evidence and local publication only.
+
 ## Reproduce
 
 Run from the extracted folder:

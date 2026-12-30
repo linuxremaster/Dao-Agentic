@@ -48,6 +48,16 @@ class BaselineTest(unittest.TestCase):
         self.assertEqual(result["evidence"], "unknown_receipts")
         self.assertEqual(set(result["turns"].values()), {"unknown"})
 
+    def test_empty_ledger_cannot_establish_a_witness_gap(self):
+        ledger = self.root.parent / "empty.sqlite"
+        with sqlite3.connect(ledger) as db:
+            db.execute("CREATE TABLE events(seq INTEGER PRIMARY KEY,body TEXT)")
+        before = ledger.read_bytes()
+        result = reconcile(self.root, ledger=ledger)
+        self.assertEqual(result["evidence"], "unknown_receipts")
+        self.assertEqual(result["turns"]["02-miss"], "unknown")
+        self.assertEqual(ledger.read_bytes(), before)
+
     def test_wrong_receipt_run_is_unknown(self):
         write(self.root / "receipts.db", "UPDATE identity SET run='wrong'")
         self.assertEqual(reconcile(self.root)["evidence"], "unknown_receipts")

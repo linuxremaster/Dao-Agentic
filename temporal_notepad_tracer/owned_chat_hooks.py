@@ -221,6 +221,18 @@ class ChatHooks:
                     abort_pending(GATE_HOLD_REASON)
                     settle()
                     return {"status": "HELD", "pre_reply": pre_reply}
+                if correction is not None:
+                    # Generation or admission may have exposed a competing claim.
+                    # Re-read the original pending binding before sending.
+                    try:
+                        with closing(Notepad(self.ledger, readonly=True)) as n:
+                            current = n.packet()
+                        if not same_record(current, prep):
+                            raise ValueError("pending correction changed")
+                    except (sqlite3.Error, OSError, ValueError, KeyError, IndexError, TypeError):
+                        abort_pending("Correction no longer verified at publication")
+                        return {"status": "HELD", "pre_reply": "CORRECTION_UNVERIFIED",
+                                "witness_settled": settle()}
                 reply_id = send(draft)
             except Exception:
                 abort_pending("Host admission or send did not return a verifiable result")

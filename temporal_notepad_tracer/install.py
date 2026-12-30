@@ -18,10 +18,10 @@ import zipfile
 from datetime import datetime, timezone
 
 ROOT = Path(__file__).resolve().parent
-REVISION = 'consolidation-20261229-c3'
+REVISION = 'c3-repairs-138-r3'
 R11_BUNDLE = 'f5466331134f38ddf42a5d07847f23531efeef206654d7b201b9970fa19e8d8a'
 R11_RUNTIME = '1397afc78e2d5b80376f935669cf14b332d7bafa8730b1a32a246879ad17842a'
-PIN = '256832ec765e78805f3d36fe3d29b9db83049ec8532db2cb05a7bbc8a59302f8'
+PIN = '72e479320ae8ffafe389b5fbef47864ccebe56a2d335b5fd5506ec7e44aecba8'
 INVENTORY = 'BUNDLE_SHA256SUMS.txt'
 BASE = ('R1_CANDIDATE.md', 'test_r1_authority.py', 'test_r1_corrections.py', 'test_r1_c2_review.py', 'runtime', 'seed', 'history', 'install.py', 'START_HERE.md', 'LICENSE',
         'tracer', 'chat_feedback.py', 'codex_feedback_hook.py', 'CODEX_HOOKS.md',

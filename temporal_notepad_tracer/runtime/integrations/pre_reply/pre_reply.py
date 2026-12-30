@@ -6,6 +6,11 @@ import hashlib
 import json
 from pathlib import Path
 import sqlite3
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from notepad import decode_json
+from evidence_authority import require_correction_receipt
 
 
 def require(condition):
@@ -13,22 +18,31 @@ def require(condition):
         raise ValueError("source or binding did not match")
 
 
-def event(db, seq):
-    row = next(iter(db.execute("SELECT body FROM events WHERE seq=?", (seq,))), None)
-    require(row is not None)
-    return json.loads(row[0])
+def read_events(db):
+    events = []
+    for seq, body in db.execute("SELECT seq,body FROM events ORDER BY seq"):
+        row = decode_json(body)
+        require(seq == len(events) + 1 and isinstance(row, dict) and "seq" not in row)
+        events.append(dict(row, seq=seq))
+    return events
 
 
 def verify(db, source, floor):
+    """Current diagnostic lookup for callers with an open SQLite connection."""
+    return verify_record(read_events(db), source, floor)
+
+
+def verify_record(events, source, floor, *, replay=False):
+    """The floor limits excerpt selection, never competing claims for current use."""
     end = source["finish_event"]
     role, uid, quote = (source[k] for k in ("role", "id", "quote"))
-    require(type(end) is int and 1 < end <= floor)
+    require(type(end) is int and 1 < end <= floor <= len(events))
     require(type(uid) is str and uid and type(quote) is str and 0 < len(quote) <= 500)
-    f = event(db, end)
+    f = events[end - 1]
     require(f["kind"] == "finish")
     start = f["evidence_binding"]["preparation_ref"]
     require(type(start) is int and 0 < start < end)
-    b = event(db, start)
+    b = events[start - 1]
     require(b["kind"] == "begin" and b["turn"] == f["turn"])
     require(isinstance(b.get('manifest'),list) and bool(b['manifest']))
     user = b["manifest"][0]
@@ -38,8 +52,7 @@ def verify(db, source, floor):
         text, = [x["content"] for x in b["packet"]["context"]
                  if x["id"] == uid and x["role"] == "user"]
     elif role == "assistant":
-        actions = [(i, json.loads(body)) for i, body in db.execute(
-            "SELECT seq,body FROM events WHERE seq>? AND seq<? ORDER BY seq", (start, end))]
+        actions = [(e["seq"], e) for e in events[start:end-1]]
         (i, opened), = [(i, d["action"]) for i, d in actions
                         if d["kind"] == "action_start"
                         and d["action"].get("name") == "chatgpt_visible_reply"
@@ -58,6 +71,8 @@ def verify(db, source, floor):
     else:
         raise ValueError("bad role")
     require(type(text) is str and quote in text)
+    if role == "assistant" and not replay:
+        require_correction_receipt(events, {"mistake": source})
     return {"id": uid, "finish_event": end, "role": role, "quote": quote}
 
 
@@ -82,10 +97,10 @@ def lookup(db_path, catalog_path, key, floor):
         with closing(sqlite3.connect(db_path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
             db.execute("PRAGMA query_only=ON")
             db.execute("BEGIN")
-            event(db, floor)  # expected boundary is supplied independently
-            sources = {label: verify(db, card[label], floor) for label in ("mistake", "correction")}
+            events = read_events(db)
+            sources = {label: verify_record(events, card[label], floor) for label in ("mistake", "correction")}
         return {"status": "verified_excerpt_pair", "key": key, "through": floor, **sources}
-    except (OSError, sqlite3.Error, ValueError, TypeError, KeyError, AttributeError):
+    except (OSError, sqlite3.Error, ValueError, TypeError, KeyError, AttributeError, IndexError):
         return {"status": "unverified", "key": key}
 
 

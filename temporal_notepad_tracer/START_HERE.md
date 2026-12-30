@@ -1,9 +1,13 @@
 # Temporal Notepad Tracer
 
-**Integration candidate `consolidation-20261229-c3`** • core/event format 0.6.13
+**Repair candidate `c3-repairs-138-r3`** • core/event format 0.6.13
 • Python 3.11+ with SQLite • Linux for the owned host. Use this single folder
 for installation, operation and private recovery. Existing installations keep
 their own matching installers.
+
+This candidate builds on consolidation-20261229-c3. See the [repair checks](AUDIT.md)
+for receipt qualification, preparation binding, manual review and revision
+adoption. Use a fresh destination. The owned host acknowledgment protocol is unchanged.
 
 ## Before committing a reply or action
 

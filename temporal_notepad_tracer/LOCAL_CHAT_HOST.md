@@ -1,6 +1,6 @@
 # Run Tracer hooks in a local chat host
 
-Integration candidate `consolidation-20261229-c3`, based on published R2/R5a C2.
+Repair candidate `c3-repairs-138-r3`, based on consolidation-20261229-c3.
 The R1 candidate note records the predecessor's review history.
 
 Linux, Python 3.11+, no service credentials. The host commits published replies to one SQLite store, keeps the witness in another and uses the Tracer ledger for criterion-linked history. Only run backend commands you trust: they receive request text and any verified correction. Nothing is installed into Dot or sent to a model by default.
@@ -154,6 +154,10 @@ is a caller attestation. Both NEEDED and MISSING require a verified original
 hold. A criterion-unverified hold cannot use this release path. For new holds
 the host also checks the invocation, original stdout, interpretation and
 preparation before publication.
+
+If the held draft used a correction, resume rechecks the original reply's
+receipt against the current ledger before first publication. A new competing
+claim blocks release. Already published replies keep their recovery path.
 
 The host publishes once under the original request ID, without invoking the
 backend again. The original abort remains in the ledger; a distinct

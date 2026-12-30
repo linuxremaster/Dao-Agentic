@@ -227,5 +227,122 @@ class HooksTest(unittest.TestCase):
             self.assertEqual(db.execute('select id,settled from seen').fetchall(), [('meta',1)])
 
 
+class OccurrenceTest(unittest.TestCase):
+    setUp = HooksTest.setUp
+    turn = HooksTest.turn
+
+    def prepare_pair(self):
+        a = self.turn('mistake', answer='Share publicly', criterion='Decide who may see it')
+        scope = self.hooks._cli('packet', '--turn', 1)['criterion_identity']
+        b = self.turn('correction', 'Reviewers only.', continue_ref=2)
+        self.card = {
+            'criterion': {k: scope[k] for k in ('id', 'revision', 'declaration_event_ref')},
+            'mistake': {'finish_event': a['capture']['finish_event'], 'role': 'assistant',
+                        'id': 'reply-mistake', 'quote': 'Share publicly'},
+            'correction': {'finish_event': b['capture']['finish_event'], 'role': 'user',
+                           'id': 'correction', 'quote': 'Reviewers only.'}}
+        catalog = self.root / 'catalog.json'
+        catalog.write_text(json.dumps({'schema': 'pre-reply/v2', 'cards': {'scope': self.card}}))
+        self.options = dict(continue_ref=2, catalog=catalog, key='scope', require_correction=True)
+        self.calls.clear()
+
+    def dispute(self, *, bound=True, incomplete=False):
+        from contextlib import closing
+        from chat_feedback import Notepad, NAME, sha
+        with closing(Notepad(self.db)) as n:
+            p = n.begin([{'id': 'other', 'role': 'user', 'content': 'Different request'}])
+            other = p['criterion_projection']['history_through_event'] + 1
+            body = 'Different reply'
+            s = n.import_action_start(other, NAME, {'request_id': 'other' if bound else 'wrong',
+                                      'reply_id': 'reply-mistake', 'body_sha256': sha(body)})
+            if not incomplete:
+                n.import_action_result(s, 'RETURNED', {'message_id': 'reply-mistake', 'body_sha256': sha(body)})
+            n.finish(p['turn'], body)
+
+    def test_conflict_outside_denominator_blocks_current_credit_and_delivery(self):
+        from runtime.integrations.capture_baseline.coverage_meter import reconcile
+        self.prepare_pair()
+        self.assertEqual(reconcile(self.db, ['mistake'])['counts']['captured'], 1)
+        self.dispute()
+        before = self.db.read_bytes()
+        self.assertEqual(self.hooks.report()['turns']['mistake'], 'unknown')
+        with self.subTest('meter'):
+            rows = reconcile(self.db, ['mistake', 'correction', 'unseen'])['requests']
+            self.assertEqual([r['status'] for r in rows], ['unknown', 'captured', 'not_captured'])
+            self.assertNotIn('finish_event', rows[0])
+        with self.subTest('delivery'):
+            held = self.turn('next', **self.options)
+            self.assertEqual(held['status'], 'HELD')
+            self.assertNotEqual(held['pre_reply'], 'SOURCE_VERIFIED')
+            self.assertEqual(self.calls, [])
+            self.assertEqual(self.db.read_bytes(), before)
+
+    def test_conflict_cannot_rewrite_history_or_requalify_on_reuse(self):
+        from runtime.integrations.capture_baseline.coverage_meter import reconcile
+        self.prepare_pair()
+        self.assertEqual(self.turn('clean', **self.options)['pre_reply'], 'SOURCE_VERIFIED')
+        old = self.hooks._cli('packet', '--turn', 3)
+        self.dispute(incomplete=True)
+        self.assertEqual(self.hooks._cli('packet', '--turn', 3), old)
+        self.assertEqual(reconcile(self.db, ['mistake'])['requests'][0]['status'], 'unknown')
+        self.calls.clear()
+        self.assertEqual(self.turn('new', **self.options)['status'], 'HELD')
+        self.assertEqual(self.calls, [])
+        self.assertEqual(self.turn('unrelated')['status'], 'CAPTURED')
+
+    def test_malformed_second_start_on_same_target_withholds_credit(self):
+        from contextlib import closing
+        from chat_feedback import Notepad, NAME, authority
+        from runtime.integrations.capture_baseline.coverage_meter import reconcile
+        from runtime.integrations.pre_reply.pre_reply import lookup
+        self.prepare_pair()
+        with closing(Notepad(self.db)) as n:
+            n.import_action_start(2, NAME, {'reply_id': 'unrelated'})
+            events = n.history()
+            self.assertEqual(len(authority.occurrence_claims(events, 'reply-mistake')), 1)
+            receipt = authority.receipt(events, events[1])
+            self.assertEqual((receipt['status'], receipt['reason']),
+                             ('INVALID', 'ambiguous receipt occurrence'))
+        before = self.db.read_bytes()
+        self.assertEqual(self.hooks.report()['turns']['mistake'], 'unknown')
+        rows = reconcile(self.db, ['mistake', 'correction'])['requests']
+        self.assertEqual(rows[0], {'request_id': 'mistake', 'status': 'unknown'})
+        self.assertEqual(rows[1]['status'], 'captured')
+        legacy = self.root / 'legacy.json'
+        pair = {k: self.card[k] for k in ('mistake', 'correction')}
+        legacy.write_text(json.dumps({'schema':'pre-reply/v1', 'cards':{'scope':pair}}))
+        self.assertEqual(lookup(self.db, legacy, 'scope', 9)['status'], 'unverified')
+        self.assertEqual(self.turn('next', **self.options)['status'], 'HELD')
+        self.assertEqual(self.calls, [])
+        self.assertEqual(self.db.read_bytes(), before)
+
+    def test_unbound_reply_id_does_not_override_valid_occurrence(self):
+        from runtime.integrations.capture_baseline.coverage_meter import reconcile
+        self.prepare_pair()
+        self.dispute(bound=False)
+        self.assertEqual(reconcile(self.db, ['mistake'])['counts']['captured'], 1)
+        self.assertEqual(self.turn('next', **self.options)['pre_reply'], 'SOURCE_VERIFIED')
+
+    def test_late_dispute_stops_send_without_losing_historical_packet(self):
+        from contextlib import closing
+        from chat_feedback import Notepad, NAME, sha
+        self.prepare_pair()
+        def generate(prompt, card):
+            self.assertEqual(card, self.card)
+            with closing(Notepad(self.db)) as n:
+                current = n.packet()
+                n.import_action_start(6, NAME, {'request_id': 'correction',
+                    'reply_id': 'reply-mistake', 'body_sha256': sha('Other body')})
+                with self.assertRaisesRegex(ValueError, 'correction receipt unverified'):
+                    n.packet()
+                self.assertEqual(n.packet(3), current)
+            return 'Draft'
+        result = self.hooks.handle('pending', 'Where?', generate=generate,
+                                   send=self.fail, read_visible=self.fail, **self.options)
+        self.assertEqual(result['status'], 'HELD')
+        self.assertEqual(result['pre_reply'], 'CORRECTION_UNVERIFIED')
+        self.assertTrue(result['witness_settled'])
+
+
 if __name__ == '__main__':
     unittest.main()

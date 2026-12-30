@@ -20,6 +20,45 @@ def legacy_paused_host(space):
 
 
 class HostTest(unittest.TestCase):
+    def test_held_correction_rechecked_before_resume(self):
+        from chat_feedback import Notepad, NAME, sha
+        from contextlib import closing
+        with tempfile.TemporaryDirectory() as d:
+            space = Path(d) / 'host'
+            def cli(*args, code=0):
+                r = subprocess.run([sys.executable, '-B', str(ROOT/'local_chat_host.py'),
+                                    '--workspace', str(space), *map(str, args)], text=True, capture_output=True)
+                self.assertEqual(r.returncode, code, r.stderr)
+                return json.loads(r.stderr if code else r.stdout)
+            def send(key, ack, *options):
+                adapter = 'import sys,json;json.load(sys.stdin);print(json.dumps(dict(text="Draft",gate_ack=sys.argv[1])))'
+                return cli('send', '--id', key, '--text', key, *options,
+                           '--backend', sys.executable, '-c', adapter, ack)
+            cli('init')
+            a = send('first', 'NOT_NEEDED', '--criterion', 'Check audience')
+            b = send('private', 'NOT_NEEDED', '--continue-ref', 2)
+            with closing(Notepad(space/'ledger.sqlite', readonly=True)) as n:
+                ident = n.packet(1)['criterion_identity']
+            card = {'criterion': {k: ident[k] for k in ('id','revision','declaration_event_ref')},
+                    'mistake': {'role':'assistant', 'finish_event':a['capture']['finish_event'],
+                                'id':a['reply_id'], 'quote':'Draft'},
+                    'correction': {'role':'user', 'finish_event':b['capture']['finish_event'],
+                                   'id':'private', 'quote':'private'}}
+            catalog = Path(d)/'catalog'
+            catalog.write_text(json.dumps({'schema':'pre-reply/v2', 'cards':{'c':card}}))
+            hold = send('held', 'NEEDED', '--continue-ref', 2, '--require-correction',
+                        '--catalog', catalog, '--key', 'c')
+            self.assertEqual(hold['pre_reply'], 'SOURCE_VERIFIED')
+            draft = cli('held-draft', '--id', 'held')
+            with closing(Notepad(space/'ledger.sqlite')) as n:
+                n.import_action_start(b['capture']['preparation_ref'], NAME,
+                    {'request_id':'private', 'reply_id':a['reply_id'], 'body_sha256':sha('Other')})
+            blocked = cli('resume', '--id', 'held', '--draft-sha256', draft['draft_sha256'],
+                          '--review-source', 'fixture', code=1)
+            self.assertEqual(blocked['status'], 'RESUME_BLOCKED')
+            self.assertIn('correction receipt unverified', blocked['reason'])
+            self.assertEqual(cli('read', '--id', 'held')['status'], 'NOT_PUBLISHED')
+
     def test_resume_checks_committed_revision_and_release_not_abandoned_attempts(self):
         from chat_feedback import Notepad
         for change in ('revise','release','replace'):

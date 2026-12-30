@@ -1,7 +1,8 @@
 # Temporal Notepad Tracer
 
 [Start here](START_HERE.md) for the single offline installation and recovery path.
-The accepted release [`consolidation-20261229-c3`](../Temporal-Notepad-Tracer-consolidation-20261229-c3.zip) builds on published R2/R5a C2.
+The accepted release [`c3-repairs-138-r3`](../Temporal-Notepad-Tracer-c3-repairs-138-r3.zip) builds on [Consolidation C3](../Temporal-Notepad-Tracer-consolidation-20261229-c3.zip).
+The portable files retain the candidate label used during testing. The [release record](verification/C3_REPAIRS_R3.md) identifies the published bytes.
 The objective is better judgment and reasoning continuity through environmental
 feedback. Operational evidence cannot establish cognitive effects or operator effort.
 
@@ -15,7 +16,7 @@ python3 -B install.py install --destination /chosen/path/tracer-run
 - [Owners](policy/), [research](runtime/research/), [reference material](reference/) and [dependencies](DEPENDENCIES.md).
 - [Historical installation and pending-turn recovery](START_HERE.md#continuing-a-historical-installation).
 - [R2/R5a C2 archive](../Temporal-Notepad-Tracer-R2-R5a-C2-20261228.zip), [r11 and earlier downloads](dist/README.md), [release history](history/README.md) and [predecessor paths](../archive/README.md).
-- [Release verification and recovery](verification/CONSOLIDATION_20261229_C3.md) and [manifest](../manifest.json).
+- [Release verification and recovery](verification/C3_REPAIRS_R3.md) and [manifest](../manifest.json).
 
 The optional [observed-history adapter](candidates/OBSERVED_HISTORY_RECONCILIATION.md)
 requires an authorized caller. Repository-specific extensions remain separate.

@@ -14,4 +14,17 @@ correction, attempted publication and observed outcome.
 2. **Compare before a consequential reply or action.** Record the criterion actually answered by the proposed and selected response, the source in the prepared view, and the disposition with its reason. If a material distinction remains unresolved, hold the dependent action and record why. Same/different is reviewer-reported, not a semantic verdict. Routine capture needs no new ceremony.
 3. **Close.** Preserve the actual reply or action. Read back capture, reviewed-text match, criterion comparison, and timing separately. A started action is not a verified result. Missing comparison stays unassessed; missing or late host timing is not proof of pre-send review. A criterion declared at closure cannot justify an earlier action.
 
+When a revision cites a correction excerpt, the bridge checks its supporting
+receipt again in the closure transaction. A dispute preserves the observed
+reply and historical review, records `INSUFFICIENT_EVIDENCE` and leaves the
+prior criterion in force. A matched reply alone cannot establish adoption.
+Check the declaration and decision in the finish event.
+
+A later dispute leaves an installed revision in place. Check current state,
+resume or the current packet for `REVIEW_PROVENANCE_UNRESOLVED`. Historical
+packets retain the evidence boundary of their preparation. A qualified keep
+of the exact revision can supply a new support reference. Each cited excerpt
+must still qualify. An independently selected source can support a revision
+or keep even when an unused correction on the same preparation is disputed.
+
 A prior note is recoverable, not automatically exposed. Supplied inputs are not relevance decisions. Preserve original source bytes and never infer source absence from a partial view. Capture does not need a criterion; it does not establish one.
