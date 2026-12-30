@@ -196,7 +196,9 @@ def projected_packet(events, prep):
     output = {**packet, 'criterion_identity': binding} if binding else dict(packet)
     from evidence_authority import selection, criterion_provenance
     output['criterion_selection'] = selection(prep)
-    output['criterion_provenance'] = criterion_provenance(events[:prep['seq']], criterion_anchor(prep, packet.get('prior_criterion')))
+    # Current packets see later disputes. Historical callers pass only the
+    # preparation prefix. The selected evidence below stays prefix-bound.
+    output['criterion_provenance'] = criterion_provenance(events, criterion_anchor(prep, packet.get('prior_criterion')))
     # Historical validation stays available through event/raw-event; don't surface old prompts.
     output.pop('epistemic_gate', None)
     output.pop('kernel', None)
@@ -497,7 +499,7 @@ def projection_source(events, ref):
     return cycle_source(events, ref)
 
 
-def criterion_projection(prefix, prep, governing, refs, correction=None, *, schema=2):
+def criterion_projection(prefix, prep, governing, refs, correction=None, *, schema=2, replay=False):
     # Bind a prepared view; never invent a criterion, historical selection or use.
     check(isinstance(refs, list), 'projection sources must be a list')
     anchor = criterion_anchor(prep, governing)
@@ -520,11 +522,11 @@ def criterion_projection(prefix, prep, governing, refs, correction=None, *, sche
             'history_selection': ('EXPLICIT' if refs or feedback or cycles else 'NOT_RECORDED'),
             'semantic_relevance': 'NOT_EVALUATED', 'provider_use': 'UNKNOWN'}
     if schema == 2:
-        record['correction'] = check_correction(prefix, record['criterion_identity'], correction)
+        record['correction'] = check_correction(prefix, record['criterion_identity'], correction, replay=replay)
     return record
 
 
-def check_correction(prefix, governing, card):
+def check_correction(prefix, governing, card, *, replay=False):
     if card is None:
         return None
     check(isinstance(card, dict) and set(card) == {'criterion','mistake','correction'},
@@ -532,26 +534,15 @@ def check_correction(prefix, governing, card):
     expected = {k: governing[k] for k in ('id','revision','declaration_event_ref')} if governing else None
     check(expected is not None and same_record(expected, card['criterion']),
           'correction does not match governing criterion revision')
-    from integrations.pre_reply.pre_reply import verify
-    class PrefixReader:
-        # Reuse the existing verifier over already replayed records, not a second database or live catalog.
-        def execute(self, sql, params):
-            if sql == 'SELECT body FROM events WHERE seq=?':
-                i, = params
-                if 0 < i <= len(prefix):
-                    return [(encode(prefix[i-1]),)]
-                return []
-            if sql == 'SELECT seq,body FROM events WHERE seq>? AND seq<? ORDER BY seq':
-                start, end = params
-                return iter((e['seq'], encode(e)) for e in prefix[start:end-1])
-            raise AssertionError('unexpected correction query')
-    reader = PrefixReader()
+    from integrations.pre_reply.pre_reply import verify_record
     a, b = card['mistake'], card['correction']
     check(a['role'] == 'assistant' and b['role'] == 'user' and a['finish_event'] < b['finish_event'],
           'correction must follow the mistaken reply')
+    # Replay retains C3's source relation. Current use must also qualify the
+    # occurrence against all claims, including those outside this pair.
     return {'criterion': expected,
-            'mistake': verify(reader, a, len(prefix)),
-            'correction': verify(reader, b, len(prefix))}
+            'mistake': verify_record(prefix, a, len(prefix), replay=replay),
+            'correction': verify_record(prefix, b, len(prefix), replay=replay)}
 
 
 def select_correction(path, key):
@@ -975,7 +966,7 @@ class Notepad:
                               'invalid historical projection marker')
                     check(same_record(actual, criterion_projection(events[:expected_seq-1], e, prior,
                                                                     p['historical_sources'], p.get('correction'),
-                                                                    schema=schema)),
+                                                                    schema=schema, replay=True)),
                           'invalid criterion projection')
                 prepared, pending, closure = e, True, None
                 prepared_prior = historical(e) if version == '0.1' or e.get('declaration', {}).get('status') != 'NO_NEW_DECLARATION' else prior
@@ -1172,7 +1163,9 @@ class Notepad:
             prep = self.event(ref)
             return projected_packet(events + [prep], prep)
 
-    def finish(self, turn, response, current=KEEP, *, decisions=None, operational_claims=None, next_inference_note=None, revise_criterion_ref=None):
+    def finish(self, turn, response, current=KEEP, *, decisions=None, operational_claims=None,
+               next_inference_note=None, revise_criterion_ref=None, target_ref=None,
+               _resolve_declaration=None):
         positive_int(turn, 'invalid turn')
         check(isinstance(response, str), 'visible response text required')
         with self.atomic():
@@ -1180,6 +1173,15 @@ class Notepad:
             check(s['pending'] and s['turn'] == turn, 'wrong/no pending turn')
             events = self.history()
             prepared = self._replay(events)[0]
+            if target_ref is not None:
+                check(positive_int(target_ref, 'invalid target reference') == prepared['seq'],
+                      'target reference differs from pending preparation')
+            if _resolve_declaration is not None:
+                # The bridge owns qualification. Give it the locked snapshot used
+                # for this append, after verifying the exact pending preparation.
+                check(target_ref is not None and current is KEEP and decisions is None
+                      and revise_criterion_ref is None, 'conflicting closure inputs')
+                current, decisions, revise_criterion_ref = _resolve_declaration(events, prepared)
             binding = decision_binding(events, prepared, [] if decisions is None else decisions)
             claims = [] if operational_claims is None else operational_claims
             boundary = operational_boundary(events, prepared, claims)
@@ -1317,12 +1319,18 @@ class Notepad:
         self._replay(events)
         return feedback_view(events, seq, index)
 
-    def packet(self, turn=None):
+    def packet(self, turn=None, *, expected_pending_ref=None):
         if turn is None:
             events = self.history()
             prepared, _, _, _, pending, _ = self._replay(events)
             check(pending, 'no pending turn; select --turn for historical packet')
+            if expected_pending_ref is not None:
+                check(positive_int(expected_pending_ref, 'invalid pending reference') == prepared['seq'],
+                      'review target differs from pending preparation')
+            from evidence_authority import require_correction_receipt
+            require_correction_receipt(events, prepared.get('criterion_projection', {}).get('correction'))
             return projected_packet(events, prepared)
+        check(expected_pending_ref is None, 'historical packet cannot verify a pending reference')
         positive_int(turn, 'invalid turn')
         # Only read and validate the history through the selected preparation.
         # A historical read is not a check of current state or the rest of the run.
@@ -1347,6 +1355,7 @@ def main():
     a.add_argument('--recover-sequence', '--recover-cycle', dest='recover_cycle', action='append', type=int, default=[])
     b = sub.add_parser('finish'); b.add_argument('--turn', type=int, required=True); b.add_argument('--response', required=True); b.add_argument('--decisions', help='JSON decision evidence reports')
     b.add_argument('--operational-claims', help='JSON list of exact local execution observation objects')
+    b.add_argument('--target-ref', type=int, help='require this exact pending preparation at commit')
     b.add_argument('--next-inference-note', help='UTF-8 note file for the next preparation')
     a.add_argument('--continue-criterion', type=int)
     a.add_argument('--projection-source', action='append', default=[], metavar='SEQ[:BLOCK_ID]')
@@ -1386,7 +1395,13 @@ def main():
                         recover=selections, cycles=a.recover_cycle, academic_urls=a.academic_url, revise_criterion_ref=a.revise_criterion_ref, continue_criterion_ref=a.continue_criterion,
                         projection_sources=[projection_ref(x) for x in a.projection_source],
                         correction_card=select_correction(a.correction_catalog, a.correction_key))
-        elif a.cmd == 'finish': out=n.finish(a.turn,Path(a.response).read_bytes().decode('utf-8'),None if a.release else a.criterion, decisions=decode_json(Path(a.decisions).read_text(encoding='utf-8')) if a.decisions else None, operational_claims=decode_json(Path(a.operational_claims).read_text(encoding='utf-8')) if a.operational_claims else None, next_inference_note=Path(a.next_inference_note).read_bytes().decode('utf-8') if a.next_inference_note is not None else None, revise_criterion_ref=a.revise_criterion_ref)
+        elif a.cmd == 'finish':
+            out=n.finish(a.turn, Path(a.response).read_bytes().decode('utf-8'),
+                         None if a.release else a.criterion, target_ref=a.target_ref,
+                         decisions=decode_json(Path(a.decisions).read_text(encoding='utf-8')) if a.decisions else None,
+                         operational_claims=decode_json(Path(a.operational_claims).read_text(encoding='utf-8')) if a.operational_claims else None,
+                         next_inference_note=Path(a.next_inference_note).read_bytes().decode('utf-8') if a.next_inference_note is not None else None,
+                         revise_criterion_ref=a.revise_criterion_ref)
         elif a.cmd == 'abort': n.abort(a.turn,a.reason, decisions=decode_json(Path(a.decisions).read_text(encoding='utf-8')) if a.decisions else None, operational_claims=decode_json(Path(a.operational_claims).read_text(encoding='utf-8')) if a.operational_claims else None, next_inference_note=Path(a.next_inference_note).read_bytes().decode('utf-8') if a.next_inference_note is not None else None); out=n.state()
         elif a.cmd == 'run-action':
             out=n.run_action(a.target_ref, decode_json(Path(a.argv).read_text(encoding='utf-8')),

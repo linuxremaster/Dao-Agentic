@@ -1,6 +1,6 @@
 # Current dependency and operation map
 
-Accepted release `consolidation-20261229-c3`. All portable inputs are in
+Accepted release `c3-repairs-138-r3`. All portable inputs are in
 this folder. Python 3.11+ with SQLite and Bash for the launcher. Linux for the
 owned host. The [reference tokenizer](TOKEN_ACCOUNTING.md) is optional.
 

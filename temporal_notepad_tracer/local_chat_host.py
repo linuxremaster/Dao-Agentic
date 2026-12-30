@@ -16,7 +16,7 @@ from time import perf_counter_ns
 import uuid
 
 from owned_chat_hooks import ChatHooks, GATE_HOLD_REASON, OutputBlocked, ROOT, VisibleReply
-from chat_feedback import Notepad, preparation
+from chat_feedback import Notepad, preparation, authority
 from capture_window import audit
 
 from turn_collector import LOCAL_GATE_RESUME, snapshot
@@ -395,6 +395,11 @@ def validate_hold(n, request_id, hold, *, reject_revised):
         raise ResumeBlocked('original turn is not closed as a gate hold')
     p = prep.get('criterion_projection', {})
     criterion = p.get('criterion_identity')
+    if reject_revised and p.get('correction') is not None:
+        try:
+            authority.require_correction_receipt(events, p['correction'])
+        except ValueError as exc:
+            raise ResumeBlocked(str(exc)) from exc
     if reject_revised and criterion is not None:
         # Replay above validates every transition. A begin declaration is
         # governing only if its turn finishes without a superseding finish

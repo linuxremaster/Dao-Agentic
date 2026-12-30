@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """Local capture wrapper for Muse's Tracer sandbox.
 
-Uses existing checkpoint/run-action records. Does not import runtime modules,
-so it does not create runtime/__pycache__. It records local mechanics only;
+Uses existing checkpoint/run-action records. The read-only review uses the
+core reader in the same SQLite snapshot. It records local mechanics only;
 provider delivery, packet use, and operative reasons remain NOT ESTABLISHED.
 """
-import argparse, base64, hashlib, json, os, shutil, sqlite3, subprocess, sys, tempfile
+import argparse, base64, hashlib, json, os, shutil, subprocess, sys, tempfile
+from contextlib import closing
 from pathlib import Path
 from datetime import datetime, timezone
 
-CAPTURE_REVISION = 3
+sys.dont_write_bytecode = True
+CAPTURE_REVISION = 5
 
 def _root():
     if os.environ.get('TRACER_ROOT'): return Path(os.environ['TRACER_ROOT']).resolve()
@@ -18,13 +20,16 @@ def _root():
         if (c/'state/operational.sqlite').exists() and ((c/'runtime/notepad.py').exists() or (c/'notepad.py').exists()): return c
     return here
 ROOT = _root()
-DB = Path(os.environ.get('TRACER_DB', ROOT / 'state/operational.sqlite'))
-RECEIPTS = Path(os.environ.get('TRACER_RECEIPTS', ROOT / 'evidence/checkpoint-receipts'))
+DB = Path(os.environ.get('TRACER_DB', ROOT / 'state/operational.sqlite')).resolve()
+RECEIPTS = Path(os.environ.get('TRACER_RECEIPTS', ROOT / 'evidence/checkpoint-receipts')).resolve()
 def _first(*paths):
     return next((p for p in paths if p.exists()), paths[0])
 CHECKPOINT = _first(ROOT/'runtime/integrations/recovery_checkpoint/checkpoint.py', ROOT/'integrations/recovery_checkpoint/checkpoint.py', Path(__file__).resolve().parent/'integrations/recovery_checkpoint/checkpoint.py')
 NOTEPAD = _first(ROOT/'runtime/notepad.py', ROOT/'notepad.py', Path(__file__).resolve().parent/'notepad.py')
 ENV = {**os.environ, 'PYTHONDONTWRITEBYTECODE': '1'}
+for key, path in [('TRACER_DB', DB), ('TRACER_RECEIPTS', RECEIPTS), ('TRACER_ROOT', ROOT)]:
+    if key in ENV:
+        ENV[key] = str(path)
 
 def run(argv, *, capture=True):
     return subprocess.run(argv, cwd=ROOT, env=ENV, text=True,
@@ -50,10 +55,6 @@ def copy_readback(source, destination):
     except BaseException:
         Path(destination).unlink(missing_ok=True)
         raise
-
-def last_event():
-    with sqlite3.connect(DB.resolve().as_uri() + '?mode=ro', uri=True) as c:
-        return c.execute('select max(seq) from events').fetchone()[0]
 
 def digest(x):
     raw = json.dumps(x, ensure_ascii=True, sort_keys=True, separators=(',', ':'), allow_nan=False).encode()
@@ -83,7 +84,12 @@ def claims(target_ref):
 
 def review_read(target_ref, draft_ref, source_refs):
     """Read exact recorded draft/request before a manual review. No judgment or writes."""
-    with sqlite3.connect(DB.resolve().as_uri() + '?mode=ro', uri=True) as c:
+    runtime = str(NOTEPAD.parent)
+    if runtime not in sys.path:
+        sys.path.insert(0, runtime)
+    from notepad import Notepad
+    with closing(Notepad(DB, readonly=True)) as n:
+        c = n.db
         c.execute("PRAGMA query_only=ON")
         c.execute("BEGIN")
         rows=c.execute("SELECT seq,CAST(body AS BLOB) FROM events ORDER BY seq").fetchall()
@@ -117,11 +123,22 @@ def review_read(target_ref, draft_ref, source_refs):
                record(i).get("turn")==b["turn"] for i in raw if i>target_ref):
             raise ValueError("manual pre-send read requires pending turn")
         draft=base64.b64decode(a["result"]["stdout_base64"],validate=True)
-        packet=json.loads(checked([sys.executable, "-B", str(NOTEPAD), "--db", str(DB),
-                                   "packet", "--turn", str(b["turn"])]).stdout)
+        # The pending event identifies the turn even when r11 stored no projection.
+        packet = n.packet(expected_pending_ref=target_ref)
+        projection = packet['criterion_projection']
+        if packet['turn'] != b['turn']:
+            raise ValueError("review target differs from pending preparation")
+        if 'criterion_projection' in b:
+            through = projection.get('history_through_event')
+            if type(through) is not int or through != target_ref - 1:
+                raise ValueError("review projection differs from pending preparation")
+        elif projection.get('status') != 'PREPARATION_NOT_BOUND':
+            raise ValueError("unexpected binding for historical preparation")
         context=packet["context"]
         return {"mode":"MANUAL_PRE_SEND_READ","turn":b["turn"],"preparation":stamped(target_ref),
                 "context":context,
+                "current_purpose":packet.get("current_purpose"),
+                "purpose_declaration":packet.get("purpose_declaration"),
                 "criterion_projection": packet.get("criterion_projection"),
                 "previous_inference":packet.get("previous_inference"),
                 "draft_start":stamped(a["start_ref"]),"draft_result":stamped(draft_ref),
@@ -145,6 +162,12 @@ def main():
     q = s.add_parser("review-read"); q.add_argument("--target-ref", type=int, required=True); q.add_argument("--draft-ref", type=int, required=True); q.add_argument("--source-ref", type=int, action="append", default=[])
     q = s.add_parser('snapshot'); q.add_argument('--output', required=True); q.add_argument('--restore-to')
     a = p.parse_args()
+    # Resolve user-supplied files in the caller's directory before entering ROOT.
+    # The action command itself still runs in the installation root.
+    for key in ('context', 'correction_catalog', 'criterion_observation', 'response',
+                'decisions', 'next_inference_note', 'restore_to'):
+        if getattr(a, key, None) is not None:
+            setattr(a, key, str(Path(getattr(a, key)).absolute()))
 
     if a.cmd == 'status':
         r = checked([sys.executable, '-B', str(CHECKPOINT), '--db', str(DB), '--receipts', str(RECEIPTS), 'status'])
@@ -161,9 +184,14 @@ def main():
             selection += ['--projection-source', ref]
         r = checked([sys.executable, '-B', str(CHECKPOINT), '--db', str(DB), '--receipts', str(RECEIPTS), 'run', 'begin',
                      '--context', a.context, '--purpose', a.purpose, '--purpose-source', a.purpose_source, *selection])
-        Path(a.packet_out).write_text(r.stdout, encoding='utf-8')
         packet = json.loads(r.stdout)
-        print(json.dumps({'turn': packet['turn'], 'begin_ref': last_event(), 'packet': a.packet_out}, indent=2))
+        ref = packet['criterion_projection']['history_through_event'] + 1
+        try:
+            Path(a.packet_out).write_text(r.stdout, encoding='utf-8')
+        except OSError as exc:
+            p.error(f"turn {packet['turn']} prepared at event {ref}, packet export failed: {exc}. "
+                    f"Recover with tracer packet using TRACER_DB={DB}")
+        print(json.dumps({'turn': packet['turn'], 'begin_ref': ref, 'packet': a.packet_out}, indent=2))
     elif a.cmd == 'action':
         argv = a.argv[1:] if a.argv[:1] == ['--'] else a.argv
         if not argv:
@@ -187,10 +215,12 @@ def main():
             Path(a.out).write_text(text, encoding='utf-8')
         print(text, end='')
     elif a.cmd == 'finish':
+        facts = claims(a.target_ref)
         with tempfile.NamedTemporaryFile('w', suffix='.json', delete=False, encoding='utf-8') as f:
-            json.dump(claims(a.target_ref), f); claims_path = f.name
+            json.dump(facts, f); claims_path = f.name
         argv = [sys.executable, '-B', str(CHECKPOINT), '--db', str(DB), '--receipts', str(RECEIPTS), 'run', 'finish',
-                '--turn', str(a.turn), '--response', a.response, '--operational-claims', claims_path,
+                '--turn', str(a.turn), '--target-ref', str(a.target_ref),
+                '--response', a.response, '--operational-claims', claims_path,
                 '--next-inference-note', a.next_inference_note]
         if a.decisions:
             argv += ['--decisions', a.decisions]

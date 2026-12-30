@@ -162,4 +162,174 @@ class C2Review(unittest.TestCase):
                     self.assertIn(window,('TURN_WINDOW_MATCH','MATCH_TIMING_UNKNOWN'));self.assertEqual(saved,{'q2'})
 
 
+class CorrectionAdoption(unittest.TestCase):
+    """Historical review, current support and actual capture can differ."""
+    envelope = C2Review.envelope
+    revised = 'Written approval required'
+
+    def setUp(self):
+        fixture.R1.setUp(self)
+        self.body = 'Publish now'
+        self.envelope('r', LATE)
+        self.assertEqual(finish(self.n, self.args)['finish_event'], 5)
+        self.n.begin([dict(id='q2', role='user', content='Require written approval.')],
+                     continue_criterion_ref=2)
+        self.close_turn(2)
+        self.n.begin([dict(id='other', role='user', content='Different question')])
+        self.n.abort(3, 'Unrelated turn')
+        self.prepare(4, 2, card=True)
+        self.assertEqual(self.n.state()['pending_packet_ref'], 12)
+        self.body = 'Wait for written approval.'
+        self.draft = self.root / 'draft'
+        self.draft.write_text(self.body)
+        self.propose(4)
+
+    def prepare(self, turn, ref, card=False):
+        correction = None
+        if card:
+            scope = self.n.state()['active_criterion_identity']
+            correction = {
+                'criterion': {k:scope[k] for k in ('id','revision','declaration_event_ref')},
+                'mistake': dict(finish_event=5, role='assistant', id='r', quote='Publish now'),
+                'correction': dict(finish_event=9, role='user', id='q2', quote='Require written approval.')}
+        return self.n.begin([dict(id=f'q{turn}',role='user',content='Get written approval first.')],
+                            continue_criterion_ref=ref, correction_card=correction)
+
+    def propose(self, turn):
+        dot_propose(self.n, NS(turn=turn, request_id=f'q{turn}', candidate=self.draft))
+
+    def review(self, source=(6,'q2'), turn=4, keep=False):
+        return dot_review(self.n, NS(turn=turn, request_id=f'q{turn}', selected=self.draft,
+            source_event=source[0], source_block=source[1], basis='Check for written approval.',
+            disposition='keep' if keep else 'revise', revised_criterion=None if keep else self.revised,
+            proposed_criterion=self.revised if keep else 'Authorization required', proposed_relationship='same',
+            selected_criterion=self.revised, selected_relationship='same' if keep else 'different'))
+
+    def close_turn(self, turn):
+        self.envelope(f'r{turn}', LATE)
+        args = NS(turn=turn, request_id=f'q{turn}', reply=self.reply, next_inference_note=None)
+        result = finish(self.n, args)
+        self.assertEqual((result['status'],result['receipt_status']), ('MATCH','COMPLETE'))
+        self.assertEqual(self.n.event(result['finish_event'])['response'], self.body)
+        return result
+
+    def dispute(self, db=None):
+        return (db or self.n).import_action_start(10, NAME, dict(
+            request_id='other', reply_id='r', body_sha256=sha('Different observation')))
+
+    def test_dispute_before_review_blocks_excerpt_only(self):
+        self.dispute()
+        before = self.n.history()
+        with self.assertRaisesRegex(ValueError, 'correction receipt unverified'):
+            self.review()
+        self.assertEqual(self.n.history(), before)
+        self.review((12,'q4'))
+        self.close_turn(4)
+        self.assertEqual(self.n.state()['criterion_provenance']['status'], 'REVIEW_QUALIFIED')
+
+    def test_dispute_between_review_and_capture_withholds_revision(self):
+        self.assertEqual(self.review()['review_ref'], 14)
+        self.assertEqual(self.dispute(), 15)
+        before = [self.n.raw_event(i) for i in range(1,16)]
+        with self.assertRaisesRegex(ValueError, 'correction receipt unverified'):
+            self.n.packet()
+        report = self.close_turn(4)
+        self.assertEqual((report['finish_event'],report['criterion_review']), (18,'MATCH'))
+        self.assertEqual(report['review_source_extent']['extent'], 'EXCERPT_ONLY')
+        end = self.n.event(18)
+        self.assertEqual(end['declaration']['status'], 'NO_NEW_DECLARATION')
+        decision, = end['evidence_binding']['decisions']
+        self.assertEqual(decision['status'], 'INSUFFICIENT_EVIDENCE')
+        self.assertIn('correction receipt unverified', decision['rationale'])
+        self.assertEqual([r['event_ref'] for r in decision['evidence']], [13,14,6])
+        self.assertEqual(self.n.state()['active_criterion_identity']['revision'], 1)
+        self.assertEqual(self.close_turn(4), report)
+        self.assertEqual(len(self.n.history()), 18)
+        self.assertEqual(before, [self.n.raw_event(i) for i in range(1,16)])
+
+    def test_dispute_at_transaction_entry_seen_under_write_lock(self):
+        from contextlib import closing, contextmanager
+        from unittest.mock import patch
+        import sqlite3
+        self.review((5,None))
+        atomic = self.n.atomic
+        qualify = au.require_correction_receipt
+        seen = []
+        with closing(fixture.Notepad(self.root/'ledger.sqlite')) as writer:
+            writer.db.execute('PRAGMA busy_timeout=0')
+
+            @contextmanager
+            def race():
+                if len(self.n.history()) == 16:  # reply returned, immediately before finish
+                    self.assertEqual(self.dispute(writer), 17)
+                with atomic():
+                    yield
+
+            def check_locked(events, card):
+                if len(events)==17 and card is not None:
+                    self.assertTrue(self.n.db.in_transaction)
+                    with self.assertRaisesRegex(sqlite3.OperationalError, 'locked'):
+                        writer.db.execute('BEGIN IMMEDIATE')
+                    seen.append(events[-1]['seq'])
+                return qualify(events, card)
+
+            with patch.object(self.n,'atomic',race), patch.object(au,'require_correction_receipt',check_locked):
+                self.close_turn(4)
+        self.assertIn(17, seen)
+        self.assertEqual(self.n.state()['active_criterion_identity']['revision'], 1)
+        self.assertEqual(self.n.event(18)['declaration']['status'], 'NO_NEW_DECLARATION')
+
+    def test_dispute_does_not_veto_independent_revision(self):
+        self.review((12,'q4'))
+        self.dispute()
+        result = self.close_turn(4)
+        self.assertEqual(result['review_source_extent']['extent'], 'BLOCK_OR_RECORD')
+        self.assertEqual(self.n.state()['active_criterion_identity']['revision'], 2)
+        self.assertEqual(self.n.state()['criterion_provenance']['status'], 'REVIEW_QUALIFIED')
+
+    def test_later_dispute_refreshes_current_views_and_allows_new_support(self):
+        self.review((5,None))
+        ref = self.close_turn(4)['finish_event']
+        historical = self.prepare(5,ref)
+        self.assertEqual(historical['criterion_provenance']['status'], 'REVIEW_QUALIFIED')
+        original = [self.n.raw_event(i+1) for i in range(len(self.n.history()))]
+        self.dispute()
+        state = self.n.state()
+        p = state['criterion_provenance']
+        self.assertEqual(state['active_criterion_identity']['revision'], 2)
+        self.assertEqual(p['status'], 'REVIEW_PROVENANCE_UNRESOLVED')
+        self.assertEqual(p['review_status'], 'QUALIFIED')
+        self.assertTrue(p['requires_current_disposition_when_load_bearing'])
+        self.assertIn('correction receipt unverified', p['reason'])
+        self.assertEqual(self.n.resume()['criterion_provenance'], p)
+        self.assertEqual(self.n.packet()['criterion_provenance'], p)
+        self.assertEqual(self.n.packet()['criterion_projection']['criterion_provenance'], p)
+        self.assertEqual(self.n.packet(5), historical)
+        self.propose(5)
+        renewed = self.review((state['pending_packet_ref'],'q5'),5,keep=True)
+        self.close_turn(5)
+        support = self.n.state()['criterion_provenance']
+        self.assertEqual(support['status'], 'CURRENT_KEEP_REPORTED')
+        self.assertEqual(support['support_ref'], renewed['review_ref'])
+        self.assertEqual(self.n.state()['active_criterion_identity']['revision'], 2)
+        self.assertEqual(original, [self.n.raw_event(i+1) for i in range(len(original))])
+
+    def test_disputed_keep_cannot_requalify_but_later_clean_keep_can(self):
+        self.review()
+        ref = self.close_turn(4)['finish_event']
+        self.prepare(5,ref,card=True)
+        self.propose(5)
+        self.review(turn=5,keep=True)
+        self.close_turn(5)
+        self.assertEqual(self.n.state()['criterion_provenance']['status'], 'CURRENT_KEEP_REPORTED')
+        self.dispute()
+        self.assertEqual(self.n.state()['criterion_provenance']['status'], 'REVIEW_PROVENANCE_UNRESOLVED')
+        packet = self.prepare(6,ref)
+        self.assertEqual(packet['criterion_provenance']['status'], 'REVIEW_PROVENANCE_UNRESOLVED')
+        self.propose(6)
+        current = self.review((self.n.state()['pending_packet_ref'],'q6'),6,keep=True)
+        self.close_turn(6)
+        self.assertEqual(self.n.state()['criterion_provenance']['support_ref'], current['review_ref'])
+
+
 if __name__=='__main__':unittest.main()

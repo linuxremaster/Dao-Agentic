@@ -87,7 +87,7 @@ def reconcile(root, run="demo", ledger=None):
                 raise ValueError("mismatched receipt run")
             saved = {row[0] for row in rows}
             evidence = "available"
-    except (sqlite3.Error, ValueError, KeyError, TypeError, AttributeError):
+    except (sqlite3.Error, ValueError, KeyError, TypeError, AttributeError, IndexError):
         saved = set()
         evidence = "unknown_receipts"
 
@@ -104,34 +104,59 @@ def reconcile(root, run="demo", ledger=None):
     ], "turns": turns, "witness_epoch": {key: epoch for key, _, epoch in seen}}
 
 
-def verified_ledger_receipts(path, witnessed, *, uncertain=None):
-    # Read only independently witnessed IDs. No criterion is needed to record a turn.
+def ledger_receipts(path, observed):
+    """Classify the supplied IDs against one validated, read-only history.
+
+    Keep the entire ledger in scope for competing claims. Never derive the
+    denominator from it. Both reports use the same receipt authority.
+    """
     import sys
-    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    runtime = str(Path(__file__).resolve().parents[2])
+    if runtime not in sys.path:
+        sys.path.insert(0, runtime)
     from notepad import Notepad
     import evidence_authority as authority
-    n = Notepad(path, readonly=True)
-    try:
+
+    with closing(Notepad(path, readonly=True)) as n:
         events = n.history()
+        if not events:
+            return 0, {}
         n._replay(events)
-    finally:
-        n.close()
-    eligible=set();by_request={}
+    by_request = {}
     for e in events:
-        if e['kind']!='begin':continue
-        try:req=authority.request(e)
-        except (ValueError,KeyError,TypeError,IndexError):continue
-        if req in witnessed:by_request.setdefault(req,[]).append(e)
-    for req,preps in by_request.items():
-        if len(preps)!=1:
-            if uncertain is not None:uncertain.add(req)
+        if e['kind'] != 'begin':
             continue
-        p=preps[0];ends=authority.closures(events,p)
-        body=ends[0]['response'] if len(ends)==1 and ends[0]['kind']=='finish' else None
-        rec=authority.receipt(events,p,body=body)
-        if rec['status']=='COMPLETE':eligible.add(req)
-        elif rec['status']=='INVALID' and uncertain is not None:uncertain.add(req)
-    return eligible
+        try:
+            req = authority.request(e)
+        except (ValueError, KeyError, TypeError, IndexError):
+            continue
+        if req in observed:
+            by_request.setdefault(req, []).append(e)
+
+    receipts = {}
+    for req, preps in by_request.items():
+        if len(preps) != 1:
+            receipts[req] = ('INVALID', None)
+            continue
+        rec = authority.receipt(events, preps[0])
+        finish = rec['closure']['seq'] if rec['status'] == 'COMPLETE' else None
+        receipts[req] = (rec['status'], finish)
+    # A stray mention is not ownership. Do not infer a definite miss from it.
+    for start, _ in authority.pairs(events, authority.RECEIPT):
+        args = start['action']['arguments']
+        req = args.get('request_id') if isinstance(args, dict) else None
+        if isinstance(req, str) and req in observed:
+            receipts.setdefault(req, ('UNBOUND', None))
+    return events[-1]['seq'], receipts
+
+
+def verified_ledger_receipts(path, witnessed, *, uncertain=None):
+    tail, receipts = ledger_receipts(path, witnessed)
+    if not tail:
+        raise ValueError('ledger has no initialization event')
+    if uncertain is not None:
+        uncertain.update(req for req, (status, _) in receipts.items() if status == 'INVALID')
+    return {req for req, (status, _) in receipts.items() if status == 'COMPLETE'}
 
 
 DEMO = [
