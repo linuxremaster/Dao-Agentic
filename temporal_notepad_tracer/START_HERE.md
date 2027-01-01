@@ -1,11 +1,12 @@
 # Temporal Notepad Tracer
 
-**Repair candidate `c3-repairs-138-r3`** • core/event format 0.6.13
+**Repair candidate `c3-repairs-140-c4`** • core/event format 0.6.13
 • Python 3.11+ with SQLite • Linux for the owned host. Use this single folder
 for installation, operation and private recovery. Existing installations keep
 their own matching installers.
 
-This candidate builds on consolidation-20261229-c3. See the [repair checks](AUDIT.md)
+This offline candidate builds on accepted c3-repairs-138-r3.
+Use disposable copies for independent retest. Mandatory review and promotion remain on hold. See the [repair checks](AUDIT.md)
 for receipt qualification, preparation binding, manual review and revision
 adoption. Use a fresh destination. The owned host acknowledgment protocol is unchanged.
 
@@ -130,3 +131,18 @@ A verified workspace backup enrolls newly archived entries into the selected liv
 Restoring a workspace archive reuses its verified plan. A legacy/core-only restore without a plan leaves workspace planning unverified instead of treating the files that happened to restore as a complete new baseline. Core-only backup remains available without a plan.
 
 Optional token accounting: [setup, scope and totals](TOKEN_ACCOUNTING.md).
+
+## Reviewing older evidence in this offline candidate
+
+A pending correction can still appear in its historical packet even when
+its current receipt lacks a verified identity. Inspect `packet --turn N`
+and `raw-event --seq N` alongside the original host input. An installed
+revision can remain in place with unresolved support. An independently
+supported source can still qualify. The passive meter may report
+`unknown` where a settled witness says `gap`. Neither establishes
+that a reply was absent.
+
+After a disposable backup, check the package revision in
+`snapshot/metadata.json` and compare the archived files with the source
+inventory. Verify the restored pending state before any continuation.
+Follow [the audit procedure](AUDIT.md) using synthetic data only.

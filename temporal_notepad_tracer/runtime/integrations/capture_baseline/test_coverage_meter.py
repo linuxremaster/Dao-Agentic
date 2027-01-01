@@ -47,7 +47,7 @@ class MeterTest(unittest.TestCase):
             {'request_id': USER, 'reply_id': 'reply', 'body_sha256': digest})
         self.n.import_action_result(ref, 'RETURNED',
             {'message_id': 'reply' if match else 'other', 'body_sha256': digest})
-        self.n.finish(1, 'PRIVATE FIXTURE')
+        self.n.finish(1, 'PRIVATE FIXTURE', _observed_reply_id='reply')
 
     def test_exact_bound_receipt_and_gap(self):
         self.begin()

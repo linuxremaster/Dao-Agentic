@@ -1,6 +1,44 @@
 # Distribution audit
 
-## C3 repair candidate
+## Offline retest of c3-repairs-140-c4
+
+Run the existing groups separately from the added controls.
+Run `python3 -B -m unittest -v test_repair140 test_140_controls` from
+the extracted root. Standard output contains synthetic observations.
+Run `python3 -B -m unittest -v test_140_c2` separately for optional
+time, portable identity, scope, retry and reopened state.
+Run `python3 -B -m unittest -v test_140_c3` for conflicting reply IDs,
+both event orders, already returned receipts and historical ambiguity.
+Run `python3 -B -m unittest -v test_140_c4` for bound portable denials,
+malformed controls, recovery and distribution identity. The verification
+archive includes both core orders and the actual R3 compatibility path.
+After restoring a disposable snapshot, rerun the four added suites above
+from the restored root. Compare every packaged file with its original
+digest and check `snapshot/metadata.json` for `c3-repairs-140-c4`. A
+regenerated manifest alone can conceal an omitted test.
+
+Compare the same reply ID on two preparations against two distinct IDs.
+Check each original envelope, the alternate receipt ID, repeated finish,
+current support after reopen and the next preparation. Inspect the stored
+declaration as well as the returned status. A conflicting reply must never
+authorize a revision or keep. Verify that a later independent review still
+works. For synthetic positive coverage and excerpt fixtures, record the
+observed reply ID explicitly. The old unmarked variant is tested separately.
+
+C1's badTimeType assertion expected a park. A single malformed optional
+clock leaves room, direct parent, ID and text unambiguous. C2 checks one
+verified capture, unverified timing and revision 1 in that case.
+Duplicate JSON keys, non-finite numbers and invalid required fields
+still cannot qualify a reply.
+The verification kit supplies the R3 comparator and historical ledger checks.
+
+Positive fixtures now place the reported send after review and before receipt.
+Repeat observations keep that instant. A distant future date still exercises
+the negative path. Inspect the committed declaration, current support and next
+preparation even when readback matches. A dispute can remove support without
+removing an installed revision. A later timely keep must have its own support.
+
+## Earlier repair controls
 
 Run `python3 -B -m unittest test_owned_chat_hooks.OccurrenceTest test_local_chat_host.HostTest.test_held_correction_rechecked_before_resume`
 and `python3 -B -m unittest discover -s runtime -p test_local_capture.py`.

@@ -35,3 +35,42 @@ readback is unavailable, leave the reply unresolved or park it. The manual
 bridge checks supplied host evidence; it cannot independently obtain the
 native chat event or distinguish a fabricated host envelope from authentic
 readback. Native Dot/MCP automatic capture remains unconfigured.
+
+## Offline candidate c3-repairs-140-c4
+
+Use untouched UTF-8 host JSON. Duplicate keys anywhere, non-finite numbers,
+conflicting envelopes and invalid required fields cannot earn capture credit.
+A v3 ticket identifies an exact event prefix. The preparation independently
+records room, request ID, text digest and source digests. A supplied
+`--request` must agree with the original decoded record. Omit it when the
+original is already bound. Do not edit a ticket to correct the room. A ticket
+or original conflict leaves the ledger unchanged. Retry with the original
+ticket and verified visible message or use explicit park with that ticket.
+An unbound v1 or v2 ticket stays unbound after prefix migration. Preserve it
+for inspection or parking. A supplied room cannot establish missing history.
+
+The writing commands retain private input bytes under
+`evidence/imports/<sha256>.bin` beside the ledger (one level above a
+`state/` directory). Use `source_digests` to recover exact bytes, verify
+their hashes and preserve ambiguous originals. Keep this directory private
+with the corresponding state. Obtain an authoritative readback if a record
+is ambiguous. Do not resend an existing reply. Read-only collection leaves
+files in their original store.
+
+On after or recover, `--send-receipt send.json` and
+`--accounting usage.json` are independent optional reports. Check
+`evidence_index.steps` for each result. An invalid optional report can be
+inspected separately without losing a verified capture or repeating the send.
+See [turn evidence](TURN_COLLECTOR.md) for the accepted shapes.
+
+An otherwise bound reply with one unusable optional `sent_at` still closes.
+Read `review_timing` and `review_timing_reason` separately from MATCH.
+INVALID_OPTIONAL_SEND_TIME blocks timing credit for revision or later keep.
+Missing time stays unverified without a recorded clock. A retry cannot
+supply an absent original time. Keep the private bytes and do not resend
+or edit the visible reply. A valid parked recovery stays retrospective.
+
+If a reply ID occurs under competing requests, retain the original
+envelopes and inspect the recorded closures. A targeted retry can identify
+its own recorded finish while standalone lookup reports AMBIGUOUS.
+Neither result restores support. Do not resend to resolve ambiguity.

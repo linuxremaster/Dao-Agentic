@@ -7,11 +7,11 @@ Candidate [Dao Agentic Constitution v0.1](Dao-Agentic-Constitution.md) and [retr
 Candidate alignment requirements for humans and AI: [Reciprocal alignment specification v0.1](Dao-Reciprocal-Alignment-Specification.md) (not runtime policy or a validation claim).
 
 Use the single [operational tree](temporal_notepad_tracer/START_HERE.md) at
-`temporal_notepad_tracer/` for the accepted release `c3-repairs-138-r3`.
-[Download R3](Temporal-Notepad-Tracer-c3-repairs-138-r3.zip) or [verify the release](temporal_notepad_tracer/verification/C3_REPAIRS_R3.md).
+`temporal_notepad_tracer/` for the accepted release `c3-repairs-140-c4`.
+[Download C4](Temporal-Notepad-Tracer-c3-repairs-140-c4.zip) or [verify the release](temporal_notepad_tracer/verification/C3_REPAIRS_C4.md).
 See [pre-action review and recovery](temporal_notepad_tracer/START_HERE.md),
 [dependencies](temporal_notepad_tracer/DEPENDENCIES.md) and [manifest](manifest.json).
-Keep [Consolidation C3](Temporal-Notepad-Tracer-consolidation-20261229-c3.zip), [R2/R5a C2](Temporal-Notepad-Tracer-R2-R5a-C2-20261228.zip) and
+Keep the [accepted R3 baseline](Temporal-Notepad-Tracer-c3-repairs-138-r3.zip), [Consolidation C3](Temporal-Notepad-Tracer-consolidation-20261229-c3.zip), [R2/R5a C2](Temporal-Notepad-Tracer-R2-R5a-C2-20261228.zip) and
 [r11](temporal_notepad_tracer/dist/README.md) for exact historical recovery.
 
 Optional [observed-history reconciliation and timing adapter](temporal_notepad_tracer/candidates/OBSERVED_HISTORY_RECONCILIATION.md) is separately tested and requires an authorized caller.

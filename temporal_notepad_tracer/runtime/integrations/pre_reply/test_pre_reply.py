@@ -30,7 +30,7 @@ class LookupTest(unittest.TestCase):
             {"kind":"action_result","action":{"start_ref":3,"turn":1,
              "origin":"PARTICIPANT_IMPORTED","target_preparation_ref":2,"status":"RETURNED",
              "result":{"message_id":"reply-1","body_sha256":h}}},
-            {"kind":"finish","turn":1,"response":mistake,"evidence_binding":{"preparation_ref":2}},
+            {"kind":"finish","turn":1,"observed_reply_id":"reply-1","response":mistake,"evidence_binding":{"preparation_ref":2}},
             begin(2,"prompt-2",correction + " OTHER TEXT NOT SELECTED"),
             {"kind":"finish","turn":2,"response":"Other reply","evidence_binding":{"preparation_ref":6}},
         ]

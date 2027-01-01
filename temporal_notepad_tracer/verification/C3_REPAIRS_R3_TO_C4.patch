@@ -1,0 +1,3166 @@
+diff --git a/AUDIT.md b/AUDIT.md
+index db002da558519dbd5f69d9e3985247919f14b62c..70237a3699baf0d7ea93129ef96c53f8fff1b0f5 100644
+--- a/AUDIT.md
++++ b/AUDIT.md
+@@ -1,6 +1,44 @@
+ # Distribution audit
+ 
+-## C3 repair candidate
++## Offline retest of c3-repairs-140-c4
++
++Run the existing groups separately from the added controls.
++Run `python3 -B -m unittest -v test_repair140 test_140_controls` from
++the extracted root. Standard output contains synthetic observations.
++Run `python3 -B -m unittest -v test_140_c2` separately for optional
++time, portable identity, scope, retry and reopened state.
++Run `python3 -B -m unittest -v test_140_c3` for conflicting reply IDs,
++both event orders, already returned receipts and historical ambiguity.
++Run `python3 -B -m unittest -v test_140_c4` for bound portable denials,
++malformed controls, recovery and distribution identity. The verification
++archive includes both core orders and the actual R3 compatibility path.
++After restoring a disposable snapshot, rerun the four added suites above
++from the restored root. Compare every packaged file with its original
++digest and check `snapshot/metadata.json` for `c3-repairs-140-c4`. A
++regenerated manifest alone can conceal an omitted test.
++
++Compare the same reply ID on two preparations against two distinct IDs.
++Check each original envelope, the alternate receipt ID, repeated finish,
++current support after reopen and the next preparation. Inspect the stored
++declaration as well as the returned status. A conflicting reply must never
++authorize a revision or keep. Verify that a later independent review still
++works. For synthetic positive coverage and excerpt fixtures, record the
++observed reply ID explicitly. The old unmarked variant is tested separately.
++
++C1's badTimeType assertion expected a park. A single malformed optional
++clock leaves room, direct parent, ID and text unambiguous. C2 checks one
++verified capture, unverified timing and revision 1 in that case.
++Duplicate JSON keys, non-finite numbers and invalid required fields
++still cannot qualify a reply.
++The verification kit supplies the R3 comparator and historical ledger checks.
++
++Positive fixtures now place the reported send after review and before receipt.
++Repeat observations keep that instant. A distant future date still exercises
++the negative path. Inspect the committed declaration, current support and next
++preparation even when readback matches. A dispute can remove support without
++removing an installed revision. A later timely keep must have its own support.
++
++## Earlier repair controls
+ 
+ Run `python3 -B -m unittest test_owned_chat_hooks.OccurrenceTest test_local_chat_host.HostTest.test_held_correction_rechecked_before_resume`
+ and `python3 -B -m unittest discover -s runtime -p test_local_capture.py`.
+diff --git a/BUNDLE_SHA256SUMS.txt b/BUNDLE_SHA256SUMS.txt
+index 168ee7c8f8937d3304a10d2c4d603137e00ac544..3e4c11497566079ff0d178bd3b629a1350e80259 100644
+--- a/BUNDLE_SHA256SUMS.txt
++++ b/BUNDLE_SHA256SUMS.txt
+@@ -1,15 +1,15 @@
+-d913e60c67f30d976341f1ebce0bf7ce8efb7d34dca49de32fd02b276743d90b  AUDIT.md
++de102bd60c069db965682fc51755290cc4344edc6919fd55eebfd740b607fd84  AUDIT.md
+ 8ee039a083b3286e26e7d459ceb250f07c3a2daf2755c06d2ea8e35d86ca1bf9  CODEX_HOOKS.md
+ 3f3d9e0024b1921b067d6f7f88deb4a60cbe7a78e76c64e3f1d7fc3b779b9d04  LICENSE
+-3b68356a1592affff4061e406b4691b303968f9c3ecdc285411e58abd915f760  LOCAL_CHAT_HOST.md
+-393f6a7ed270046e1a04d6b51327f78f8f63fd8eea28b460274fc76d3e4eb8ac  MANUAL_CHAT_HOOK.md
++8a05517753767836fb184ef02e21585d5b2c4e3719d247ea61ef5b7173d8d774  LOCAL_CHAT_HOST.md
++a4c0cd83e99ee14767bf05bbfd151714756c025a41450ff71f27eac79d7553e1  MANUAL_CHAT_HOOK.md
+ c8d192b862060c1f42d7ef9d37b79389f8a39aab0ea3568a6347448cab38c52a  OWNED_CHAT_HOOKS.md
+ d258eb8a920b119fb9e5e3bd5ffd83c97ff60b56372bb42b77543fc8d2729f5c  R1_CANDIDATE.md
+-951cd96e4494acebe59bec8bfbc66af82ca9e6fd5e3e33422ad3a06b1954c2f6  START_HERE.md
++96f370a49ed2f625be8473dcb24deb0cf1649d3ec44ce9f66c0a439914bda753  START_HERE.md
+ d12a8caa9678d9dfb1cd7a53711fd3a113962a244eb0e31940ab71fe63119f19  TOKEN_ACCOUNTING.md
+-951cf1c6e4c35b90573b1787609d12489a08c6e24929e41aa50f5e30b60be26a  TURN_COLLECTOR.md
++6c15757d3b98df975b45c7dd2fb52c98913f87be9496dc1b09da2ec70c08fe66  TURN_COLLECTOR.md
+ b8a15eb82ee552b1182e9d46a1652c7de81c65c791470d9ca038782672b68c7d  USER_MANUAL.md
+-4728bbb0145c3100796ac77b80db57d10e56eb47f16b20264667615b1d7f50a2  capture_window.py
++75a9244237fb663bb3c7f94b8f0af54afc13b4d233b9897297f1b8cd0aeb194a  capture_window.py
+ 49a31f00b1bc8f3968d866104991c7e34b611db7b45637d2fc2709d7c21cb49b  chat_feedback.py
+ 3a73251ec12505b2345740ac7d6e032343f47fb733170cfe9041538d2ad4d599  codex-hooks.example.json
+ 4ec35ffd6482cdb69ba6f9c5967bc23c122286a7c68782b9c0b48630c11edae5  codex_feedback_hook.py
+@@ -28,9 +28,9 @@ f4f051cc277c1727de7a1cede657445c5fa92e7525219001a0250ff61addfe74  history/PACKAG
+ 79ebd64b5ccabe70c4bbf92597b2d4aa48c44bcaea7242e0ea0e3a098255689e  history/R8_TO_R9_SOURCE.patch
+ b6dac2872d310935ca37267f5ef110abebb6c2fc61b8737e17eb73e455c1d1c1  history/README.md
+ e70324db4280e669e77113475b6ee66b0ba5c2725e8e99db5f04c12d72dfa629  history/v0.6.12_README.txt
+-b821859e0be471fd0a13974e8d50ae24eee9b8fea07a85865df3bc13c6cee886  install.py
++e2aebe6b06e7a7d7e08e0d1945985eca1cc774fa6a367a58edc10910f5fea0c2  install.py
+ ec9f71fa269dc8209f94317b83b95da3b26c6d82e172c874273f45238172178e  local_chat_host.py
+-577304ea1cdbac9892470d2a452fb313f7c3b2eba1fac52edff9a6db18d5f099  manual_chat_hook.py
++3e8d03b30739ae943606c9c3d3993149032c29671cac51037dd60e72479506e1  manual_chat_hook.py
+ 5367a15c2e4d357f6a51ccfa186def1d177f279c3ffe209ca26c83fa2c23ea36  owned_chat_hooks.py
+ b0cf08e3c114baaf0d45c1365b6d82ab33abc872a65cac8b39b496343598d9d4  policy/DAO_ENVIRONMENT_PLUS_NOTEPAD_v0.1.34_v0.1.16_CONTEXT_PASTE.md
+ 27ac0112fff8f1970bd9cdc0aba911581a945d9da38333e8f75b1f46bc6d94a9  policy/changelog.md
+@@ -40,34 +40,35 @@ c2a2463e11bbf2161cbafd03183180279c646d3cf017e141ae02670930a7020f  policy/tempora
+ 0944b9474ca803311044742bb68ffb057ad2fb1f7328ac3d340fc137d42b59f0  runtime/.gitignore
+ da9323a1d5b9f8474f03738ed28b1b506282e145f72fe9e430ee93274aaf9389  runtime/ACTIVE_GATE.txt
+ 8b42e8686411c432f091378bff8af664f622b6dfe064c1d83b9f451943132900  runtime/CRITERION_IDENTITY.md
+-6ed16b4010943e70b5dce816dac64c948cdae76248b222df225ff701a92a1ffe  runtime/CRITERION_PROJECTION.md
++f29528c9f181b6d673563062678e77927815ec4e78b8f75daabc082f681bf972  runtime/CRITERION_PROJECTION.md
+ b0cf08e3c114baaf0d45c1365b6d82ab33abc872a65cac8b39b496343598d9d4  runtime/DAO_ENVIRONMENT_PLUS_NOTEPAD.md
+ eb9a3abdd16db043b62c4b1ec5fab042df9b8ef3c15b2837521255e70c78234a  runtime/LOCAL_CAPTURE_PROCEDURE.md
+ b10dc5fa94948e437c2dfdbaeaedea931fce40670309db7c155af9d5c3152e83  runtime/OPERATIONAL_RECORD_TEMPLATE.json
+ 364609b02bd42542f9e8b049817e9f545ff0b9498a3ec798ac2d919b1cff3219  runtime/README.txt
+-72e479320ae8ffafe389b5fbef47864ccebe56a2d335b5fd5506ec7e44aecba8  runtime/SHA256SUMS.txt
++f46a894232b5137ece2623dddc39a8567b74d4ea040eecc7e2c66f5d855ba2be  runtime/SHA256SUMS.txt
+ f8d6bb42baa4b3be1192bb44f42d410dbd7f4ae8837c2927405ff716b8f24911  runtime/SOURCE_REFERENCES.md
+ 35aaf08c8be6e0be9df0bc2ff5386227c8e638e9860fbfba3058afc25b9f323d  runtime/academic_evidence.py
+-683bcc24d2c3d1bb3ebe84af3526a595c9667bbabf1563b3e424c2aabf7f73a8  runtime/evidence_authority.py
++890c2fa5ad0c46afb29fc6043500abcfec3498d4c9bd4cf0f5efe2b2f998e65a  runtime/evidence_authority.py
+ 4a6a2bd85e53b38efff8332e310454baf04d6914908d3d2475b9c5c073cc798d  runtime/integrations/capture_baseline/baseline.py
+ 6ec6f8071ec9df2e0ac40c0c65bf0b7ed4d9e2b6e7c8292fa96d95b65df1b14c  runtime/integrations/capture_baseline/coverage_meter.py
+ 8c09c9b06b7b9cdda29c506c010c55d345d1021536834235217a927c9b0856bf  runtime/integrations/capture_baseline/test_baseline.py
+-50dc8a7bc74b61031cf8810bb760572d48b528065b79f4cbf0109c7540d2a533  runtime/integrations/capture_baseline/test_coverage_meter.py
+-c6dc2b95b59bfd99fcf70a1a242046185396123ccccc5b1e8f98f5da172ca2be  runtime/integrations/chat_feedback/README.md
+-fee99d1a3cda99ef02aeef842b8d1ce1d3cc9e4b574e82dedcc8bb6cb87385b4  runtime/integrations/chat_feedback/chat_feedback.py
++11cd91175e536b288d3ffc722bb65e7238d113d21dc970b0b8b590495b4e65b6  runtime/integrations/capture_baseline/test_coverage_meter.py
++5cf56e651813406ff1293e00d80ac4c00c5db48350cf5baa6d71ecbb2d25805d  runtime/integrations/chat_feedback/README.md
++9c0f5f9ef4ca3871621b1fb988c5d91caf1a689a7e335e6f2c5705ffd25b592a  runtime/integrations/chat_feedback/chat_feedback.py
+ 3266a09e9bac2ff5b5db56fad56ffa1e6aa69298b21a3d9c30c11a8c9a070812  runtime/integrations/pre_reply/pre_reply.py
+-e87dc22901a576c3fdf159bedc0c3285d1a16d8c7cfb5552ad75222429f3fff8  runtime/integrations/pre_reply/test_pre_reply.py
++04a1052201639e8ea677935ac430433d4a95f0d1753692b569333ff701f01304  runtime/integrations/pre_reply/test_pre_reply.py
+ 960cfe65011d4b5928be116d659ccd1c14f9ea24ad65d20cbaca4fea59d5967b  runtime/integrations/recovery_checkpoint/AGENTS.md
+ 019620b21de51f63d1cbd1dbca464fcfd6a90bcb273a92c96491658b6655e6c5  runtime/integrations/recovery_checkpoint/README.md
+ 9a17e7f6c5cfd29ae39ba8b95a99708c3738206b3dda69e6d931fcc5460b799e  runtime/integrations/recovery_checkpoint/checkpoint.py
+ c3e77cd4a826050534464b154a8dc100b37cfedc67b23458af071ece095953e7  runtime/local_capture.py
+-36783271d813edc29bf947a957667115a8e97cc597db1ce225fdf789000d8846  runtime/notepad.py
++cf0460ac49527ecde3847f87943437e4e5a8c27cd94fb81be1cd60a954869a5e  runtime/notepad.py
++b0b7a94677a18113bc5ad19e52a55b0baa3b5e70c3a6ac163684ef0ed4cf27b8  runtime/observations.py
+ 700462dc1cbe7e31a659cb00a298c65a90c917264207adcf6c0ef326453bd60c  runtime/operational_handoff.py
+-daadc733b52bc4b9f46e15f5f8868bef2bfad447ca599eff81eb7f0fd8d40fe5  runtime/protocol_bridge.py
++25c1047913b509aa4777b3be8d36259ccb5123ff1e63ea0b3b1727f576f62fee  runtime/protocol_bridge.py
+ 5cdc2656e7dc16590fb7a2253bce3ea3b33edb67fec211175a4c30e6276afc9e  runtime/research/MEMORY_PRUNING_AND_ABLATION_2026-12-14.md
+ 9e4466bfbede43f9d09c5ad1fb2be7bf8b11f8130c791523a8498bcae2f4d8f0  runtime/research/OPERATIONAL_MEMORY.md
+ f8d6bb42baa4b3be1192bb44f42d410dbd7f4ae8837c2927405ff716b8f24911  runtime/research/SOURCE_REFERENCES.md
+-093e60e298aa52fcb75497bbc832fbf6a1b7734ec0610b6d1a00eaf349bd2166  runtime/test_audit_repairs.py
++462f82e5054d181538c9431159f8cd7aebac825b66c6385b564eba9200c0c820  runtime/test_audit_repairs.py
+ 24ba5589b7915d4efa14df84829ed516c21e94c08ee8093a793c205c03190fc9  runtime/test_criterion_identity.py
+ 8ea8fcfbf6612a0b5f6e72b25ec4bc6024956915ede99109df318c7e5ec7dc06  runtime/test_criterion_projection.py
+ 1d65b51edf992667f68e9b3d833a106e40fcdb95a774ed0caa8efdd52cca2bd3  runtime/test_distribution.py
+@@ -75,16 +76,21 @@ c3ceeb29e26e89e104b85da146295e23d6d58e07b1b96b6da9d5191bc9a3dbde  runtime/test_l
+ c32f9c44289ab4838e9448982ab75a25367e1cf620ca94bcac2f1ff89f87874b  runtime/test_operational_handoff.py
+ 3eb151ff7af4f738f23a99834ecb3d06cbd8bca7e9e6fe14ce5eb4542a8fadde  runtime/trace_graph.py
+ ba4decbd1c5758cdbef08e9b17678907114537b36c227ac64d94ac438bacb385  seed/initial.sqlite
+-9fa0d3d0d80d22ec1948b2c4f7759d27abedbda20cf30c098d4316ef4be367d8  test_capture_window.py
++1e5f108cbe70e753fba6f0577ed1d65b6929544b3fb87493d7ae71c9fb30a0aa  test_140_c2.py
++bac49cdafda6f90436c4fe6af92855afc877a4d7363912507bf80a8a16945fde  test_140_c3.py
++75da1ddc2991136c310d6beb29b2c630a560eb93e6ce1e4b64ae3e6ecc3b517d  test_140_c4.py
++67a4945287bdd44bae9cf0058eec4b0f51a2d0e19ff2c101e5547a3b14a1b01f  test_140_controls.py
++2f712fe30ca7aa28d6525a68b444a6692a475a44f9bd9c95acd9d3b3196bffed  test_capture_window.py
+ 42911c3841752fbe18fe48dac665ba53b03ca7e4d7cd6e2f83b149c1da980871  test_local_chat_host.py
+ 8f746f94d1f3fe2a32b6b532f3e1dc31439d8cb824235982d70168dc3f6d6c39  test_owned_chat_hooks.py
+ 5842e8fcd18198c1a291f9cc08066d1595e8187ccb95aab9b31bdddf3d3acd61  test_package_first_run.py
+-89d0d590d0172afd6ab362d2eda23462e1d65979e76ba411eb4f21f79e376bfe  test_r1_authority.py
+-57c9b85c2fcc29a3d490dd94da24cc8cc4afe70dacab413ebe0946705b43dbd3  test_r1_c2_review.py
+-7141bcaf9e055c037f005ba468fd8e340b4db1edd3b1b10ca1cbfd9bf04ba8c0  test_r1_corrections.py
++ecee0f038cf1c7785790506e5d951f785106231001c805255ce7f519782864ce  test_r1_authority.py
++63f851bd233f4f4ecafdf67bf79cf2cad4c0ea0546eb78ec1d1d0ea0f4d36e78  test_r1_c2_review.py
++9828d523e6850268896468fef50d13e9c0fc71d39917ffd7b4c27e1332ca79f6  test_r1_corrections.py
++5f11df37327ba1d4ec0af565aae9bf620129d34b05bb6a88921faada1ad05b1d  test_repair140.py
+ 20068a6582f1605cb919027843fe48a9f1298c363ab3f25b07864c3f175137e0  test_token_accounting.py
+ 75f258ef06c31e835f01bc4af42689d2d7050064e046dfb08d2367b84cf647ac  test_workspace_baseline.py
+ 9379c6a63d3bec9da1da204561a18db9b97010bb702eaf8581b747661c1b4126  token_accounting.py
+ 32487cb55171fd968dcd11c27f76199df15b39da8518aeb01f18d52680868b84  tokenizer_setup.py
+ 0bb800d7f89f356c0df0293c2f86ca2bfb9bbd4bf07952d611962c710dafda1c  tracer
+-8b932d2cd16cbee40f743a0216c1ba608f9930a759d260d689f8236710ae84be  turn_collector.py
++2be532e9e9a84e01a996e9397679e4baaadb5bd40f32cf95d04ba5b109bf79c9  turn_collector.py
+diff --git a/LOCAL_CHAT_HOST.md b/LOCAL_CHAT_HOST.md
+index 613033e77836ad68f2139b134e73c87cbafee2a3..4aeb9c5e681e32b2927c1335905f43bbf4257646 100644
+--- a/LOCAL_CHAT_HOST.md
++++ b/LOCAL_CHAT_HOST.md
+@@ -1,6 +1,6 @@
+ # Run Tracer hooks in a local chat host
+ 
+-Repair candidate `c3-repairs-138-r3`, based on consolidation-20261229-c3.
++Repair candidate `c3-repairs-140-c4`, based on accepted c3-repairs-138-r3. Use disposable copies only.
+ The R1 candidate note records the predecessor's review history.
+ 
+ Linux, Python 3.11+, no service credentials. The host commits published replies to one SQLite store, keeps the witness in another and uses the Tracer ledger for criterion-linked history. Only run backend commands you trust: they receive request text and any verified correction. Nothing is installed into Dot or sent to a model by default.
+diff --git a/MANUAL_CHAT_HOOK.md b/MANUAL_CHAT_HOOK.md
+index afa9c79b4e80395b688f1273895b983218d68db5..873d5fa4f2075768011949d814ad74b80a1add51 100644
+--- a/MANUAL_CHAT_HOOK.md
++++ b/MANUAL_CHAT_HOOK.md
+@@ -35,3 +35,42 @@ readback is unavailable, leave the reply unresolved or park it. The manual
+ bridge checks supplied host evidence; it cannot independently obtain the
+ native chat event or distinguish a fabricated host envelope from authentic
+ readback. Native Dot/MCP automatic capture remains unconfigured.
++
++## Offline candidate c3-repairs-140-c4
++
++Use untouched UTF-8 host JSON. Duplicate keys anywhere, non-finite numbers,
++conflicting envelopes and invalid required fields cannot earn capture credit.
++A v3 ticket identifies an exact event prefix. The preparation independently
++records room, request ID, text digest and source digests. A supplied
++`--request` must agree with the original decoded record. Omit it when the
++original is already bound. Do not edit a ticket to correct the room. A ticket
++or original conflict leaves the ledger unchanged. Retry with the original
++ticket and verified visible message or use explicit park with that ticket.
++An unbound v1 or v2 ticket stays unbound after prefix migration. Preserve it
++for inspection or parking. A supplied room cannot establish missing history.
++
++The writing commands retain private input bytes under
++`evidence/imports/<sha256>.bin` beside the ledger (one level above a
++`state/` directory). Use `source_digests` to recover exact bytes, verify
++their hashes and preserve ambiguous originals. Keep this directory private
++with the corresponding state. Obtain an authoritative readback if a record
++is ambiguous. Do not resend an existing reply. Read-only collection leaves
++files in their original store.
++
++On after or recover, `--send-receipt send.json` and
++`--accounting usage.json` are independent optional reports. Check
++`evidence_index.steps` for each result. An invalid optional report can be
++inspected separately without losing a verified capture or repeating the send.
++See [turn evidence](TURN_COLLECTOR.md) for the accepted shapes.
++
++An otherwise bound reply with one unusable optional `sent_at` still closes.
++Read `review_timing` and `review_timing_reason` separately from MATCH.
++INVALID_OPTIONAL_SEND_TIME blocks timing credit for revision or later keep.
++Missing time stays unverified without a recorded clock. A retry cannot
++supply an absent original time. Keep the private bytes and do not resend
++or edit the visible reply. A valid parked recovery stays retrospective.
++
++If a reply ID occurs under competing requests, retain the original
++envelopes and inspect the recorded closures. A targeted retry can identify
++its own recorded finish while standalone lookup reports AMBIGUOUS.
++Neither result restores support. Do not resend to resolve ambiguity.
+diff --git a/START_HERE.md b/START_HERE.md
+index fc17188b7fe3181be66303936bc4c88a4bda38f6..477707ac8a99c6bd73157703b3d1a150937fe17d 100644
+--- a/START_HERE.md
++++ b/START_HERE.md
+@@ -1,11 +1,12 @@
+ # Temporal Notepad Tracer
+ 
+-**Repair candidate `c3-repairs-138-r3`** • core/event format 0.6.13
++**Repair candidate `c3-repairs-140-c4`** • core/event format 0.6.13
+ • Python 3.11+ with SQLite • Linux for the owned host. Use this single folder
+ for installation, operation and private recovery. Existing installations keep
+ their own matching installers.
+ 
+-This candidate builds on consolidation-20261229-c3. See the [repair checks](AUDIT.md)
++This offline candidate builds on accepted c3-repairs-138-r3.
++Use disposable copies for independent retest. Mandatory review and promotion remain on hold. See the [repair checks](AUDIT.md)
+ for receipt qualification, preparation binding, manual review and revision
+ adoption. Use a fresh destination. The owned host acknowledgment protocol is unchanged.
+ 
+@@ -130,3 +131,18 @@ A verified workspace backup enrolls newly archived entries into the selected liv
+ Restoring a workspace archive reuses its verified plan. A legacy/core-only restore without a plan leaves workspace planning unverified instead of treating the files that happened to restore as a complete new baseline. Core-only backup remains available without a plan.
+ 
+ Optional token accounting: [setup, scope and totals](TOKEN_ACCOUNTING.md).
++
++## Reviewing older evidence in this offline candidate
++
++A pending correction can still appear in its historical packet even when
++its current receipt lacks a verified identity. Inspect `packet --turn N`
++and `raw-event --seq N` alongside the original host input. An installed
++revision can remain in place with unresolved support. An independently
++supported source can still qualify. The passive meter may report
++`unknown` where a settled witness says `gap`. Neither establishes
++that a reply was absent.
++
++After a disposable backup, check the package revision in
++`snapshot/metadata.json` and compare the archived files with the source
++inventory. Verify the restored pending state before any continuation.
++Follow [the audit procedure](AUDIT.md) using synthetic data only.
+diff --git a/TURN_COLLECTOR.md b/TURN_COLLECTOR.md
+index 8cf65750b20abef65b684d53fbac2f436a673d21..0f3f72e95b171974a95c50f60135a4eb0e0d8a38 100644
+--- a/TURN_COLLECTOR.md
++++ b/TURN_COLLECTOR.md
+@@ -125,3 +125,22 @@ A missing or unreadable ledger returns unknowns, not zero captured.
+ For a different ledger, set `TRACER_DB=/path/to/ledger.sqlite` before invoking
+ `./tracer`. The JSON report contains IDs and labels, not transcript text;
+ keep account-specific reports private.
++
++## Optional reports
++
++Supply `--send-receipt` with an object like
++`{"channel":"chatgpt","message_id":"r","status":"sent"}`.
++The optional `--accounting` (alias `--accounting-receipt`) accepts
++`{"channel":"chatgpt","message_id":"r","usage":{"total_tokens":7}}`.
++Usage must pass the existing provider usage validator and match the complete
++receipt to earn ADAPTER_REPORTED. Send status and ID binding remain separate.
++INVALID_AUXILIARY_RECEIPT and INVALID_ACCOUNTING withhold the respective
++report. Neither report can supply visible text, pairing or a send clock.
++The collector checks supplied files without changing them or the ledger.
++
++If a send or usage report supplies `room_id` or `request_id`, each field
++must agree with the bound receipt. An explicit contradiction yields
++UNVERIFIED with CONFLICT. An unestablished room yields UNVERIFIED with
++UNBOUND. Invalid field types fail validation. Check each report separately.
++A rejected report cannot remove a verified reply or the other report's
++independent credit. Minimal reports still work without these optional fields.
+diff --git a/capture_window.py b/capture_window.py
+index b9add69ffb61f7ba415bd1ab35aa55816d5ada1e..33a5473b32927b525471f369b42ec8a44008f462 100644
+--- a/capture_window.py
++++ b/capture_window.py
+@@ -8,6 +8,7 @@ from pathlib import Path
+ import sqlite3
+ 
+ from chat_feedback import Notepad, bindings, require, sha, timestamp
++from notepad import decode_json
+ import evidence_authority as authority
+ from turn_collector import LOCAL_GATE_RESUME, RECOVERY_ACTION
+ 
+@@ -66,7 +67,8 @@ def records(ledger):
+     retrospective=defaultdict(list)
+     reply_owners=defaultdict(set)
+     claims=authority.occurrence_claims(events)
+-    for c in claims:
++    # Closure observations can defeat ownership but cannot add a match.
++    for c in claims + authority.observed_closures(events):
+         reply_owners[c['reply_id']].add(c['request_id'])
+     for c in claims:
+         e,res=c['start'],c['result']
+@@ -137,7 +139,7 @@ def classify(row, matches, recoveries, owners, prepared, grace, *, host_body=Non
+     if host_body is not None and host_body!=sha(finish['response']):
+         return 'PUBLISHED_BODY_MISMATCH',None
+     anchor=finish['seq']
+-    if out.get('observation_time_status')=='CONFLICT':
++    if out.get('observation_time_status') in ('CONFLICT','UNVERIFIED'):
+         return 'MATCH_TIMING_UNKNOWN',anchor
+     req_time=timestamp(row['request_at'])
+     reply_time=timestamp(row['reply_at'])
+@@ -146,8 +148,8 @@ def classify(row, matches, recoveries, owners, prepared, grace, *, host_body=Non
+     host=timestamp(out.get('host_sent_at'))
+     if host is not None and host!=reply_time:
+         return 'UNKNOWN',None
+-    if (host is not None and prior is not None and all(stamps)
+-            and req_time<=prior<=reply_time<=stamps[0]<=stamps[1]<=stamps[2]
++    if (authority.receipt_order(prep,start,res,finish,host) is None
++            and req_time<=prior
+             and (stamps[2]-reply_time).total_seconds()<=grace):
+         return 'TURN_WINDOW_MATCH',anchor
+     return 'MATCH_TIMING_UNKNOWN',anchor
+@@ -342,6 +344,9 @@ def audit(ledger,doc,grace,*,host_span=None,owned_window=None):
+                                 prepared.get(req,[]),grace,host_body=detail[2] if detail else None)
+         except (ValueError,KeyError,TypeError,AttributeError):
+             result,ref='UNKNOWN',None
++        if host_span is not None and any('host_source' in p and
++                p['host_source']['room_id']!=host_span.get('room_id') for p,_ in prepared.get(req,[])):
++            result,ref='UNKNOWN',None
+         if not available and result!='OPTED_OUT':
+             result,ref='UNKNOWN',None
+         counts[result]+=1
+@@ -401,7 +406,7 @@ def main():
+         if path is None:
+             return None
+         require(path.stat().st_size<=limit,'host input exceeds audit limit')
+-        return json.loads(path.read_text(encoding='utf-8'))
++        return decode_json(path.read_text(encoding='utf-8'))
+     try:
+         require(a.window is not None or a.owned_host is not None,'need a window or owned host source')
+         require(a.owned_host is not None or (a.first is None and a.last is None),
+diff --git a/install.py b/install.py
+index 63414b14019dcaef1b8af0811e4c8817c8559fd9..60eb65d41ee4e2f3bdc443b72444f6c246d576d4 100644
+--- a/install.py
++++ b/install.py
+@@ -18,12 +18,13 @@ import zipfile
+ from datetime import datetime, timezone
+ 
+ ROOT = Path(__file__).resolve().parent
+-REVISION = 'c3-repairs-138-r3'
++REVISION = 'c3-repairs-140-c4'
+ R11_BUNDLE = 'f5466331134f38ddf42a5d07847f23531efeef206654d7b201b9970fa19e8d8a'
+ R11_RUNTIME = '1397afc78e2d5b80376f935669cf14b332d7bafa8730b1a32a246879ad17842a'
+-PIN = '72e479320ae8ffafe389b5fbef47864ccebe56a2d335b5fd5506ec7e44aecba8'
++PIN = 'f46a894232b5137ece2623dddc39a8567b74d4ea040eecc7e2c66f5d855ba2be'
+ INVENTORY = 'BUNDLE_SHA256SUMS.txt'
+-BASE = ('R1_CANDIDATE.md', 'test_r1_authority.py', 'test_r1_corrections.py', 'test_r1_c2_review.py', 'runtime', 'seed', 'history', 'install.py', 'START_HERE.md', 'LICENSE',
++BASE = ('R1_CANDIDATE.md', 'test_repair140.py', 'test_140_controls.py', 'test_140_c2.py',
++        'test_140_c3.py', 'test_140_c4.py', 'test_r1_authority.py', 'test_r1_corrections.py', 'test_r1_c2_review.py', 'runtime', 'seed', 'history', 'install.py', 'START_HERE.md', 'LICENSE',
+         'tracer', 'chat_feedback.py', 'codex_feedback_hook.py', 'CODEX_HOOKS.md',
+         'codex-hooks.example.json', 'policy', 'AUDIT.md', 'owned_chat_hooks.py',
+         'OWNED_CHAT_HOOKS.md', 'test_owned_chat_hooks.py',
+diff --git a/manual_chat_hook.py b/manual_chat_hook.py
+index 8e485fbfc49b7ee5bc76c3dc2a0f06838eb49d99..8bc67d82d74631692230b1306865f0bd9a6c0ceb 100644
+--- a/manual_chat_hook.py
++++ b/manual_chat_hook.py
+@@ -10,11 +10,14 @@ import sys
+ 
+ from chat_feedback import Notepad, begin, bindings, finish, message, preparation, readback, require, sha
+ 
+-from turn_collector import PARK_REASON, RECOVERY_ACTION, host_pairing, host_record, snapshot
++from turn_collector import PARK_REASON, RECOVERY_ACTION, snapshot
++from observations import Inputs, check_original, string
++from notepad import same_record, decode_json
+ import sqlite3
+ 
+ ROOT = Path(__file__).resolve().parent
+-SCHEMA = 'manual-chat-hook/v2'
++SCHEMA = 'manual-chat-hook/v3'
++PREFIX_ONLY = 'manual-chat-hook/v2'
+ LEGACY = 'manual-chat-hook/v1'
+ 
+ 
+@@ -26,7 +29,8 @@ def switch(raw):
+ 
+ def attach_index(result, args, **evidence):
+     try:
+-        result['evidence_index'] = snapshot(args.db, args.request_id, **evidence)
++        result['evidence_index'] = snapshot(args.db, args.request_id, inputs=args.inputs,
++                                            accounting=getattr(args,'accounting',None), **evidence)
+     except (OSError, ValueError, TypeError, AttributeError, KeyError, sqlite3.Error):
+         # Index generation must not turn an already committed capture into a retry.
+         result['evidence_index'] = {'status': 'UNAVAILABLE'}
+@@ -35,9 +39,8 @@ def attach_index(result, args, **evidence):
+ 
+ def recover_parked(n, prep, park, args):
+     rid, body, host_time=message(args.reply,'aeon',with_timestamp=True)
+-    source, _=host_record(args.reply)
+     expected={'request_id':args.request_id,'reply_id':rid,'body_sha256':sha(body),
+-              'park_ref':park['seq'],'room_id':args.room,'direct_parent':source['reply_to_id']}
++              'park_ref':park['seq'],'room_id':args.room,'direct_parent':args.reply.parent}
+     actual={'visible_text':body,'host_sent_at':host_time.isoformat() if host_time else None,
+             'pairing':'HOST_PARENT_MATCH','mode':'RETROSPECTIVE'}
+     events=n.history()
+@@ -94,10 +97,10 @@ def migrate_ticket(args,ticket):
+         snapshot_root=args.source_snapshot.resolve()
+         install.verify(snapshot_root,install.INVENTORY,exact=True)
+         install.verify_runtime(snapshot_root)
+-        meta=json.loads((snapshot_root/'snapshot/metadata.json').read_text(encoding='utf-8'))
++        meta=decode_json((snapshot_root/'snapshot/metadata.json').read_text(encoding='utf-8'))
+         require(meta.get('source_database')==ticket.get('db'),'snapshot does not identify the original database')
+         evidence=snapshot_root/'snapshot/evidence'
+-        exact=Path(args.ticket).read_bytes()
++        exact=args.ticket_raw
+         require(evidence.is_dir() and any(p.suffix=='.json' and p.read_bytes()==exact
+                     for p in install.files(evidence)), 'snapshot does not contain the exact legacy ticket')
+         source=snapshot_root/'snapshot/state.sqlite'
+@@ -113,10 +116,11 @@ def migrate_ticket(args,ticket):
+         digest=prefix_identity(old,seq)
+         require(prefix_identity(restored,seq)==digest,'target lacks the exact original event prefix')
+     updated={k:v for k,v in ticket.items() if k!='db'}
+-    return {**updated,'schema':SCHEMA,'prefix_sha256':digest}
++    return {**updated,'schema':PREFIX_ONLY,'prefix_sha256':digest}
+ 
+ 
+ def execute(args):
++    args.inputs=Inputs(args.db)
+     if args.phase == 'before':
+         switch(os.environ.get('TRACER_MANUAL_AUTOMATION', 'on'))
+         switch(args.automation or 'on')
+@@ -127,11 +131,29 @@ def execute(args):
+         args.recover = None
+         args.revise_criterion_ref = None
+         args.context_request = []
+-        args.request_id, _ = message(args.request, 'user')
+-        args.room = host_record(args.request)[1]
++        args.manual_scope=True
++        args.request=args.inputs.message(args.request,'user','request')
++        args.request_id, args.room = args.request.ident, args.request.room
+     else:
+-        ticket = json.loads(Path(args.ticket).read_text(encoding='utf-8'))
+-        require(isinstance(ticket, dict) and ticket.get('schema') in (SCHEMA,LEGACY), 'invalid ticket')
++        # Preserve a supplied observation even if the accompanying ticket or source
++        # proves unusable. Storage alone never contributes to receipt qualification.
++        if args.phase in ('after','recover'):
++            for kind,path in (('reply',args.reply),('request',args.request)):
++                if path:
++                    try:
++                        args.inputs.retain(path,kind)
++                    except OSError:
++                        if kind=='request':
++                            raise
++                        args.reply=None
++        args.ticket_raw,ticket=args.inputs.load(args.ticket,'ticket')
++        require(isinstance(ticket,dict) and ticket.get('schema') in (SCHEMA,PREFIX_ONLY,LEGACY),
++                'invalid ticket')
++        if ticket.get('status')!='OFF':
++            require(type(ticket.get('turn')) is int and ticket['turn']>0 and
++                    type(ticket.get('preparation_ref')) is int and ticket['preparation_ref']>1 and
++                    string(ticket.get('request_id')) and
++                    (ticket.get('room') is None or string(ticket.get('room'))),'invalid ticket fields')
+         if args.phase=='migrate-ticket':
+             return migrate_ticket(args,ticket)
+         if ticket.get('status') == 'OFF':
+@@ -151,11 +173,25 @@ def execute(args):
+             return attach_index({'schema': SCHEMA, 'status': 'PREPARED', 'prefix_sha256':prefix_identity(n,prep['seq']),
+                     'turn': packet['turn'], 'preparation_ref': prep['seq'],
+                     'request_id': args.request_id, 'room': args.room, 'view': packet}, args, request=args.request)
+-        if ticket['schema']==SCHEMA:
++        if ticket['schema'] in (SCHEMA,PREFIX_ONLY):
+             require(prefix_identity(n,ticket['preparation_ref'])==ticket.get('prefix_sha256'),
+                     'ticket does not match exact ledger prefix')
+         prep = preparation(n, args.turn, args.request_id)
+         require(prep['seq'] == ticket['preparation_ref'],'source preparation does not match ticket')
++        binding=prep.get('host_source')
++        if binding is not None:
++            require(ticket['schema']==SCHEMA and 'room' in ticket and args.room==binding['room_id'],
++                    'ticket room or schema differs from preparation')
++            view=ticket.get('view')
++            require(isinstance(view,dict) and same_record(view.get('turn'),prep['turn']) and
++                    same_record(view.get('context'),prep['packet']['context']) and
++                    same_record(view.get('criterion_projection',{}).get('history_through_event'),prep['seq']-1)
++                    and same_record(view.get('criterion_identity'),prep['criterion_projection'].get('criterion_identity')),
++                    'ticket view differs from preparation')
++            args.room=binding['room_id']
++        else:
++            require(ticket['schema']!=SCHEMA,'missing original source binding')
++            args.room=None
+         ends=[e for e in n.history() if e.get('turn')==args.turn and e['kind'] in ('finish','abort')]
+         require(len(ends)<=1,'ambiguous closure')
+         end=next(iter(ends),None)
+@@ -172,13 +208,19 @@ def execute(args):
+         if parked and args.phase!='recover':
+             return attach_index({'status':'PARKED_USE_RECOVER','park_ref':end['seq']},args)
+ 
++        if args.request:
++            args.request=args.inputs.message(args.request,'user','request')
++            check_original(prep,args.request)
+         reason='REPLY_UNAVAILABLE'
+         audit_reply=None
+         if args.reply:
+             try:
+-                message(args.reply,'aeon')
+-                reason=host_pairing(args.reply,args.request_id,args.room)
+-                audit_reply=args.reply
++                args.reply=args.inputs.message(args.reply,'aeon','reply')
++                reason=args.reply.parent_status(args.request_id,args.room)
++                if binding is None:
++                    reason='LEGACY_ROOM_UNVERIFIED'
++                else:
++                    audit_reply=args.reply
+             except (OSError,ValueError,KeyError,TypeError,AttributeError):
+                 reason='REPLY_EVIDENCE_INVALID'
+         if reason!='HOST_PARENT_MATCH':
+@@ -196,7 +238,7 @@ def execute(args):
+                                 sent=args.send_receipt,visible=args.reply,expected_room=args.room)
+         result = finish(n, args)
+         verified = readback(n, args)
+-        require(result == verified and verified.get('status') == 'MATCH', 'reply verification failed')
++        require(same_record(result,verified),'reply verification failed')
+         verified['request_pairing']='HOST_PARENT_MATCH'
+         return attach_index(verified, args, request=args.request, sent=args.send_receipt, visible=args.reply,expected_room=args.room)
+     finally:
+@@ -224,6 +266,7 @@ def main():
+         a.add_argument('--reply')
+         a.add_argument('--request')
+         a.add_argument('--send-receipt')
++        a.add_argument('--accounting','--accounting-receipt')
+         a.add_argument('--next-inference-note')
+         if phase=='after':
+             a.add_argument('--keep-open',action='store_true',help='leave unresolved preparation open deliberately')
+@@ -235,11 +278,16 @@ def main():
+     for phase in ('abort','park'):
+         cmd.add_parser(phase).add_argument('--ticket',required=True)
+     try:
+-        result=execute(p.parse_args())
++        args=p.parse_args()
++        result=execute(args)
++        result['source_digests']=args.inputs.receipts
+         print(json.dumps(result,ensure_ascii=False))
+-        if result.get('status') in ('PAIRING_UNRESOLVED','PARKED_UNRESOLVED','PARKED_USE_RECOVER'):
++        if result.get('status') in ('PAIRING_UNRESOLVED','PARKED_UNRESOLVED','PARKED_USE_RECOVER','CAPTURED_UNVERIFIED','INVALID_LEDGER','INCOMPLETE'):
+             return 2  # JSON distinguishes absence of capture from execution failure.
+-    except (OSError, ValueError, KeyError, TypeError) as e:
++    except (OSError, ValueError, KeyError, TypeError, AttributeError, RecursionError) as e:
++        print(json.dumps({'status':'INPUT_OR_BINDING_UNVERIFIED',
++                          'reason':str(e) if isinstance(e,ValueError) and not isinstance(e,UnicodeError) else type(e).__name__,
++                          'source_digests':args.inputs.receipts}))
+         print(f'Manual capture did not complete: {type(e).__name__}', file=sys.stderr)
+         return 1
+     return 0
+diff --git a/runtime/CRITERION_PROJECTION.md b/runtime/CRITERION_PROJECTION.md
+index 77e9370eb62f086922919dac2618c349763fa815..47154e1e3d5ea9fad97bb89f991f4762156ba97b 100644
+--- a/runtime/CRITERION_PROJECTION.md
++++ b/runtime/CRITERION_PROJECTION.md
+@@ -28,3 +28,37 @@ must still qualify. An independently selected source can support a revision
+ or keep even when an unused correction on the same preparation is disputed.
+ 
+ A prior note is recoverable, not automatically exposed. Supplied inputs are not relevance decisions. Preserve original source bytes and never infer source absence from a partial view. Capture does not need a criterion; it does not establish one.
++
++## Receipt timing for a revision or later keep
++
++Use the unique receipt for this preparation, turn, request, reply ID and
++body. Scoped preparations also require the original room and direct parent.
++The serialized bridge records its observed reply ID at closure. Inspect
++the original event for historical fields. Do not infer a missing room.
++
++Require comparable timezone-aware instants and causal event order.
++Preparation <= completed review < reported host send <= first bound receipt
++start <= returned result <= closure. Capture-window grace applies only to
++coverage. It cannot qualify review. Read `review_timing` and
++`review_timing_reason` separately from visible capture. A late retry cannot
++supply an absent original clock. Missing, inconsistent or disputed support
++leaves a proposed revision uninstalled. A recorded revision remains installed
++if its current support becomes REVIEW_PROVENANCE_UNRESOLVED. Check the
++support_ref of a CURRENT_KEEP_REPORTED disposition against that keep's own
++occurrence. Its timing cannot be borrowed from a different reply.
++
++## A later observation can dispute an earlier reply
++
++The ledger uses the existing reply ID namespace across preparations.
++Both receipt starts and structurally bound observed finishes can contradict
++a claim. Only the receipt path can confer credit. Check both preparation
++references on an ambiguous readback. A conflict can remove current support
++in either order. It preserves the installed revision, prior events and the
++earlier view at its own cutoff. A new independent keep needs its own ID.
++
++A historical finish without an observed ID cannot establish a unique
++readback, a correction receipt, coverage or a new keep. For an already
++installed revision, HISTORICAL_REVISION distinguishes the old receipt
++chain from verified capture. Current support for that revision still
++requires the corresponding review, exact declaration, valid sources,
++chronology and no competing claim. No observed ID is added to history.
+diff --git a/runtime/SHA256SUMS.txt b/runtime/SHA256SUMS.txt
+index 9eb77cb5736325dc4f2881e354cc7017cba85424..f73441ffbecb37a8539460705d0b9a66a44c7cec 100644
+--- a/runtime/SHA256SUMS.txt
++++ b/runtime/SHA256SUMS.txt
+@@ -1,33 +1,34 @@
+ 0944b9474ca803311044742bb68ffb057ad2fb1f7328ac3d340fc137d42b59f0  .gitignore
+ da9323a1d5b9f8474f03738ed28b1b506282e145f72fe9e430ee93274aaf9389  ACTIVE_GATE.txt
+ 8b42e8686411c432f091378bff8af664f622b6dfe064c1d83b9f451943132900  CRITERION_IDENTITY.md
+-6ed16b4010943e70b5dce816dac64c948cdae76248b222df225ff701a92a1ffe  CRITERION_PROJECTION.md
++f29528c9f181b6d673563062678e77927815ec4e78b8f75daabc082f681bf972  CRITERION_PROJECTION.md
+ b0cf08e3c114baaf0d45c1365b6d82ab33abc872a65cac8b39b496343598d9d4  DAO_ENVIRONMENT_PLUS_NOTEPAD.md
+ eb9a3abdd16db043b62c4b1ec5fab042df9b8ef3c15b2837521255e70c78234a  LOCAL_CAPTURE_PROCEDURE.md
+ b10dc5fa94948e437c2dfdbaeaedea931fce40670309db7c155af9d5c3152e83  OPERATIONAL_RECORD_TEMPLATE.json
+ 364609b02bd42542f9e8b049817e9f545ff0b9498a3ec798ac2d919b1cff3219  README.txt
+ f8d6bb42baa4b3be1192bb44f42d410dbd7f4ae8837c2927405ff716b8f24911  SOURCE_REFERENCES.md
+ 35aaf08c8be6e0be9df0bc2ff5386227c8e638e9860fbfba3058afc25b9f323d  academic_evidence.py
+-683bcc24d2c3d1bb3ebe84af3526a595c9667bbabf1563b3e424c2aabf7f73a8  evidence_authority.py
++890c2fa5ad0c46afb29fc6043500abcfec3498d4c9bd4cf0f5efe2b2f998e65a  evidence_authority.py
+ 4a6a2bd85e53b38efff8332e310454baf04d6914908d3d2475b9c5c073cc798d  integrations/capture_baseline/baseline.py
+ 6ec6f8071ec9df2e0ac40c0c65bf0b7ed4d9e2b6e7c8292fa96d95b65df1b14c  integrations/capture_baseline/coverage_meter.py
+ 8c09c9b06b7b9cdda29c506c010c55d345d1021536834235217a927c9b0856bf  integrations/capture_baseline/test_baseline.py
+-50dc8a7bc74b61031cf8810bb760572d48b528065b79f4cbf0109c7540d2a533  integrations/capture_baseline/test_coverage_meter.py
+-c6dc2b95b59bfd99fcf70a1a242046185396123ccccc5b1e8f98f5da172ca2be  integrations/chat_feedback/README.md
+-fee99d1a3cda99ef02aeef842b8d1ce1d3cc9e4b574e82dedcc8bb6cb87385b4  integrations/chat_feedback/chat_feedback.py
++11cd91175e536b288d3ffc722bb65e7238d113d21dc970b0b8b590495b4e65b6  integrations/capture_baseline/test_coverage_meter.py
++5cf56e651813406ff1293e00d80ac4c00c5db48350cf5baa6d71ecbb2d25805d  integrations/chat_feedback/README.md
++9c0f5f9ef4ca3871621b1fb988c5d91caf1a689a7e335e6f2c5705ffd25b592a  integrations/chat_feedback/chat_feedback.py
+ 3266a09e9bac2ff5b5db56fad56ffa1e6aa69298b21a3d9c30c11a8c9a070812  integrations/pre_reply/pre_reply.py
+-e87dc22901a576c3fdf159bedc0c3285d1a16d8c7cfb5552ad75222429f3fff8  integrations/pre_reply/test_pre_reply.py
++04a1052201639e8ea677935ac430433d4a95f0d1753692b569333ff701f01304  integrations/pre_reply/test_pre_reply.py
+ 960cfe65011d4b5928be116d659ccd1c14f9ea24ad65d20cbaca4fea59d5967b  integrations/recovery_checkpoint/AGENTS.md
+ 019620b21de51f63d1cbd1dbca464fcfd6a90bcb273a92c96491658b6655e6c5  integrations/recovery_checkpoint/README.md
+ 9a17e7f6c5cfd29ae39ba8b95a99708c3738206b3dda69e6d931fcc5460b799e  integrations/recovery_checkpoint/checkpoint.py
+ c3e77cd4a826050534464b154a8dc100b37cfedc67b23458af071ece095953e7  local_capture.py
+-36783271d813edc29bf947a957667115a8e97cc597db1ce225fdf789000d8846  notepad.py
++cf0460ac49527ecde3847f87943437e4e5a8c27cd94fb81be1cd60a954869a5e  notepad.py
++b0b7a94677a18113bc5ad19e52a55b0baa3b5e70c3a6ac163684ef0ed4cf27b8  observations.py
+ 700462dc1cbe7e31a659cb00a298c65a90c917264207adcf6c0ef326453bd60c  operational_handoff.py
+-daadc733b52bc4b9f46e15f5f8868bef2bfad447ca599eff81eb7f0fd8d40fe5  protocol_bridge.py
++25c1047913b509aa4777b3be8d36259ccb5123ff1e63ea0b3b1727f576f62fee  protocol_bridge.py
+ 5cdc2656e7dc16590fb7a2253bce3ea3b33edb67fec211175a4c30e6276afc9e  research/MEMORY_PRUNING_AND_ABLATION_2026-12-14.md
+ 9e4466bfbede43f9d09c5ad1fb2be7bf8b11f8130c791523a8498bcae2f4d8f0  research/OPERATIONAL_MEMORY.md
+ f8d6bb42baa4b3be1192bb44f42d410dbd7f4ae8837c2927405ff716b8f24911  research/SOURCE_REFERENCES.md
+-093e60e298aa52fcb75497bbc832fbf6a1b7734ec0610b6d1a00eaf349bd2166  test_audit_repairs.py
++462f82e5054d181538c9431159f8cd7aebac825b66c6385b564eba9200c0c820  test_audit_repairs.py
+ 24ba5589b7915d4efa14df84829ed516c21e94c08ee8093a793c205c03190fc9  test_criterion_identity.py
+ 8ea8fcfbf6612a0b5f6e72b25ec4bc6024956915ede99109df318c7e5ec7dc06  test_criterion_projection.py
+ 1d65b51edf992667f68e9b3d833a106e40fcdb95a774ed0caa8efdd52cca2bd3  test_distribution.py
+diff --git a/runtime/evidence_authority.py b/runtime/evidence_authority.py
+index d68dea0284cc41c9cfd38ed53807c9288a5a6f27..40dab88c4ff17240ba8bef8a75165df1c771e2b6 100644
+--- a/runtime/evidence_authority.py
++++ b/runtime/evidence_authority.py
+@@ -13,6 +13,10 @@ PARK = 'Manual wrapper parked unresolved reply for later host readback'
+ HOLD = 'Pre-send acknowledgment requires review'
+ RECOVERY = 'chatgpt_retrospective_reply_v1'
+ RESUME = 'local_host_gate_resume_v1'
++INVALID_TIME = 'INVALID_OPTIONAL_SEND_TIME'
++UNBOUND_PORTABLE = 'PORTABLE_CLOSURE_IDENTITY_UNVERIFIED'
++HISTORICAL_REVISION = 'HISTORICAL_REVISION'
++MISSING_IDENTITY = 'HISTORICAL_CLOSURE_IDENTITY_UNVERIFIED'
+ TIME_CONFLICT = 'Conflicting observation timestamps; no criterion adoption'
+ 
+ 
+@@ -61,12 +65,39 @@ def request(prep):
+     return b['id']
+ 
+ 
++def validate_source(packet, source):
++    block = packet['context'][0]
++    require(isinstance(source,dict) and
++            set(source)=={'room_id','request_id','body_sha256','source_sha256','raw_sha256'}
++            and (source['room_id'] is None or text(source['room_id']))
++            and block['role']=='user' and source['request_id']==block['id']
++            and text(source['request_id']) and source['body_sha256']==sha(block['content']),
++            'invalid original request binding')
++    for key in ('source_sha256','raw_sha256'):
++        h=source[key]
++        require(text(h) and len(h)==64 and all(c in '0123456789abcdef' for c in h),
++                'invalid source digest')
++
++
++def require_room(prep, arguments):
++    if 'host_source' not in prep:
++        return
++    room = prep['host_source']['room_id']
++    require(text(room) and arguments.get('room_id')==room and
++            arguments.get('direct_parent') in (request(prep), f'{room}~{room}~CalpicoMessage~{request(prep)}'),
++            'unverified original room or parent')
++
++
+ def receipt_start(events, prep, start):
+     a = start['action']; x = a['arguments']
+     require(a['origin'] == 'PARTICIPANT_IMPORTED' and
+             same(a['target_preparation_ref'], prep['seq']) and same(a['turn'], prep['turn']),
+             'receipt target or origin mismatch')
+-    require(isinstance(x, dict) and set(x) == {'request_id','reply_id','body_sha256'}, 'invalid receipt arguments')
++    fields = {'request_id','reply_id','body_sha256'}
++    if 'host_source' in prep:
++        fields.update(('room_id','direct_parent'))
++    require(isinstance(x,dict) and set(x)==fields, 'invalid receipt arguments')
++    require_room(prep,x)
+     require(x['request_id'] == request(prep) and text(x['reply_id']), 'receipt request mismatch')
+     h = x['body_sha256']
+     require(isinstance(h, str) and len(h) == 64 and all(c in '0123456789abcdef' for c in h), 'invalid receipt digest')
+@@ -99,6 +130,7 @@ def occurrence_start(events, start):
+         h=x.get('body_sha256' if name==RECOVERY else 'released_sha256')
+         require(isinstance(h,str) and len(h)==64 and all(c in '0123456789abcdef' for c in h), 'claim digest')
+         if name==RECOVERY:
++            require_room(p,x)
+             require({'request_id','reply_id','body_sha256','park_ref','room_id','direct_parent'}<=set(x)
+                     and text(x['room_id']) and x['direct_parent'] in
+                     (request(p),f"{x['room_id']}~{x['room_id']}~CalpicoMessage~{request(p)}"),
+@@ -131,8 +163,78 @@ def occurrence_claims(events, reply_id=None):
+     return found
+ 
+ 
++def _portable_denial_id(events, prep, end):
++    """Recognize only the old adapter's bound denial. Never issue a receipt."""
++    from notepad import decision_binding, decode_json
++    binding = end['evidence_binding']
++    reports = binding['decisions']
++    if (not isinstance(reports, list) or len(reports) != 1
++            or reports[0].get('decision') != UNBOUND_PORTABLE
++            or reports[0].get('status') != 'INSUFFICIENT_EVIDENCE'
++            or end.get('format_version') not in ('0.6.11', '0.6.12', '0.6.13')
++            or not same(end.get('declaration'), {'status':'NO_NEW_DECLARATION', 'value':None})):
++        return None
++    rationale = reports[0]['rationale']
++    if not text(rationale):
++        return None
++    data = decode_json(rationale)
++    if not isinstance(data, dict) or set(data) != {'observed_reply_id'} or not text(data['observed_reply_id']):
++        return None
++    ident = data['observed_reply_id']
++    ident.encode('utf-8')
++    # Re-resolve the first user block at the closure cutoff. Require the
++    # exact reference, source content, provenance and preparation binding.
++    expected = decision_binding(events[:end['seq']-1], prep, [{
++        'decision':UNBOUND_PORTABLE, 'status':'INSUFFICIENT_EVIDENCE',
++        'rationale':rationale,
++        'evidence':[{'event_ref':prep['seq'], 'block_id':request(prep)}]
++    }], end['format_version'])
++    return ident if same(binding, expected) else None
++
++
++def observed_closures(events, reply_id=None):
++    """Return bound finish observations for conflict detection and lookup only.
++
++    A closure can contradict another preparation even if its own receipt
++    names a different reply. It supplies neither a receipt nor a send time.
++    """
++    found = []
++    for seq, end in enumerate(events, 1):
++        if end['kind'] != 'finish':
++            continue
++        diagnostic = 'observed_reply_id' not in end
++        ident = end.get('observed_reply_id')
++        if not diagnostic and (not text(ident) or (reply_id is not None and ident != reply_id)):
++            continue
++        try:
++            ref = end['evidence_binding']['preparation_ref']
++            require(type(ref) is int and 0 < ref < seq and same(end['seq'], seq),
++                    'invalid closure reference')
++            prep = events[ref-1]
++            require(prep['kind'] == 'begin' and same(prep['seq'], ref)
++                    and type(prep['turn']) is int and prep['turn'] > 0
++                    and same(end['turn'], prep['turn']) and isinstance(end['response'], str)
++                    and same(end.get('criterion_projection_ref'),
++                             ref if 'criterion_projection' in prep else None),
++                    'unbound closure')
++            if 'host_source' in prep:
++                validate_source(prep['packet'], prep['host_source'])
++                require(text(prep['host_source']['room_id']), 'unbound closure scope')
++            if diagnostic:
++                ident = _portable_denial_id(events, prep, end)
++                if ident is None or (reply_id is not None and ident != reply_id):
++                    continue
++            found.append({'preparation_ref':ref, 'request_id':request(prep),
++                          'reply_id':ident, 'finish_ref':seq,
++                          **({'diagnostic':UNBOUND_PORTABLE} if diagnostic else {})})
++        except (ValueError, KeyError, TypeError, AttributeError, IndexError, RecursionError):
++            continue
++    return found
++
++
+ def competing(events, prep, reply_id):
+-    return [c for c in occurrence_claims(events,reply_id)
++    claims = occurrence_claims(events, reply_id) + observed_closures(events, reply_id)
++    return [c for c in claims
+             if not same(c['preparation_ref'],prep['seq']) or c['request_id']!=request(prep)]
+ 
+ 
+@@ -140,11 +242,14 @@ def timing(receipt, supplied=None):
+     """Use persisted receipt time consistently. Never promote absent evidence."""
+     r=receipt.get('result');y=r['action']['result'] if r else None
+     stored=stamp(y.get('host_sent_at')) if isinstance(y,dict) else None
+-    supplied=stamp(supplied) if isinstance(supplied,str) else supplied
++    present=supplied is not None
++    supplied=supplied if isinstance(supplied,datetime) and supplied.utcoffset() is not None else stamp(supplied)
++    invalid=receipt.get('invalid_time',False) or (present and supplied is None)
++    usable=receipt['status'] in ('RETURNED','COMPLETE',HISTORICAL_REVISION)
+     recorded=receipt.get('time_conflicts',[])
+-    conflict=bool(recorded) or stored is not None and supplied is not None and stored!=supplied
+-    return {'host_time':None if conflict else stored,'status':'CONFLICT' if conflict else
+-            'RECORDED' if stored else 'UNVERIFIED',
++    conflict=bool(recorded) or usable and stored is not None and supplied is not None and stored!=supplied
++    return {'host_time':None if conflict or invalid or not usable else stored,'status':'CONFLICT' if conflict else
++            'RECORDED' if usable and stored and not invalid else 'UNVERIFIED','invalid_time':invalid,
+             'stored':stored.isoformat() if stored else None,
+             'supplied':supplied.isoformat() if supplied else None,'recorded_conflicts':recorded}
+ 
+@@ -211,6 +316,8 @@ def receipt(events, prep, reply_id=None, body=None):
+         require(len(ends) <= 1, 'ambiguous closure')
+         end = ends[0] if ends else None;out['closure'] = end
+         require(end is None or s['seq'] < end['seq'], 'receipt is retrospective')
++        if end and end['kind']=='finish' and 'observed_reply_id' in end:
++            require(end['observed_reply_id']==x['reply_id'], 'closure reply identity conflict')
+         if r is None:
+             out['status'] = 'STARTED'
+             return out
+@@ -225,8 +332,31 @@ def receipt(events, prep, reply_id=None, body=None):
+         require('host_sent_at' not in y or stamp(y['host_sent_at']) is not None, 'invalid host timestamp')
+         require(s['seq'] < r['seq'] and (end is None or r['seq'] < end['seq']), 'receipt result ordering')
+         if end is not None and end['kind'] == 'finish':
++            decisions=end.get('evidence_binding',{}).get('decisions',[])
++            if 'observed_reply_id' not in end:
++                # Preserve explicit historical C1 denials. A receipt cannot
++                # supply the identity its closure said it could not establish.
++                for d in decisions:
++                    if d['status']!='INSUFFICIENT_EVIDENCE':
++                        continue
++                    require(d['decision']!=UNBOUND_PORTABLE, UNBOUND_PORTABLE)
++                    if d['decision']=='Review timing insufficient for revision or renewed support':
++                        require(d['rationale'] not in ('reply identity conflict','NO_BOUND_CLOSED_OCCURRENCE'),
++                                UNBOUND_PORTABLE)
++            out['invalid_time']=any(d['decision']==INVALID_TIME and
++                    d['status']=='INSUFFICIENT_EVIDENCE' and
++                    same(d['evidence'],[{'event_ref':r['seq'],'block_id':None}]) for d in decisions)
+             require(sha(end['response']) == x['body_sha256'], 'closure body conflict')
+             out['time_conflicts']=recorded_time_conflicts(prep,end,r)
++            if 'observed_reply_id' not in end:
++                # Old portable writers could not install a revision. A
++                # committed revision is separately assessable under the
++                # original review predicate, never a positive ID readback.
++                require(end.get('criterion_identity',{}).get('relation') == 'revise'
++                        and end.get('declaration',{}).get('status') == 'DECLARED',
++                        MISSING_IDENTITY)
++                out.update(status=HISTORICAL_REVISION, reason=MISSING_IDENTITY)
++                return out
+             out['status'] = 'COMPLETE'
+         else:
+             out['status'] = 'RETURNED'
+@@ -292,7 +422,51 @@ def selection(prep):
+     return prep.get('criterion_selection', {'mode':'LEGACY_UNKNOWN'})
+ 
+ 
+-def review(events, prep, body=None, observed_time=None, reply_id=None):
++def receipt_order(prep, start, result, closure, host):
++    # Shared by capture and review. Grace is exclusively a coverage measure.
++    dates = [stamp(e.get('time')) for e in (prep,start,result,closure)]
++    if not all(dates) or host is None:
++        return 'MISSING_OR_INCOMPARABLE_RECEIPT_TIME'
++    if not (prep['seq'] < start['seq'] < result['seq'] < closure['seq']):
++        return 'RECEIPT_EVENT_ORDER'
++    if not dates[0] <= host <= dates[1]:
++        return 'SEND_OUTSIDE_PREPARATION_OBSERVATION'
++    if not dates[1] <= dates[2] <= dates[3]:
++        return 'RECEIPT_OR_CLOSURE_CLOCK_ORDER'
++    return None
++
++
++def review_clock(events, prep, result, body, observed_time, reply_id, closing_time):
++    # Only the unique occurrence accepted by receipt() can contribute a clock.
++    # Never supply a missing persisted time from a later readback.
++    rec = receipt(events,prep,reply_id,body)
++    clock = timing(rec,observed_time)
++    if clock['status']=='CONFLICT':
++        return 'CONFLICT','CONFLICTING_HOST_TIMES'
++    end = rec['closure']
++    if end is None and closing_time is not None and rec['status']=='RETURNED':
++        end = {'seq':len(events)+1,'time':closing_time,'kind':'finish'}
++    if (rec['status'] not in ('COMPLETE','RETURNED',HISTORICAL_REVISION) or not end or end['kind']!='finish'
++            or reply_id is None or body is None):
++        return 'UNVERIFIED',rec['reason'] or 'NO_BOUND_CLOSED_OCCURRENCE'
++    if clock['invalid_time']:
++        return 'UNVERIFIED',INVALID_TIME
++    host = clock['host_time']
++    t = stamp(result.get('time'))
++    prior = stamp(prep.get('time'))
++    if not (host and t and prior):
++        return 'UNVERIFIED','MISSING_OR_INCOMPARABLE_TIME'
++    if not t < host:
++        return 'NOT_BEFORE_HOST_SEND','REVIEW_NOT_BEFORE_SEND'
++    if not (prior <= t and prep['seq'] < result['seq'] < rec['start']['seq']):
++        return 'UNVERIFIED','PREPARATION_REVIEW_ORDER'
++    reason = receipt_order(prep,rec['start'],rec['result'],end,host)
++    if reason:
++        return 'UNVERIFIED',reason
++    return 'BEFORE_HOST_SEND_REPORTED',None
++
++
++def review(events, prep, body=None, observed_time=None, reply_id=None, *, closing_time=None):
+     """Original review is qualified at the first applicable observation/closure."""
+     unknown = {'criterion':None,'relationship':'UNASSESSED'}
+     out = {'status':'NOT_RECORDED','reason':None,'start':None,'result':None,
+@@ -365,10 +539,7 @@ def review(events, prep, body=None, observed_time=None, reply_id=None):
+         if selection(prep)['mode'] in ('RETAINED','CAPTURE_ONLY','LEGACY_UNKNOWN'):
+             require(same(y.get('adoption'), {'criterion_identity':identity,'source':y['source'],'basis':y['basis']}),
+                     'retained criterion requires explicit current review adoption')
+-        t = stamp(r.get('time'));host = stamp(observed_time) if isinstance(observed_time,str) else observed_time
+-        timing = ('BEFORE_HOST_SEND_REPORTED' if t < host else 'NOT_BEFORE_HOST_SEND') if t and host else 'UNVERIFIED'
+-        if receipt(events,prep,reply_id,body).get('time_conflicts'):
+-            timing='CONFLICT'
++        timing,out['timing_reason']=review_clock(events,prep,r,body,observed_time,reply_id,closing_time)
+         out.update(status='QUALIFIED' if body is None or body == y['selected_reply'] else 'MISMATCH',
+                    causal_status='BEFORE_RECORDED_OBSERVATION',timing=timing,disposition=y['disposition'],
+                    proposed=c['proposed'],selected=c['selected'])
+@@ -440,12 +611,16 @@ def criterion_provenance(events, anchor):
+     if not any(s['action']['target_preparation_ref']==prep['seq'] for s,r in pairs(events[:e['seq']],REVIEW)):
+         return {'status':'DECLARATION_RECORDED','event_ref':e['seq'],'semantic_support':'NOT_EVALUATED'}
+     rec=receipt(events,prep,body=e['response'])
+-    host=timing(rec)['host_time'] if rec['status']=='COMPLETE' else None
+-    reply_id=rec['start']['action']['arguments']['reply_id'] if rec['start'] and rec['status']=='COMPLETE' else None
++    # Only the installed revision can use its historical receipt chain.
++    # A later keep still needs a complete, independently identified occurrence.
++    assessable=rec['status'] in ('COMPLETE',HISTORICAL_REVISION)
++    host=timing(rec)['host_time'] if assessable else None
++    reply_id=rec['start']['action']['arguments']['reply_id'] if assessable else None
+     v=review(events[:e['seq']],prep,e['response'],host,reply_id)
+     failure=correction_dependency_failure(events,prep,v)
+-    supported=rec['status']=='COMPLETE' and revision_eligible(v,e['declaration']['value']) and failure is None
++    supported=assessable and revision_eligible(v,e['declaration']['value']) and failure is None
+     # A later qualified, exact-text keep is a new current report, not a rewrite.
++    last_keep_issue=None
+     for f in events[e['seq']:]:
+         if f['kind']!='finish':continue
+         p=next(p for p in events if p['kind']=='begin' and same(p['turn'],f['turn']))
+@@ -455,10 +630,14 @@ def criterion_provenance(events, anchor):
+         h=timing(r)['host_time'] if r['status']=='COMPLETE' else None
+         rid=r['start']['action']['arguments']['reply_id'] if r['start'] and r['status']=='COMPLETE' else None
+         q=review(events[:f['seq']],p,f['response'],h,rid)
++        if q['disposition']=='keep' and q.get('timing_reason'):
++            last_keep_issue={'finish_ref':f['seq'],'reason':q['timing_reason']}
+         if (r['status']=='COMPLETE' and q['status']=='QUALIFIED' and q['disposition']=='keep'
+                 and q['selected']['relationship']=='SAME_REPORTED' and q['selected']['criterion']==anchor['value']
+                 and q['timing']=='BEFORE_HOST_SEND_REPORTED' and correction_dependency_failure(events,p,q) is None):
+             return {'status':'CURRENT_KEEP_REPORTED','event_ref':e['seq'],'support_ref':q['result']['seq'],'semantic_support':'NOT_EVALUATED'}
+     return {'status':'REVIEW_QUALIFIED' if supported else 'REVIEW_PROVENANCE_UNRESOLVED',
+-            'event_ref':e['seq'],'review_status':v['status'],'reason':v['reason'] or failure,
++            'event_ref':e['seq'],'review_status':v['status'],'reason':v['reason'] or failure or (None if assessable else rec['reason']) or v.get('timing_reason'),
++            **({'review_timing':v['timing']} if v.get('timing_reason') else {}),
++            **({'last_keep_timing_issue':last_keep_issue} if last_keep_issue else {}),
+             'semantic_support':'NOT_EVALUATED','requires_current_disposition_when_load_bearing':not supported}
+diff --git a/runtime/integrations/capture_baseline/test_coverage_meter.py b/runtime/integrations/capture_baseline/test_coverage_meter.py
+index 76cdc6d25e7620b5d8c4d1a23e89cdcac278b7b2..f3917034d47b4a29a4b46213fd1b38c106f8e5e8 100644
+--- a/runtime/integrations/capture_baseline/test_coverage_meter.py
++++ b/runtime/integrations/capture_baseline/test_coverage_meter.py
+@@ -47,7 +47,7 @@ class MeterTest(unittest.TestCase):
+             {'request_id': USER, 'reply_id': 'reply', 'body_sha256': digest})
+         self.n.import_action_result(ref, 'RETURNED',
+             {'message_id': 'reply' if match else 'other', 'body_sha256': digest})
+-        self.n.finish(1, 'PRIVATE FIXTURE')
++        self.n.finish(1, 'PRIVATE FIXTURE', _observed_reply_id='reply')
+ 
+     def test_exact_bound_receipt_and_gap(self):
+         self.begin()
+diff --git a/runtime/integrations/chat_feedback/README.md b/runtime/integrations/chat_feedback/README.md
+index 8d49f6f401418a3bee22318c7522de73f0087277..dbd32818d0d0fa2ed7f27848e4af7645e19ca844 100644
+--- a/runtime/integrations/chat_feedback/README.md
++++ b/runtime/integrations/chat_feedback/README.md
+@@ -5,3 +5,51 @@ From the distribution root use `./tracer chat-begin --request JSON --criterion T
+ For a consequential Dot reply, use `python -B codex_feedback_hook.py --mode dot-propose --turn N --request-id ID --candidate FILE`. Before sending, use mode `dot-review` with the same turn/request plus `--selected FILE --disposition keep|restore|revise|hold --source-event SEQ --source-block ID --basis TEXT`. Record the criterion actually answered with `--proposed-criterion TEXT --proposed-relationship same|different` and the corresponding `--selected-criterion` / `--selected-relationship`. Omit a pair if unassessed. A hold can send a blocker, not the held action.
+ 
+ After sending, use `./tracer chat-finish --turn N --request-id ID --reply JSON` and `./tracer chat-readback --reply JSON`. The root bridge reads `sent_at` when supplied by the host. A matched receipt without it leaves timing unverified. The portable bridge is capture-only. JSON requests/replies use `channel: chatgpt`, `author: user` or `aeon`, `message_id`, and `content.text`. Keep records and catalogs private.
++
++Use unambiguous UTF-8 JSON throughout. A room envelope must carry room_id
++with its message. Use the original room and direct reply_to_id on the
++visible reply. Bare records in the direct bridge establish no room.
++A runtime without preparation binding cannot open a scoped request.
++A receipt match alone does not establish review timing or adoption.
++See [timing and support](../../CRITERION_PROJECTION.md).
++
++The portable adapter remains capture-only. With a capable core it checks
++the actual reply ID and clock inside serialized closure and records the
++observed ID. It cannot install a revision. A timely keep for the same
++occurrence can support an existing revision. A different ID cannot supply
++that support even if text and send instant match. Inspect the returned
++receipt status, committed decision and current support separately.
++
++A core lacking serialized identity binding can preserve the text and a
++diagnostic, leaving the occurrence unverified. Old decisions explicitly
++reporting an identity conflict or no bound closure cannot by themselves
++identify the observed reply. Preserve the original events.
++
++## When one reply ID appears on two preparations
++
++A recorded finish can contradict an occurrence even if its own receipt
++named another ID. A finish alone supplies no receipt or host clock.
++Standalone lookup returns AMBIGUOUS with candidate preparation and
++finish references when both visible records compete. Inspect the original
++envelopes and the corresponding raw events. A retry targeted at one of
++those recorded finishes returns CAPTURED_UNVERIFIED. Do not resend.
++
++For a historical closure without an observed ID, identical text cannot
++establish which reply was seen. A receipt may remain visible while
++identity and timing credit are withheld. An ambiguous historical reply
++may have been genuine. Preserve both the ledger and any independent host
++evidence. No reader can reconstruct an unrecorded ID from those events alone.
++
++## Portable closures written with an older core
++
++A legacy adapter decision named PORTABLE_CLOSURE_IDENTITY_UNVERIFIED
++can preserve a competing ID. The reader checks the single denial, the
++exact request reference and its resolved source at closure, the preparation
++and turn, and the single JSON identity field. An unrelated rationale or
++unbound reference cannot dispute another request. A valid denial can
++withhold unique credit. It cannot confirm capture or send time.
++
++Inspect `portable_denial_refs` when present and retrieve the original
++events and retained input bytes. With conflicting candidates inspect both
++preparations. A missing or unusable ID remains unknown. Do not infer
++delivery, repair the evidence in place or resend a reply.
+diff --git a/runtime/integrations/chat_feedback/chat_feedback.py b/runtime/integrations/chat_feedback/chat_feedback.py
+index 264986488226f1041ad55769d9829a98349eeccc..6885cd0414ddcb1e0a88d1996e9bbb4c582dbdd3 100644
+--- a/runtime/integrations/chat_feedback/chat_feedback.py
++++ b/runtime/integrations/chat_feedback/chat_feedback.py
+@@ -21,13 +21,7 @@ def require(condition, reason):
+ 
+ 
+ def message(path, author):
+-    raw = sys.stdin.buffer.read() if path == '-' else Path(path).read_bytes()
+-    m = json.loads(raw)
+-    require(isinstance(m, dict) and m.get('channel') == 'chatgpt'
+-            and m.get('author') == author and isinstance(m.get('message_id'), str)
+-            and bool(m['message_id']) and isinstance(m.get('content'), dict)
+-            and isinstance(m['content'].get('text'), str), 'expected a ChatGPT message readback')
+-    return m['message_id'], m['content']['text']
++    return _primary().message(path,author)
+ 
+ 
+ def sha(text):
+@@ -51,7 +45,8 @@ def backup(source, dest):
+ 
+ 
+ def begin(n, args):
+-    ident, body = message(args.request, 'user')
++    obs = _primary().Inputs(getattr(n,'source_path',getattr(args,'db',None))).message(args.request,'user')
++    ident, body = obs.ident,obs.body
+     blocks = [{'id': ident, 'role': 'user', 'content': body}]
+     events = n.history()
+     require(not any(e['kind'] == 'begin' and e['packet']['context']
+@@ -73,6 +68,11 @@ def begin(n, args):
+     import inspect
+     selection=({'selection_mode':'CAPTURE_ONLY'} if getattr(args,'capture_only',False)
+                and 'selection_mode' in inspect.signature(n.begin).parameters else {})
++    if obs.room or obs.envelope:
++        require('host_source' in inspect.signature(n.begin).parameters,'selected runtime cannot bind a room')
++        selection['host_source']=obs.binding()
++    if 'bridge_request_id' in inspect.signature(n.begin).parameters:
++        selection['bridge_request_id']=ident
+     return n.begin(blocks, KEEP if continued is not None or getattr(args, 'capture_only', False) else args.criterion, feedback=False,
+                    cycles=args.recover_sequence, continue_criterion_ref=continued,
+                    revise_criterion_ref=getattr(args, 'revise_criterion_ref', None), projection_sources=refs,
+diff --git a/runtime/integrations/pre_reply/test_pre_reply.py b/runtime/integrations/pre_reply/test_pre_reply.py
+index 0f7e1db4414dd402779ae355be4bdf3d0ed1c41f..b79c52bcb63ca9dd36e5729f5b0427a057d86515 100644
+--- a/runtime/integrations/pre_reply/test_pre_reply.py
++++ b/runtime/integrations/pre_reply/test_pre_reply.py
+@@ -30,7 +30,7 @@ class LookupTest(unittest.TestCase):
+             {"kind":"action_result","action":{"start_ref":3,"turn":1,
+              "origin":"PARTICIPANT_IMPORTED","target_preparation_ref":2,"status":"RETURNED",
+              "result":{"message_id":"reply-1","body_sha256":h}}},
+-            {"kind":"finish","turn":1,"response":mistake,"evidence_binding":{"preparation_ref":2}},
++            {"kind":"finish","turn":1,"observed_reply_id":"reply-1","response":mistake,"evidence_binding":{"preparation_ref":2}},
+             begin(2,"prompt-2",correction + " OTHER TEXT NOT SELECTED"),
+             {"kind":"finish","turn":2,"response":"Other reply","evidence_binding":{"preparation_ref":6}},
+         ]
+diff --git a/runtime/notepad.py b/runtime/notepad.py
+index c08d0735af0f7f235b4ef5d6808c4c5a65b4ba32..36af86270d918d1deae5930a939930d4cc11cb2c 100644
+--- a/runtime/notepad.py
++++ b/runtime/notepad.py
+@@ -723,6 +723,7 @@ def compact_evidence_history(events):
+ 
+ class Notepad:
+     def __init__(self, path, readonly=False):
++        self.source_path = path
+         if not readonly and os.fspath(path) != ':memory:':
+             # Set permissions at creation, not afterward. Never chmod an existing DB.
+             try:
+@@ -943,6 +944,9 @@ class Notepad:
+                     if version == VERSION:
+                         expected['previous_inference'] = previous_inference(closure)
+                     check(encode(packet) == encode(expected), 'packet/event mismatch')
++                if 'host_source' in e:
++                    from evidence_authority import validate_source
++                    validate_source(packet,e['host_source'])
+                 if 'criterion_selection' in e:
+                     selection = e['criterion_selection']
+                     check(isinstance(selection, dict) and set(selection)=={'mode'}, 'invalid selection fields')
+@@ -993,6 +997,9 @@ class Notepad:
+                 pending, closure = False, e
+                 if kind == 'finish':
+                     check(isinstance(e['response'], str), 'invalid response')
++                    if 'observed_reply_id' in e:
++                        check(isinstance(e['observed_reply_id'],str) and e['observed_reply_id'].strip(),
++                              'invalid observed reply identity')
+                     completed, closed = prepared, e
+                     prior = historical(e) if version == '0.1' or e.get('declaration', {}).get('status') != 'NO_NEW_DECLARATION' else prepared_prior
+                 else:
+@@ -1093,7 +1100,7 @@ class Notepad:
+                                 'comparison': c['arguments']['relationship'] if matched else 'NOT_RECORDED'})
+         return {'through_event': events[-1]['seq'], 'rows': rows, 'local_actions': actions}
+ 
+-    def begin(self, blocks, current=KEEP, feedback=True, *, purpose=None, purpose_source=None, observations=None, recover=None, cycles=None, academic_urls=None, revise_criterion_ref=None, continue_criterion_ref=None, projection_sources=None, correction_card=None, bridge_request_id=None, selection_mode=None):
++    def begin(self, blocks, current=KEEP, feedback=True, *, purpose=None, purpose_source=None, observations=None, recover=None, cycles=None, academic_urls=None, revise_criterion_ref=None, continue_criterion_ref=None, projection_sources=None, correction_card=None, bridge_request_id=None, selection_mode=None, host_source=None):
+         manifest(blocks)
+         check(not any(b['id'].startswith('academic:') for b in blocks), 'academic source IDs reserved for host retrieval')
+         urls = [] if academic_urls is None else academic_urls
+@@ -1156,6 +1163,10 @@ class Notepad:
+                     'comparisons': comparisons, 'packet': packet, 'purpose': purpose,
+                     'observations': links, 'feedback_selections': selections, 'cycle_selections': cycle_selections,
+                     'academic_receipts': receipts, 'criterion_selection': {'mode':mode}, **({'criterion_identity': ident} if ident else {})}
++            if host_source is not None:
++                from evidence_authority import validate_source
++                validate_source(packet, host_source)
++                data['host_source'] = host_source
+             data['criterion_projection'] = criterion_projection(
+                 events, {**data, 'seq': len(events) + 1, 'kind': 'begin', 'format_version': VERSION},
+                 prior, [] if projection_sources is None else projection_sources, correction_card)
+@@ -1165,7 +1176,7 @@ class Notepad:
+ 
+     def finish(self, turn, response, current=KEEP, *, decisions=None, operational_claims=None,
+                next_inference_note=None, revise_criterion_ref=None, target_ref=None,
+-               _resolve_declaration=None):
++               _resolve_declaration=None, _observed_reply_id=None):
+         positive_int(turn, 'invalid turn')
+         check(isinstance(response, str), 'visible response text required')
+         with self.atomic():
+@@ -1176,19 +1187,21 @@ class Notepad:
+             if target_ref is not None:
+                 check(positive_int(target_ref, 'invalid target reference') == prepared['seq'],
+                       'target reference differs from pending preparation')
++            closure_time = datetime.now(timezone.utc).isoformat()
+             if _resolve_declaration is not None:
+                 # The bridge owns qualification. Give it the locked snapshot used
+                 # for this append, after verifying the exact pending preparation.
+                 check(target_ref is not None and current is KEEP and decisions is None
+                       and revise_criterion_ref is None, 'conflicting closure inputs')
+-                current, decisions, revise_criterion_ref = _resolve_declaration(events, prepared)
++                current, decisions, revise_criterion_ref = _resolve_declaration(events, prepared, closure_time)
+             binding = decision_binding(events, prepared, [] if decisions is None else decisions)
+             claims = [] if operational_claims is None else operational_claims
+             boundary = operational_boundary(events, prepared, claims)
+             note = inference_note(next_inference_note)
+             d = declaration(current)
+             ident = new_identity(events, criterion_anchor(prepared, prepared['packet'].get('prior_criterion')), d, revise_criterion_ref)
+-            self.append('finish', {'turn': turn, 'declaration': d, 'response': response, 'evidence_binding': binding,
++            self.append('finish', {**({'observed_reply_id':_observed_reply_id} if _observed_reply_id is not None else {}),
++                                   'time': closure_time, 'turn': turn, 'declaration': d, 'response': response, 'evidence_binding': binding,
+                                    'operational_claims': claims, 'operational_boundary': boundary,
+                                    'next_inference_note': note, **({'criterion_identity': ident} if ident else {}),
+                                    **({'criterion_projection_ref': prepared['seq']}
+diff --git a/runtime/observations.py b/runtime/observations.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..11ddd5c5d215d636a1524b25b66018d7521f58f7
+--- /dev/null
++++ b/runtime/observations.py
+@@ -0,0 +1,163 @@
++"""One strict import boundary. Files under private evidence are never executable inputs."""
++from dataclasses import dataclass
++from pathlib import Path
++import hashlib
++import os
++import sys
++import tempfile
++
++from notepad import decode_json, digest
++
++
++def require(ok, reason):
++    if not ok:
++        raise ValueError(reason)
++
++
++def string(value):
++    if not isinstance(value,str) or not value.strip():
++        return False
++    value.encode('utf-8')
++    return True
++
++
++def checksum(raw):
++    return hashlib.sha256(raw).hexdigest()
++
++
++class Inputs:
++    """Command-local byte snapshots. A read-only reader never writes evidence."""
++    def __init__(self, db=None):
++        self.cache = {}
++        self.receipts = {}
++        self.directory = None
++        if db is not None and str(db) != ':memory:':
++            root = Path(db).resolve().parent
++            if root.name == 'state':
++                root = root.parent
++            self.directory = root / 'evidence' / 'imports'
++
++    def _retain(self, raw):
++        key = checksum(raw)
++        if self.directory is not None:
++            folder = self.directory
++            folder.mkdir(parents=True, mode=0o700, exist_ok=True)
++            target = folder / (key + '.bin')
++            # Install complete, immutable-by-convention files. Never replace evidence.
++            with tempfile.NamedTemporaryFile(dir=folder) as tmp:
++                tmp.write(raw)
++                tmp.flush()
++                os.fsync(tmp.fileno())
++                try:
++                    os.link(tmp.name, target)
++                except FileExistsError:
++                    require(not target.is_symlink() and target.read_bytes() == raw,
++                            'private import evidence conflict')
++        return key
++
++    def retain(self, path, role):
++        key = '-' if str(path) == '-' else str(Path(path).absolute())
++        if key not in self.cache:
++            data = sys.stdin.buffer.read() if key == '-' else Path(key).read_bytes()
++            self.cache[key] = {'raw':data,'sha':self._retain(data)}
++        entry = self.cache[key]
++        self.receipts[role] = entry['sha']
++        return entry
++
++    def load(self, path, role):
++        entry = self.retain(path,role)
++        if 'value' not in entry and 'error' not in entry:
++            try:
++                entry['value'] = decode_json(entry['raw'].decode('utf-8'))
++            except (ValueError, RecursionError):
++                entry['error'] = True
++        if 'error' in entry:
++            raise ValueError('ambiguous or invalid JSON for '+role+' sha256='+entry['sha'])
++        return entry['raw'], entry['value']
++
++    def message(self, path, author, role=None):
++        if isinstance(path, Message):
++            require(path.author == author, 'unexpected message author')
++            return path
++        raw, obj = self.load(path,role or author)
++        try:
++            return parse(raw,obj,author)
++        except RecursionError as exc:
++            raise ValueError('message nesting is too deep') from exc
++
++
++@dataclass(frozen=True)
++class Message:
++    raw: bytes
++    author: str
++    ident: str
++    body: str
++    room: str | None
++    parent: str | None
++    sent_at: object  # Optional report. Its type cannot decide a reply identity.
++    canonical: str
++    envelope: bool
++
++    def binding(self):
++        return dict(room_id=self.room, request_id=self.ident,
++                    body_sha256=checksum(self.body.encode('utf-8')),
++                    source_sha256=self.canonical, raw_sha256=checksum(self.raw))
++
++    def parent_status(self, request_id, room):
++        if not self.parent:
++            return 'PARENT_UNVERIFIED'
++        if not room or not self.room:
++            return 'PARENT_SCOPE_UNVERIFIED'
++        if self.room != room or self.parent not in (request_id, f'{room}~{room}~CalpicoMessage~{request_id}'):
++            return 'PARENT_CONFLICT'
++        return 'HOST_PARENT_MATCH'
++
++
++def parse(raw, outer, author):
++    require(isinstance(outer,dict), 'message object required')
++    wrapped = 'message' in outer
++    if wrapped:
++        require(not {'channel','message_id','author','content','reply_to_id','sent_at'} & outer.keys(),
++                'conflicting envelope fields')
++    m = outer['message'] if wrapped else outer
++    require(isinstance(m,dict) and 'message' not in m and m.get('author') == author
++            and m.get('channel') == 'chatgpt' and string(m.get('message_id'))
++            and isinstance(m.get('content'),dict) and isinstance(m['content'].get('text'),str),
++            'invalid ChatGPT message')
++    room = outer.get('room_id')
++    require('room_id' not in outer or string(room), 'invalid room')
++    require('room_id' not in m or m['room_id'] == room, 'room conflict')
++    parent = m.get('reply_to_id')
++    require(parent is None or string(parent), 'invalid parent')
++    stamp = m.get('sent_at')
++    # The decoder already rejected duplicate keys and non-finite numbers.
++    # A unique unusable reply clock leaves the independently bound text intact.
++    if author!='aeon':
++        require(stamp is None or isinstance(stamp,str), 'invalid sent_at type')
++        if stamp is not None:
++            stamp.encode('utf-8')
++    for value in (room, parent, m['message_id'], m['content']['text']):
++        if value is not None:
++            value.encode('utf-8')
++    return Message(raw,author,m['message_id'],m['content']['text'],room,parent,stamp,digest(outer),wrapped)
++
++
++def check_original(prep, obs):
++    first = prep['packet']['context'][0]
++    require(obs.ident == first['id'] and obs.body == first['content'], 'original request conflict')
++    binding = prep.get('host_source')
++    if binding:
++        require(obs.room == binding['room_id'] and obs.canonical == binding['source_sha256'],
++                'original source or room conflict')
++
++
++def check_reply(prep, obs):
++    request = prep['packet']['context'][0]['id']
++    binding = prep.get('host_source')
++    if binding:
++        require(obs.parent_status(request, binding['room_id']) == 'HOST_PARENT_MATCH',
++                'unverified reply room or parent')
++    else:
++        # Bare bridge and owned-host observations have no room contract.
++        require(not obs.room and not obs.envelope and obs.parent in (None,request),
++                'no prepared scope for supplied room or parent')
+diff --git a/runtime/protocol_bridge.py b/runtime/protocol_bridge.py
+index 39848182d7bbc8a329421906fd919bd88b205155..daef061417808ea5d9ae722e3596b3c4fabb63cb 100644
+--- a/runtime/protocol_bridge.py
++++ b/runtime/protocol_bridge.py
+@@ -1,5 +1,6 @@
+ """Explicit chat feedback using the existing Tracer event stream."""
+ import argparse
++import inspect
+ from datetime import datetime
+ import hashlib
+ import json
+@@ -13,6 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
+ sys.path.insert(0, str(ROOT / 'runtime'))
+ from notepad import ACTIVE_GATE, KEEP, Notepad, projection_source, projection_ref, select_correction, same_record
+ import evidence_authority as authority
++from observations import Inputs, Message, check_reply
+ 
+ NAME = 'chatgpt_visible_reply'
+ PROPOSAL = 'dot_criterion_proposal_v1'
+@@ -50,16 +52,9 @@ def generation_instruction(packet, criterion, continuation):
+ 
+ 
+ def message(path, author, *, with_timestamp=False):
+-    raw = sys.stdin.buffer.read() if path == '-' else Path(path).read_bytes()
+-    m = json.loads(raw)
+-    if isinstance(m, dict) and isinstance(m.get('message'), dict):
+-        m = m['message']
+-    require(isinstance(m, dict) and m.get('channel') == 'chatgpt'
+-            and m.get('author') == author and isinstance(m.get('message_id'), str)
+-            and bool(m['message_id']) and isinstance(m.get('content'), dict)
+-            and isinstance(m['content'].get('text'), str), 'expected a ChatGPT message readback')
+-    pair = m['message_id'], m['content']['text']
+-    return (*pair, timestamp(m.get('sent_at'))) if with_timestamp else pair
++    obs = Inputs().message(path,author)
++    pair = obs.ident, obs.body
++    return (*pair,timestamp(obs.sent_at)) if with_timestamp else pair
+ 
+ 
+ def timestamp(value):
+@@ -91,10 +86,16 @@ def backup(source, dest):
+ 
+ 
+ def begin(n, args):
+-    ident, body = message(args.request, 'user')
++    inputs = Inputs(n.source_path)
++    original = inputs.message(args.request,'user','request')
++    ident, body = original.ident, original.body
++    scoped = original.room or original.envelope or getattr(args,'manual_scope',False)
+     blocks = [{'id': ident, 'role': 'user', 'content': body}]
+     for path in getattr(args, 'context_request', []):
+-        source_id, text = message(path, 'user')
++        context = inputs.message(path,'user','context')
++        require(not original.room or not context.room or context.room==original.room,
++                'context room differs from request')
++        source_id, text = context.ident, context.body
+         blocks.append({'id': source_id, 'role': 'user', 'content': text})
+     if args.recover is not None:
+         event = n.event(args.recover)
+@@ -110,11 +111,13 @@ def begin(n, args):
+     return n.begin(blocks, KEEP if continued is not None or getattr(args, 'capture_only', False) else args.criterion, feedback=False,
+                    continue_criterion_ref=continued, revise_criterion_ref=getattr(args, 'revise_criterion_ref', None),
+                    selection_mode='CAPTURE_ONLY' if getattr(args, 'capture_only', False) else None,
++                   host_source=original.binding() if scoped else None,
+                    projection_sources=refs, bridge_request_id=ident, correction_card=select_correction(
+                        getattr(args, 'correction_catalog', None), getattr(args, 'correction_key', None)))
+ 
+ 
+ def preparation(n, turn, request_id=None, pending=False):
++    require(type(turn) is int and turn>0, 'invalid turn')
+     if pending:
+         state = n.state()
+         require(state['pending'] and state['turn'] == turn, 'no matching pending turn')
+@@ -221,7 +224,7 @@ def review_readback(n, prep, body, observed_time, reply_id=None):
+     unknown = {'criterion':None,'relationship':'UNASSESSED'}
+     qualified = v['status']=='QUALIFIED'
+     return {'criterion_review':'MATCH' if qualified else v['status'],
+-            'review_timing':v['timing'], 'review_causal_status':v['causal_status'],
++            'review_timing':v['timing'],'review_timing_reason':v.get('timing_reason'), 'review_causal_status':v['causal_status'],
+             'review_ref':v['result']['seq'] if v['result'] else None,
+             'applied_criterion':v['selected'] if qualified else unknown,
+             'proposed_criterion':v['proposed'], 'review_disposition':v['disposition'],
+@@ -230,10 +233,10 @@ def review_readback(n, prep, body, observed_time, reply_id=None):
+             'semantic_support':'NOT_EVALUATED'}
+ 
+ 
+-def criterion_close(n, prep, body, observed_time, reply_id=None, *, events=None):
++def criterion_close(n, prep, body, observed_time, reply_id=None, *, events=None, closing_time=None):
+     if events is None:
+         events = n.history()
+-    v = authority.review(events, prep, body, observed_time, reply_id)
++    v = authority.review(events, prep, body, observed_time, reply_id, closing_time=closing_time)
+     if v['status']=='NOT_RECORDED':
+         return KEEP, [], 'NOT_RECORDED'
+     refs=[{'event_ref':e['seq'],'block_id':None} for e in (v['start'],v['result']) if e]
+@@ -244,6 +247,10 @@ def criterion_close(n, prep, body, observed_time, reply_id=None, *, events=None)
+     result=v['result']['action']['result']
+     if result['source'] not in refs:refs.append(result['source'])
+     revise=authority.revision_eligible(v)
++    if v['disposition'] in ('revise','keep') and v.get('timing_reason'):
++        return KEEP,[{'decision':'Review timing insufficient for revision or renewed support',
++                      'rationale':v['timing_reason'],'evidence':refs,
++                      'status':'INSUFFICIENT_EVIDENCE'}],'MATCH'
+     if revise:
+         failure=authority.correction_dependency_failure(events,prep,v)
+         if failure:
+@@ -263,7 +270,8 @@ def bindings(events):
+ 
+ 
+ def finish(n, args):
+-    ident, body, host_time = message(args.reply, 'aeon', with_timestamp=True)
++    obs = Inputs(getattr(n,'source_path',getattr(args,'db',None))).message(args.reply,'aeon','reply')
++    ident, body, host_time = message(obs,'aeon',with_timestamp=True)
+     try:
+         events=n.history();n._replay(events)
+     except (ValueError, KeyError, TypeError, AttributeError, IndexError, sqlite3.Error) as exc:
+@@ -272,26 +280,41 @@ def finish(n, args):
+         return {'status':'INVALID_LEDGER','ledger_integrity':'INVALID','reason':str(exc),
+                 'host_evidence':{'reply_id':ident,'text':body,'sha256':sha(body)},
+                 'semantic_mutation':'NONE'}
++    require(isinstance(args.request_id,str) and args.request_id.strip(), 'invalid request ID')
+     prep=preparation(n,args.turn,args.request_id)
++    check_reply(prep,obs)
+     ended=authority.closures(events,prep)
+     require(not ended or (len(ended)==1 and ended[0]['kind']=='finish' and ended[0]['response']==body), 'conflicting or aborted closure')
+     note=getattr(args,'next_inference_note',None)
+     if getattr(args,'_strict_note_conflicts',False):
+         require(not ended or note is None or ended[0].get('next_inference_note')==note, 'note conflicts with recorded closure')
++    portable=getattr(args,'_capture_only',False)
++    legacy=portable and not {'_observed_reply_id','_resolve_declaration'} <= set(inspect.signature(n.finish).parameters)
+     rec=authority.receipt(events,prep,ident,body)
+-    if rec['status']=='ABSENT' and not ended:
+-        start=n.import_action_start(prep['seq'],NAME,{'request_id':args.request_id,'reply_id':ident,'body_sha256':sha(body)})
++    fresh = rec['status']=='ABSENT' and not ended
++    if fresh:
++        occurrence={'request_id':args.request_id,'reply_id':ident,'body_sha256':sha(body)}
++        if 'host_source' in prep:
++            occurrence.update(room_id=obs.room,direct_parent=obs.parent)
++        start=n.import_action_start(prep['seq'],NAME,occurrence)
+         rec=authority.receipt(n.history(),prep,ident,body)
+     if rec['status']=='STARTED' and not ended:
+         result={'message_id':ident,'body_sha256':sha(body)}
+-        if host_time is not None:result['host_sent_at']=host_time.isoformat()
++        # A recovered orphan start does not attest the send clock supplied on retry.
++        if fresh and not legacy and host_time is not None:
++            result['host_sent_at']=host_time.isoformat()
+         n.import_action_result(rec['start']['seq'],'RETURNED',result)
+     # Conflicting receipts get no credit, but do not suppress the observed body.
+-    def resolve(events, target):
++    def resolve(events, target, closing_time=None):
+         rec=authority.receipt(events,target,ident,body)
+-        clock=authority.timing(rec,host_time)
+-        current,decisions,_=criterion_close(n,target,body,clock['host_time'],ident,events=events)
+-        if rec['status']!='RETURNED' or clock['status']=='CONFLICT':
++        clock=authority.timing(rec,obs.sent_at)
++        current,decisions,_=criterion_close(n,target,body,obs.sent_at,ident,events=events,closing_time=closing_time)
++        if clock['invalid_time'] and rec['status']=='RETURNED':
++            decisions.append({'decision':authority.INVALID_TIME,
++                              'rationale':'Visible reply supplied an unusable send clock',
++                              'evidence':[{'event_ref':rec['result']['seq'],'block_id':None}],
++                              'status':'INSUFFICIENT_EVIDENCE'})
++        if portable or rec['status']!='RETURNED' or clock['status']!='RECORDED':
+             current=KEEP
+         if clock['status']=='CONFLICT':
+             decisions.append({'decision':authority.TIME_CONFLICT,
+@@ -302,32 +325,44 @@ def finish(n, args):
+         return current, decisions, ref
+ 
+     if not ended:
+-        if getattr(args,'_capture_only',False):
+-            # The portable adapter can use an older core and never adopts.
+-            _,decisions,_=resolve(n.history(),prep)
+-            n.finish(args.turn,body,decisions=decisions,next_inference_note=note)
++        if legacy:
++            # No locked identity field on this core. Preserve the observation
++            # as a diagnostic only. Never infer a binding from identical text.
++            denial={'decision':authority.UNBOUND_PORTABLE,
++                    'rationale':json.dumps({'observed_reply_id':ident},ensure_ascii=True),
++                    'evidence':[{'event_ref':prep['seq'],'block_id':args.request_id}],
++                    'status':'INSUFFICIENT_EVIDENCE'}
++            n.finish(args.turn,body,decisions=[denial],next_inference_note=note)
+         else:
+             n.finish(args.turn,body,target_ref=prep['seq'],next_inference_note=note,
+-                     _resolve_declaration=resolve)
+-    return readback(n,args,observed=(ident,body,host_time),expected=(prep['seq'],args.request_id))
++                     _resolve_declaration=resolve, _observed_reply_id=ident)
++    return readback(n,args,observed=obs,expected=(prep['seq'],args.request_id))
+ 
+ 
+ def readback(n, args, observed=None, expected=None):
+-    ident,body,host_time=observed if observed is not None else message(args.reply,'aeon',with_timestamp=True)
++    source = Inputs().message(args.reply,'aeon') if observed is None else observed
++    obs = source if isinstance(source, Message) else None
++    ident,body,host_time = message(obs,'aeon',with_timestamp=True) if obs else source
+     events=n.history()
+     try:n._replay(events)
+     except (ValueError,KeyError,TypeError,AttributeError,IndexError) as exc:
+         return {'reply_id':ident,'status':'INVALID_LEDGER','ledger_integrity':'INVALID','reason':str(exc)}
+     candidates=[]
++    observed_ids=authority.observed_closures(events,ident)
++    denials=[c['finish_ref'] for c in observed_ids if c.get('diagnostic')==authority.UNBOUND_PORTABLE]
++    diagnostic={'portable_denial_refs':denials} if denials else {}
+     if expected:
+         ref,request_id=expected
+         prep=events[ref-1]
+         require(prep['kind']=='begin' and authority.request(prep)==request_id, 'readback target conflict')
+         candidates=[(prep,authority.receipt(events,prep,ident,body))]
+     if not expected:
+-        refs=sorted({c['preparation_ref'] for c in authority.occurrence_claims(events,ident)
+-                     if c['start']['action']['name']==NAME})
+-        for ref in refs:
++        # Keep both candidates when an observed closure contradicts
++        # another receipt. Never infer ownership from lookup order or time.
++        refs={c['preparation_ref'] for c in authority.occurrence_claims(events,ident)
++              if c['start']['action']['name']==NAME}
++        refs.update(c['preparation_ref'] for c in observed_ids)
++        for ref in sorted(refs):
+             prep=events[ref-1]
+             candidates.append((prep,authority.receipt(events,prep,ident,body)))
+     if len(candidates)!=1:
+@@ -336,19 +371,33 @@ def readback(n, args, observed=None, expected=None):
+                    if isinstance(s['action']['arguments'],dict)
+                    and s['action']['arguments'].get('reply_id')==ident
+                    and s['seq'] not in {c['start']['seq'] for c in authority.occurrence_claims(events,ident)}]
+-        return {'reply_id':ident,'status':'NO_BOUND_RECORD' if not candidates else 'AMBIGUOUS',
++        return {**diagnostic,'reply_id':ident,'status':'NO_BOUND_RECORD' if not candidates else 'AMBIGUOUS',
+                 'ledger_integrity':'VALID','receipt_status':'INVALID' if not candidates and malformed else 'UNVERIFIED',
+-                'malformed_receipt_refs':malformed,'candidate_preparation_refs':[p['seq'] for p,r in candidates]}
++                'malformed_receipt_refs':malformed,'candidate_preparation_refs':[p['seq'] for p,r in candidates],
++                **({'candidate_finish_refs':[r['closure']['seq'] for _,r in candidates
++                                            if r['closure'] and r['closure']['kind']=='finish']} if candidates else {})}
+     prep,rec=candidates[0]
+-    common={'reply_id':ident,'request_id':authority.request(prep),'preparation_ref':prep['seq'],
++    if obs is not None:
++        check_reply(prep,obs)
++    else:
++        require('host_source' not in prep,'scoped readback requires original envelope')
++    common={**diagnostic,'reply_id':ident,'request_id':authority.request(prep),'preparation_ref':prep['seq'],
+             'finish_event':rec['closure']['seq'] if rec['closure'] and rec['closure']['kind']=='finish' else None,
+             'ledger_integrity':'VALID'}
+     if rec['status']!='COMPLETE':
++        # A historical clock dispute is still inspectable without assigning
++        # the old closure to the ID asserted by its receipt.
++        if rec['time_conflicts']:
++            common.update(review_timing='CONFLICT', timestamp_status='CONFLICT',
++                          timestamp_evidence={'recorded_conflicts':rec['time_conflicts']})
+         return {**common,'status':'CAPTURED_UNVERIFIED' if common['finish_event'] else 'INCOMPLETE',
+                 'receipt_status':rec['status'],'receipt_failure':rec['reason']}
+-    clock=authority.timing(rec,host_time)
+-    review=review_readback(n,prep,body,clock['host_time'],ident)
+-    if clock['status']=='CONFLICT':review.update(criterion_review='CONFLICT',review_timing='CONFLICT')
++    supplied=obs.sent_at if obs else host_time
++    clock=authority.timing(rec,supplied)
++    review=review_readback(n,prep,body,supplied,ident)
++    if clock['invalid_time']:
++        review.update(review_timing='UNVERIFIED',review_timing_reason=authority.INVALID_TIME)
++    if clock['status']=='CONFLICT':review.update(criterion_review='CONFLICT',review_timing='CONFLICT',review_timing_reason='CONFLICTING_HOST_TIMES')
+     return {**common,'status':'CAPTURED_UNVERIFIED' if clock['status']=='CONFLICT' else 'MATCH',
+             'receipt_status':'COMPLETE','body_match':'MATCH','timestamp_status':clock['status'],
+             'timestamp_evidence':{k:clock[k] for k in ('stored','supplied','recorded_conflicts')},**review}
+diff --git a/runtime/test_audit_repairs.py b/runtime/test_audit_repairs.py
+index 7a5535a80f5381436cef48b54982aa534fed7b27..c5bb7461771846fe719b26d210fff08631fe7088 100644
+--- a/runtime/test_audit_repairs.py
++++ b/runtime/test_audit_repairs.py
+@@ -1,4 +1,5 @@
+ import json, os, sqlite3, subprocess, sys, tempfile, unittest
++from datetime import datetime, timezone
+ from pathlib import Path
+ from notepad import Notepad
+ 
+@@ -76,7 +77,7 @@ class AuditRepair(unittest.TestCase):
+         self.n.begin([{'id':'same','role':'user','content':'New nonhost context'}],'Different task')
+         self.assertTrue(self.n.state()['pending'])
+ 
+-    def case(self, reviewed=True, sent_at='2099-01-01T00:00:00+00:00', matches=True):
++    def case(self, reviewed=True, sent_at='contemporary', matches=True):
+         d=self.path; db=self.db
+         env={**os.environ,'TRACER_DB':str(db),'PYTHONDONTWRITEBYTECODE':'1'}
+         tracer=['bash',str(ROOT/'tracer')]
+@@ -99,6 +100,8 @@ class AuditRepair(unittest.TestCase):
+                 '--source-event',2,'--source-block','q','--proposed-criterion','Does it select evidence?',
+                 '--proposed-relationship','different','--selected-criterion','Does it perform the projection?',
+                 '--selected-relationship','different',*opts)
++        if sent_at=='contemporary':
++            sent_at=datetime.now(timezone.utc).isoformat()
+         reply=msg('reply.json','aeon','r',selected.read_text() if matches else 'Different emitted answer',sent_at=sent_at)
+         f=run(tracer,'chat-finish','--request-id','q','--turn',1,'--reply',reply)
+         self.assertEqual(run(tracer,'chat-readback','--reply',reply),f)
+diff --git a/test_140_c2.py b/test_140_c2.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..fdd1138c1640d1c6b9fcfecf14f1f22629c3334e
+--- /dev/null
++++ b/test_140_c2.py
+@@ -0,0 +1,219 @@
++"""C2 behavioral controls. Use only disposable ledgers and synthetic host records."""
++import hashlib
++import json
++import tempfile
++import unittest
++from contextlib import closing
++from pathlib import Path
++from types import SimpleNamespace as NS
++from unittest.mock import patch
++
++import test_repair140 as fixtures
++import test_140_controls as controls
++from chat_feedback import Notepad, finish, readback, NAME
++from turn_collector import snapshot
++from runtime.integrations.chat_feedback import chat_feedback as portable
++import evidence_authority as authority
++import protocol_bridge
++
++
++class Repairs(unittest.TestCase):
++    def manual(self):
++        temp = tempfile.TemporaryDirectory()
++        self.addCleanup(temp.cleanup)
++        t = fixtures.Manual()
++        t.start(Path(temp.name))
++        return t
++
++    def stored(self, path):
++        raw = path.read_bytes()
++        key = hashlib.sha256(raw).hexdigest()
++        copy = path.parent/'evidence'/'imports'/(key+'.bin')
++        self.assertEqual(copy.read_bytes(), raw)
++        self.assertEqual(copy.stat().st_mode & 0o077, 0)
++
++    def test_optional_time_preserves_capture_and_cannot_be_repaired_on_retry(self):
++        for bad in (False, 47, 1.5, {'value':'x'}, [], 'not-a-time'):
++            with self.subTest(bad=bad):
++                t = self.manual()
++                original = t.a.read_bytes()
++                data = json.loads(original)
++                data['message']['sent_at'] = bad
++                t.a.write_text(json.dumps(data))
++                out = t.call()
++                self.stored(t.a)
++                self.assertEqual((out['status'],out['criterion_review'],out['receipt_status']),
++                                 ('MATCH','MATCH','COMPLETE'))
++                self.assertEqual((out['review_timing'],out['review_timing_reason']),
++                                 ('UNVERIFIED',authority.INVALID_TIME))
++                with closing(Notepad(t.db,readonly=True)) as n:
++                    prefix = fixtures.raw(n)
++                    self.assertEqual(len(prefix),7)
++                    self.assertEqual(n.event(7)['response'],'Wait.')
++                    self.assertNotIn('host_sent_at',n.event(6)['action']['result'])
++                for phase in ('recover','after'):
++                    if phase=='after':
++                        t.a.write_bytes(original)
++                    r = t.call(phase)
++                    self.assertEqual((r['finish_event'],r['review_timing'],r['review_timing_reason']),
++                                     (7,'UNVERIFIED',authority.INVALID_TIME))
++                with closing(Notepad(t.db,readonly=True)) as n:
++                    self.assertEqual(fixtures.raw(n),prefix)
++                    self.assertEqual(n.state()['active_criterion_identity']['revision'],1)
++                    self.assertEqual(len(authority.pairs(n.history(),NAME)),1)
++
++    def test_malformed_timing_isolated_from_structural_errors(self):
++        t = self.manual()
++        original = t.a.read_bytes()
++        for bad in (b'{"sent_at":true,"sent_at":false}', b'{"x":NaN}', b'[1e999]'):
++            t.a.write_bytes(original.replace(b'"sent_at":', b'"sent_at":'+bad+b',"fixture":'))
++            r = t.call('after','--keep-open')
++            self.assertEqual(r['status'],'PAIRING_UNRESOLVED')
++            self.stored(t.a)
++            with closing(Notepad(t.db,readonly=True)) as n:
++                self.assertEqual(len(n.history()),4)
++        t.a.write_bytes(original)
++        self.assertEqual(t.call()['review_timing'],'BEFORE_HOST_SEND_REPORTED')
++
++    def test_parked_reply_with_bad_time_is_retrospective_only(self):
++        t = self.manual()
++        self.assertEqual(t.cli('park','--ticket',t.ticket)['status'],'PARKED')
++        data = json.loads(t.a.read_bytes())
++        data['message']['sent_at'] = True
++        t.a.write_text(json.dumps(data))
++        r = t.call('recover')
++        self.assertEqual(r['status'],'RECOVERED_RETROSPECTIVELY')
++        self.assertEqual(t.call('recover')['recovery_ref'],r['recovery_ref'])
++        with closing(Notepad(t.db,readonly=True)) as n:
++            self.assertEqual(n.event(5)['kind'],'abort')
++            result = n.event(r['recovery_ref'])['action']['result']
++            self.assertEqual((result['visible_text'],result['host_sent_at']),('Wait.',None))
++            self.assertEqual(authority.pairs(n.history(),NAME),[])
++
++    def test_send_and_accounting_scope_are_checked_independently(self):
++        t = self.manual()
++        send, usage = t.a.parent/'send', t.a.parent/'usage'
++        minimal = dict(channel='chatgpt',message_id='r')
++        for extra in ({},{'room_id':'A','request_id':'q'},{'request_id':'other'},
++                      {'room_id':'B'},{'room_id':'A','request_id':'other'},
++                      {'request_id':'q','room_id':'B'},{'room_id':False},{'request_id':None}):
++            for side in ('send','accounting'):
++                with self.subTest(extra=extra,side=side):
++                    send.write_text(json.dumps(dict(minimal,status='sent',
++                                                    **(extra if side=='send' else {}))))
++                    usage.write_text(json.dumps(dict(minimal,usage={'total_tokens':7},
++                                                     **(extra if side=='accounting' else {}))))
++                    out = t.call('after','--send-receipt',send,'--accounting',usage,original=False)
++                    self.assertEqual((out['status'],out['finish_event']),('MATCH',7))
++                    self.stored(send)
++                    self.stored(usage)
++                    steps = out['evidence_index']['steps']
++                    again = snapshot(t.db,'q',sent=send,accounting=usage,visible=t.a)['steps']
++                    bad = extra.get('room_id','A')!='A' or extra.get('request_id','q')!='q'
++                    for key,good in [('send','ACCEPTED_REPORTED'),('accounting','ADAPTER_REPORTED')]:
++                        self.assertEqual(again[key],steps[key])
++                        if bad and side==key:
++                            self.assertNotEqual(steps[key].get('id_binding'),'MATCH')
++                            self.assertNotIn('usage',steps[key])
++                            self.assertIn(steps[key]['status'],('UNVERIFIED','INVALID_ACCOUNTING',
++                                                                'INVALID_AUXILIARY_RECEIPT'))
++                            if all(isinstance(v,str) for v in extra.values()):
++                                self.assertEqual(steps[key]['id_binding'],'CONFLICT')
++                        else:
++                            self.assertEqual((steps[key]['status'],steps[key]['id_binding']),(good,'MATCH'))
++        with closing(Notepad(t.db,readonly=True)) as n:
++            self.assertEqual(len(n.history()),7)
++            self.assertEqual(n.state()['active_criterion_identity']['revision'],2)
++
++    def test_unscoped_receipt_cannot_establish_auxiliary_room(self):
++        ctx = controls.Clock()
++        self.addCleanup(ctx.doCleanups)
++        f = ctx.build()
++        ctx.close(f,1,fixtures.now())
++        ack = f.root/'ack'
++        ack.write_text(json.dumps(dict(channel='chatgpt',message_id='r',room_id='A',status='sent')))
++        report = snapshot(f.root/'ledger.sqlite','q',sent=ack,expected_room='A')['steps']['send']
++        self.assertEqual((report['status'],report['id_binding']),('UNVERIFIED','UNBOUND'))
++
++    def test_portable_serialized_capture_cannot_adopt_timely_revision(self):
++        ctx = controls.Clock()
++        self.addCleanup(ctx.doCleanups)
++        f = ctx.build()
++        fixtures.c2.C2Review.envelope(f,'r',fixtures.now())
++        seen = []
++        original = protocol_bridge.criterion_close
++        def check(n,*args,**kwargs):
++            self.assertTrue(n.db.in_transaction)
++            seen.append(kwargs.get('closing_time'))
++            return original(n,*args,**kwargs)
++        with patch.object(protocol_bridge,'criterion_close',check):
++            r = portable.finish(f.n,f.args)
++        e = f.n.event(7)
++        self.assertEqual(seen,[e['time']])
++        self.assertEqual(e['observed_reply_id'],'r')
++        self.assertEqual(r['review_timing'],'BEFORE_HOST_SEND_REPORTED')
++        self.assertEqual(e['declaration']['status'],'NO_NEW_DECLARATION')
++        self.assertEqual(f.n.state()['active_criterion_identity']['revision'],1)
++
++    def test_portable_keep_requires_observed_id_after_reopen(self):
++        for rid in ('r3','other'):
++            with self.subTest(receipt=rid):
++                ctx = controls.Clock()
++                self.addCleanup(ctx.doCleanups)
++                f = ctx.build()
++                ctx.disputed(f)
++                review = ctx.renewed(f,3)
++                when = fixtures.now()
++                fixtures.c2.C2Review.receipt_at(f,'q3',rid,when)
++                before = fixtures.raw(f.n)
++                args = NS(reply=f.reply,turn=3,request_id='q3',next_inference_note=None)
++                fixtures.c2.C2Review.envelope(f,'r3',when)
++                r = portable.finish(f.n,args)
++                expected = 'MATCH' if rid=='r3' else 'CAPTURED_UNVERIFIED'
++                self.assertEqual(r['status'],expected)
++                with closing(Notepad(f.root/'ledger.sqlite',readonly=True)) as n:
++                    self.assertEqual(fixtures.raw(n)[:len(before)],before)
++                    self.assertEqual(n.history()[-1]['observed_reply_id'],'r3')
++                    self.assertEqual(n.history()[-1]['response'],f.body)
++                    self.assertEqual(portable.readback(n,args)['status'],expected)
++                    fixtures.c2.C2Review.envelope(f,rid,when)
++                    self.assertEqual(portable.readback(n,args)['status'],expected)
++                    support = n.state()['criterion_provenance']
++                    self.assertEqual(support.get('support_ref'),review if rid=='r3' else None)
++                    self.assertEqual(support['status'],'CURRENT_KEEP_REPORTED' if rid=='r3'
++                                     else 'REVIEW_PROVENANCE_UNRESOLVED')
++                view = f.n.begin([dict(id='q4',role='user',content='Continue')],continue_criterion_ref=7)
++                self.assertEqual(view['criterion_provenance'],support)
++                self.assertEqual(view['criterion_identity']['revision'],2)
++
++    def test_keep_with_bad_time_cannot_borrow_stored_clock_or_retry(self):
++        for writer in (finish,portable.finish):
++            for prior_receipt in (False,True):
++                with self.subTest(portable=writer is portable.finish,prior=prior_receipt):
++                    ctx = controls.Clock()
++                    self.addCleanup(ctx.doCleanups)
++                    f = ctx.build()
++                    ctx.disputed(f)
++                    ctx.renewed(f,3)
++                    when = fixtures.now()
++                    if prior_receipt:
++                        fixtures.c2.C2Review.receipt_at(f,'q3','r3',when)
++                    args = NS(reply=f.reply,turn=3,request_id='q3',next_inference_note=None)
++                    fixtures.c2.C2Review.envelope(f,'r3',{'bad':True})
++                    prior = fixtures.raw(f.n)
++                    out = writer(f.n,args)
++                    self.assertEqual((out['status'],out['review_timing']),('MATCH','UNVERIFIED'))
++                    rows = fixtures.raw(f.n)
++                    self.assertEqual(rows[:len(prior)],prior)
++                    fixtures.c2.C2Review.envelope(f,'r3',when)
++                    self.assertEqual(writer(f.n,args)['review_timing'],'UNVERIFIED')
++                    with closing(Notepad(f.root/'ledger.sqlite',readonly=True)) as n:
++                        self.assertEqual(readback(n,args)['review_timing_reason'],authority.INVALID_TIME)
++                        self.assertEqual(n.state()['criterion_provenance']['status'],'REVIEW_PROVENANCE_UNRESOLVED')
++                        self.assertEqual(fixtures.raw(n),rows)
++                    view = f.n.begin([dict(id='q4',role='user',content='Continue')],continue_criterion_ref=7)
++                    self.assertEqual(view['criterion_provenance']['status'],'REVIEW_PROVENANCE_UNRESOLVED')
++                    self.assertEqual(view['criterion_identity']['revision'],2)
++
++if __name__=='__main__':
++    unittest.main()
+diff --git a/test_140_c3.py b/test_140_c3.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..57c963464d57a7605f999180f0e446ca7dc67c54
+--- /dev/null
++++ b/test_140_c3.py
+@@ -0,0 +1,214 @@
++"""Offline C3 controls for conflicting observations and unmarked histories."""
++from contextlib import closing
++from copy import deepcopy
++import json
++from pathlib import Path
++import tempfile
++from types import SimpleNamespace as NS
++import unittest
++
++import test_repair140 as fx
++import test_140_controls as controls
++from chat_feedback import Notepad, NAME, sha, finish, readback
++from runtime.integrations.chat_feedback import chat_feedback as portable
++from runtime.integrations.capture_baseline.baseline import verified_ledger_receipts
++from capture_window import records
++import evidence_authority as auth
++
++UNRESOLVED = 'REVIEW_PROVENANCE_UNRESOLVED'
++
++
++class Observations(unittest.TestCase):
++    def setup_dispute(self):
++        ctx = controls.Clock()
++        self.addCleanup(ctx.doCleanups)
++        f = ctx.build()
++        ctx.disputed(f)
++        return ctx, f
++
++    def send(self, f, t, rid, writer, mismatch=False):
++        when = fx.now()
++        req = 'q'+str(t)
++        path = f.root/('reply-'+req)
++        path.write_text(json.dumps(fx.msg('aeon',rid,f.body,None,stamp=when)))
++        args = NS(reply=path,turn=t,request_id=req,next_inference_note=None)
++        if mismatch:
++            fx.c2.C2Review.receipt_at(f,req,'wrong',when)
++        saved = fx.raw(f.n)
++        out = writer(f.n,args)
++        self.assertEqual(fx.raw(f.n)[:len(saved)],saved)
++        end = f.n.history()[-1]
++        self.assertEqual((end['response'],end['observed_reply_id']),(f.body,rid))
++        return args,out
++
++    def test_reuse_in_either_order_and_distinct_control(self):
++        for first,second in ((finish,portable.finish),(portable.finish,finish)):
++            for wrong_first in (True,False):
++                for reuse in (True,False):
++                    with self.subTest(primary_first=first is finish,wrong_first=wrong_first,reuse=reuse):
++                        ctx,f = self.setup_dispute()
++                        n = f.n
++                        ref3 = ctx.renewed(f,3)
++                        a,one = self.send(f,3,'r3',first,wrong_first)
++                        self.assertEqual(one['status'],'CAPTURED_UNVERIFIED' if wrong_first else 'MATCH')
++                        ref4 = ctx.renewed(f,4)
++                        cutoff = n.packet(4)
++                        b,two = self.send(f,4,'r3' if reuse else 'r4',second,not wrong_first)
++                        self.assertEqual(two['status'],'MATCH' if wrong_first and not reuse else 'CAPTURED_UNVERIFIED')
++                        history = fx.raw(n)
++                        db = f.root/'ledger.sqlite'
++                        with closing(Notepad(db,readonly=True)) as m:
++                            s = m.state()
++                            self.assertEqual(m.packet(4),cutoff)
++                            self.assertEqual(s['active_criterion_identity']['revision'],2)
++                            support = s['criterion_provenance']
++                            self.assertEqual(support['status'],UNRESOLVED if reuse else 'CURRENT_KEEP_REPORTED')
++                            self.assertEqual(support.get('support_ref'),None if reuse else ref4 if wrong_first else ref3)
++                            for args,writer,mismatch in ((a,first,wrong_first),(b,second,not wrong_first)):
++                                seen = readback(m,args)
++                                self.assertEqual(portable.readback(m,args),seen)
++                                self.assertEqual(seen['status'],'AMBIGUOUS' if reuse else
++                                                 'CAPTURED_UNVERIFIED' if mismatch else 'MATCH')
++                                if reuse:
++                                    self.assertEqual(seen['candidate_preparation_refs'],[11,17])
++                                    self.assertEqual(seen['candidate_finish_refs'],[16,len(history)])
++                                    self.assertNotIn('request_id',seen)
++                                retry = writer(n,args)
++                                self.assertEqual(retry['status'],'CAPTURED_UNVERIFIED' if reuse or mismatch else 'MATCH')
++                            self.assertEqual(fx.raw(m),history)
++                        good = 'q4' if wrong_first else 'q3'
++                        self.assertEqual(verified_ledger_receipts(db,{'q3','q4'}),set() if reuse else {good})
++                        if reuse:
++                            self.assertEqual(records(db)[2]['r3'],{'q3','q4'})
++                        self.assertEqual(fx.raw(n),history)
++                        view = n.begin([dict(id='q5',role='user',content='Review again')],continue_criterion_ref=7)
++                        self.assertEqual(view['criterion_provenance'],support)
++                        self.assertEqual(view['criterion_identity']['revision'],2)
++                        if reuse:
++                            fx.c2.C2Review.keep(f,'q5')
++                            ref5 = n.history()[-1]['seq']
++                            _,out = self.send(f,5,'r5',first)
++                            self.assertEqual(out['status'],'MATCH')
++                            self.assertEqual(n.state()['criterion_provenance']['support_ref'],ref5)
++                            self.assertEqual(readback(n,a)['status'],'AMBIGUOUS')
++                            self.assertEqual(fx.raw(n)[:len(history)],history)
++
++    def scratch(self):
++        tmp = tempfile.TemporaryDirectory()
++        self.addCleanup(tmp.cleanup)
++        folder = Path(tmp.name)
++        db = folder/'ledger.sqlite'
++        n = Notepad(db)
++        self.addCleanup(n.close)
++        n.init('Examine evidence')
++        n.begin([dict(id='q',role='user',content='Check approval.')],'Authorization required')
++        return n,db
++
++    def test_already_returned_receipt_cannot_install_a_conflicting_revision(self):
++        for reused in (True,False):
++            with self.subTest(reused=reused):
++                ctx,f = self.setup_dispute()
++                n = f.n
++                ctx.renewed(f,3)
++                self.send(f,3,'r3',portable.finish,True)
++                n.begin([dict(id='q4',role='user',content='Require physical approval.')],
++                        continue_criterion_ref=7)
++                ref = n.state()['pending_packet_ref']
++                draft = f.root/'selection'
++                draft.write_text(f.body)
++                selected = 'Physical approval required'
++                a = NS(turn=4,request_id='q4',candidate=draft,selected=draft,source_event=ref,
++                       source_block='q4',basis='Physical approval requested',disposition='revise',
++                       revised_criterion=selected,proposed_criterion='Written approval required',
++                       proposed_relationship='same',selected_criterion=selected,
++                       selected_relationship='different',reply=f.reply,next_inference_note=None)
++                fx.dot_propose(n,a)
++                fx.dot_review(n,a)
++                when = fx.now()
++                rid = 'r3' if reused else 'r4'
++                fx.c2.C2Review.receipt_at(f,'q4',rid,when)
++                fx.c2.C2Review.envelope(f,rid,when)
++                prefix = fx.raw(n)
++                output = finish(n,a)
++                self.assertEqual(output['status'],'CAPTURED_UNVERIFIED' if reused else 'MATCH')
++                self.assertEqual(fx.raw(n)[:-1],prefix)
++                end = n.history()[-1]
++                self.assertEqual(end['declaration']['value'],None if reused else selected)
++                self.assertEqual(end['response'],f.body)
++                with closing(Notepad(f.root/'ledger.sqlite',readonly=True)) as m:
++                    s = m.state()
++                    self.assertEqual(s['active_criterion_identity']['revision'],2 if reused else 3)
++                    self.assertEqual(s['criterion_provenance']['status'],UNRESOLVED if reused else 'REVIEW_QUALIFIED')
++                    rec = auth.receipt(m.history(),m.event(ref))
++                    self.assertEqual(auth.timing(rec)['status'],'UNVERIFIED' if reused else 'RECORDED')
++                view = n.begin([dict(id='q5',role='user',content='Inspect current criterion')],
++                               continue_criterion_ref=7 if reused else end['seq'])
++                self.assertEqual(view['criterion_identity'],s['active_criterion_identity'])
++                self.assertEqual(view['criterion_provenance'],s['criterion_provenance'])
++
++    def test_only_bound_closures_compete_and_none_can_create_a_receipt(self):
++        n,db = self.scratch()
++        n.finish(1,'Wait.',_observed_reply_id='r')
++        events = n.history()
++        self.assertEqual(auth.observed_closures(events,'r'),
++                         [dict(preparation_ref=2,request_id='q',reply_id='r',finish_ref=3)])
++        self.assertEqual(auth.occurrence_claims(events,'r'),[])
++        self.assertEqual(auth.receipt(events,events[1])['status'],'ABSENT')
++        self.assertEqual(verified_ledger_receipts(db,{'q'}),set())
++        for edits in ({'turn':True},{'turn':2},{'criterion_projection_ref':1},
++                      {'evidence_binding':{'preparation_ref':True}},
++                      {'evidence_binding':{'preparation_ref':1}},
++                      {'observed_reply_id':None},{'observed_reply_id':' '},
++                      {'response':False},{'seq':10},{'kind':'abort'}):
++            bad = deepcopy(events)
++            bad[-1].update(edits)
++            self.assertEqual(auth.observed_closures(bad),[],edits)
++        n.begin([dict(id='q2',role='user',content='Different request')])
++        p = n.state()['pending_packet_ref']
++        n.abort(2,auth.PARK)
++        park = n.history()[-1]['seq']
++        for rid in ('r','different'):
++            with closing(Notepad(':memory:')) as copy:
++                n.db.backup(copy.db)
++                x = dict(park_ref=park,reply_id=rid,body_sha256=sha('Retrospective'),
++                         request_id='q2',direct_parent='q2',room_id='A')
++                start = copy.import_action_start(p,auth.RECOVERY,x)
++                result = copy.import_action_result(start,'RETURNED',
++                        dict(visible_text='Retrospective',pairing='HOST_PARENT_MATCH'))
++                rec = auth.recovery(copy.history(),copy.event(p),copy.event(start),copy.event(result))
++                self.assertEqual(rec['status'],'INVALID' if rid=='r' else 'QUALIFIED')
++
++    def test_unmarked_closure_cannot_supply_identity_or_timing(self):
++        n,db = self.scratch()
++        when = fx.now()
++        sid = n.import_action_start(2,NAME,dict(request_id='q',reply_id='wrong',body_sha256=sha('Wait.')))
++        n.import_action_result(sid,'RETURNED',dict(message_id='wrong',body_sha256=sha('Wait.'),host_sent_at=when))
++        n.finish(1,'Wait.')
++        history = fx.raw(n)
++        with closing(Notepad(db,readonly=True)) as m:
++            for rid in ('actual','wrong'):
++                path = db.parent/(rid+'.json')
++                path.write_text(json.dumps(fx.msg('aeon',rid,'Wait.',None,stamp=when)))
++                result = readback(m,NS(reply=path))
++                self.assertEqual(result['status'],'NO_BOUND_RECORD' if rid=='actual' else 'CAPTURED_UNVERIFIED')
++                self.assertNotIn('timestamp_status',result)
++            self.assertEqual(result['receipt_failure'],auth.MISSING_IDENTITY)
++            self.assertEqual(auth.timing(auth.receipt(m.history(),m.event(2)))['status'],'UNVERIFIED')
++            self.assertEqual(fx.raw(m),history)
++        self.assertEqual(verified_ledger_receipts(db,{'q'}),set())
++        self.assertFalse(records(db)[0]['q'][0][-1])
++
++    def test_unrelated_support_survives_a_competing_observation(self):
++        ctx = controls.Clock()
++        self.addCleanup(ctx.doCleanups)
++        f = ctx.build()
++        ctx.close(f,1,fx.now())
++        for turn in (2,3):
++            ctx.renewed(f,turn)
++            self.send(f,turn,'reused',finish,turn==2)
++        self.assertEqual(f.n.state()['criterion_provenance']['status'],'REVIEW_QUALIFIED')
++        self.assertEqual(f.n.state()['active_criterion_identity']['revision'],2)
++
++
++if __name__=='__main__':
++    unittest.main()
+diff --git a/test_140_c4.py b/test_140_c4.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..8367ef93587eddd6d6c05b888028ac0bdb124e04
+--- /dev/null
++++ b/test_140_c4.py
+@@ -0,0 +1,197 @@
++"""Synthetic controls for portable denials, source binding and distribution identity."""
++from contextlib import closing
++from copy import deepcopy
++import json
++from pathlib import Path
++from types import SimpleNamespace as NS
++import tempfile
++import unittest
++
++from chat_feedback import Notepad, NAME, finish, readback, sha
++from runtime.integrations.chat_feedback import chat_feedback as portable
++from runtime.integrations.capture_baseline.baseline import verified_ledger_receipts
++from capture_window import records
++import evidence_authority as au
++import install
++import test_repair140 as fx
++import test_140_controls as controls
++
++
++class PortableDenial(unittest.TestCase):
++    body = 'Wait.\r\n'
++
++    def new(self):
++        temp = tempfile.TemporaryDirectory()
++        self.addCleanup(temp.cleanup)
++        self.root = Path(temp.name)
++        self.db = self.root/'db.sqlite'
++        n = Notepad(self.db)
++        self.addCleanup(n.close)
++        n.init('Check the binding')
++        n.begin([dict(role='user',id='q',content='Request'),
++                 dict(role='user',id='other',content='Other block')], 'Check approval')
++        return n
++
++    def denial(self, rid='seen', ref=2, block='q'):
++        return dict(decision=au.UNBOUND_PORTABLE, status='INSUFFICIENT_EVIDENCE',
++                    rationale=json.dumps(dict(observed_reply_id=rid)),
++                    evidence=[dict(event_ref=ref,block_id=block)])
++
++    def args(self, q, rid, turn):
++        path = self.root/(q+'-'+rid+'.json')
++        path.write_text(json.dumps(fx.msg('aeon',rid,self.body,None,q,fx.now())))
++        return NS(request_id=q,turn=turn,reply=path,next_inference_note=None)
++
++    def test_bound_denial_without_receipt_never_grants_ownership(self):
++        n = self.new()
++        n.finish(1,self.body,decisions=[self.denial()])
++        ev = n.history()
++        self.assertFalse(au.occurrence_claims(ev,'seen'))
++        self.assertEqual(au.receipt(ev,ev[1])['status'],'ABSENT')
++        a = self.args('q','seen',1)
++        alone = readback(n,a)
++        self.assertEqual(alone['status'],'CAPTURED_UNVERIFIED')
++        self.assertEqual(alone['portable_denial_refs'],[3])
++        self.assertNotIn('timestamp_status',alone)
++        n.begin([dict(role='user',id='next',content='Continue')])
++        b = self.args('next','seen',2)
++        before = fx.raw(n)
++        self.assertEqual(portable.finish(n,b)['status'],'CAPTURED_UNVERIFIED')
++        saved = fx.raw(n)
++        self.assertEqual(saved[:len(before)],before)
++        self.assertEqual(n.history()[-1]['response'],self.body)
++        for arg in (a,b):
++            with closing(Notepad(self.db,readonly=True)) as m:
++                for lookup in (readback,portable.readback):
++                    out = lookup(m,arg)
++                    self.assertEqual(out['status'],'AMBIGUOUS')
++                    self.assertEqual(out['candidate_preparation_refs'],[2,4])
++                    self.assertEqual(out['portable_denial_refs'],[3])
++                    self.assertNotIn('request_id',out)
++            self.assertEqual(finish(n,arg)['status'],'CAPTURED_UNVERIFIED')
++        self.assertEqual(fx.raw(n),saved)
++        self.assertEqual(verified_ledger_receipts(self.db,{'q','next'}),set())
++        self.assertEqual(records(self.db)[2]['seen'],{'q','next'})
++
++    def test_wrong_receipt_and_distinct_control(self):
++        n = self.new()
++        for rid in ('seen','other'):
++            with self.subTest(rid=rid), closing(Notepad(':memory:')) as m:
++                n.db.backup(m.db)
++                s = m.import_action_start(2,NAME,dict(request_id='q',reply_id='wrong',body_sha256=sha(self.body)))
++                m.import_action_result(s,'RETURNED',dict(message_id='wrong',body_sha256=sha(self.body),host_sent_at=fx.now()))
++                m.finish(1,self.body,decisions=[self.denial()])
++                self.assertEqual(au.receipt(m.history(),m.event(2))['status'],'INVALID')
++                m.begin([dict(role='user',id='next',content='Continue')])
++                actual = self.args('next',rid,2)
++                expected = 'MATCH' if rid=='other' else 'CAPTURED_UNVERIFIED'
++                out = finish(m,actual)
++                self.assertEqual(out['status'],expected)
++                self.assertEqual(out.get('timestamp_status'),'RECORDED' if rid=='other' else None)
++                old = readback(m,self.args('q','seen',1))
++                self.assertEqual(old['status'],'CAPTURED_UNVERIFIED' if rid=='other' else 'AMBIGUOUS')
++                alt = readback(m,self.args('q','wrong',1))
++                self.assertEqual(alt['status'],'CAPTURED_UNVERIFIED')
++                self.assertEqual(alt['receipt_status'],'INVALID')
++
++    def test_malformed_or_unrelated_denial_cannot_dispute_an_independent_id(self):
++        n = self.new()
++        bad = ['seen','{"message_id":"seen"}','{"observed_reply_id":"seen","extra":0}',
++               '{"observed_reply_id":"seen","observed_reply_id":"other"}',
++               '{"observed_reply_id":"other","observed_reply_id":"seen"}',
++               '{"observed_reply_id":NaN}','{"observed_reply_id":true}',
++               '{"observed_reply_id":["seen"]}','{"observed_reply_id":" "}',
++               '{"observed_reply_id":"\\ud800"}','['*1200+']'*1200]
++        cases = [[dict(self.denial(),rationale=value)] for value in bad]
++        cases += [[dict(self.denial(),decision='An unrelated report')],
++                  [dict(self.denial(),status='JUSTIFICATION_REPORTED')],
++                  [self.denial(block='other')], [dict(self.denial(),evidence=[])],
++                  [self.denial(),self.denial('second')], [self.denial('different')]]
++        for index,reports in enumerate(cases):
++            with self.subTest(case=index), closing(Notepad(':memory:')) as m:
++                n.db.backup(m.db)
++                m.finish(1,self.body,decisions=reports)
++                self.assertFalse(au.observed_closures(m.history(),'seen'))
++                m.begin([dict(role='user',id='next',content='Continue')])
++                a = self.args('next','seen',2)
++                self.assertEqual(finish(m,a)['status'],'MATCH')
++                self.assertEqual(readback(m,a)['request_id'],'next')
++
++    def test_diagnostic_must_resolve_to_the_actual_prepared_source(self):
++        n = self.new()
++        n.finish(1,self.body,decisions=[self.denial()])
++        events = n.history()
++        self.assertEqual(au.observed_closures(events,'seen')[0]['finish_ref'],3)
++        for key,value in [('turn',True),('turn',2),('seq',2),('kind','abort'),
++                          ('criterion_projection_ref',1),('observed_reply_id',None),
++                          ('declaration',dict(status='DECLARED',value='Other'))]:
++            copy = deepcopy(events)
++            copy[-1][key] = value
++            self.assertEqual(au.observed_closures(copy,'seen'),[],key)
++        for key,value in [('preparation_ref',1), ('preparation_ref',2.0), ('status','NOT_RECORDED')]:
++            copy = deepcopy(events)
++            copy[-1]['evidence_binding'][key] = value
++            self.assertEqual(au.observed_closures(copy,'seen'),[],key)
++        for key,value in [('reference',dict(event_ref=1,block_id='q')),('exposure','PRIOR_RECORD'),
++                          ('origin','OTHER'),('kind','finish'),('source',dict(id='q',role='user',content='Other'))]:
++            copy = deepcopy(events)
++            copy[-1]['evidence_binding']['decisions'][0]['resolved_sources'][0][key] = value
++            self.assertEqual(au.observed_closures(copy,'seen'),[],key)
++        copy = deepcopy(events)
++        copy[1]['packet']['context'][0]['content'] = 'Changed request'
++        self.assertEqual(au.observed_closures(copy,'seen'),[])
++        n.begin([dict(role='user',id='q2',content='Independent')])
++        n.finish(2,self.body,decisions=[self.denial('unrelated',2,'q')])
++        self.assertEqual(au.observed_closures(n.history(),'unrelated'),[])
++
++    def test_recovery_and_later_independent_requalification(self):
++        ctx = controls.Clock()
++        self.addCleanup(ctx.doCleanups)
++        f = ctx.build()
++        ctx.close(f,1,fx.now())
++        n = f.n
++        n.begin([dict(role='user',id='q2',content='Second')],continue_criterion_ref=7)
++        previous = n.packet(2)
++        n.finish(2,'Different body',decisions=[self.denial('r',8,'q2')])
++        self.assertEqual(n.packet(2),previous)
++        self.assertEqual(n.state()['criterion_provenance']['status'],'REVIEW_PROVENANCE_UNRESOLVED')
++        previous = fx.raw(n)
++        ref = ctx.renewed(f,3)
++        ctx.close(f,3,fx.now())
++        self.assertEqual(n.state()['criterion_provenance']['support_ref'],ref)
++        self.assertEqual(n.state()['active_criterion_identity']['revision'],2)
++        self.assertEqual(fx.raw(n)[:len(previous)],previous)
++        n.begin([dict(role='user',id='q4',content='Portable observation')])
++        p = n.state()['pending_packet_ref']
++        n.finish(4,self.body,decisions=[self.denial('denied',p,'q4')])
++        self.assertFalse(au.occurrence_claims(n.history(),'denied'))
++        n.begin([dict(role='user',id='q5',content='A parked request')])
++        p = n.state()['pending_packet_ref']
++        n.abort(5,au.PARK)
++        park = n.history()[-1]['seq']
++        for rid in ('denied','fresh'):
++            with closing(Notepad(':memory:')) as m:
++                n.db.backup(m.db)
++                x = dict(park_ref=park,request_id='q5',reply_id=rid,body_sha256=sha(self.body),
++                         room_id='A',direct_parent='q5')
++                start = m.import_action_start(p,au.RECOVERY,x)
++                result = m.import_action_result(start,'RETURNED',dict(visible_text=self.body,pairing='HOST_PARENT_MATCH'))
++                recovery = au.recovery(m.history(),m.event(p),m.event(start),m.event(result))
++                self.assertEqual(recovery['status'],'QUALIFIED' if rid=='fresh' else 'INVALID')
++
++
++class PackageIdentity(unittest.TestCase):
++    def test_installer_covers_manifest_and_documented_controls(self):
++        root = Path(__file__).resolve().parent
++        for doc in ('AUDIT.md','START_HERE.md','LOCAL_CHAT_HOST.md','MANUAL_CHAT_HOOK.md'):
++            self.assertIn(install.REVISION,(root/doc).read_text())
++        self.assertEqual(install.REVISION,'c3-repairs-140-c4')
++        names = {line.split('  ',1)[1].split('/')[0] for line in (root/install.INVENTORY).read_text().splitlines()}
++        self.assertEqual(names-{'snapshot'},set(install.BASE))
++        for name in ('test_140_c3.py','test_140_c4.py'):
++            self.assertIn(name,install.BASE)
++            self.assertTrue((root/name).is_file())
++
++
++if __name__=='__main__':
++    unittest.main()
+diff --git a/test_140_controls.py b/test_140_controls.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..a2eda1a7853f67b2307ef7ffe513eaca6a774240
+--- /dev/null
++++ b/test_140_controls.py
+@@ -0,0 +1,357 @@
++"""Supplemental offline controls for D1, D2, S2.2. No provider or live data."""
++import hashlib
++import json
++from pathlib import Path
++from contextlib import closing
++from types import SimpleNamespace as NS
++import tempfile
++import unittest
++from unittest.mock import patch
++
++import test_repair140 as probes
++from test_repair140 import msg, now, raw, observe
++from chat_feedback import Notepad, NAME, sha, finish, readback, begin
++import evidence_authority as authority
++import manual_chat_hook as hook
++from turn_collector import snapshot
++from capture_window import classify, records
++
++
++class Imports(unittest.TestCase):
++    cli = probes.Manual.cli
++    start = probes.Manual.start
++    call = probes.Manual.call
++    report = probes.Manual.report
++
++    def fresh(self):
++        tmp=tempfile.TemporaryDirectory()
++        self.addCleanup(tmp.cleanup)
++        self.root=Path(tmp.name)
++        self.start(self.root)
++
++    def rows(self):
++        with closing(Notepad(self.db,readonly=True)) as n:
++            return raw(n)
++
++    def test_auxiliary_faults_independent_and_exactly_once(self):
++        for case in ('absent','valid','badSend','badAccounting','both','reverse','wrongId','badType'):
++            with self.subTest(case=case):
++                self.fresh()
++                ack=self.root/'ack';usage=self.root/'usage'
++                ack.write_bytes(b'{"message_id":"r","status":"sent","channel":"chatgpt"}')
++                usage.write_bytes(b'{"message_id":"r","channel":"chatgpt","usage":{"total_tokens":7}}')
++                if case in ('badSend','both'):
++                    ack.write_bytes(b'{"message_id":"other","message_id":"r","channel":"chatgpt","status":"sent"}\r\n')
++                if case in ('badAccounting','both'):
++                    usage.write_bytes(b'{"message_id":"r","channel":"chatgpt","usage":{"total_tokens":1e999}}')
++                if case=='badType':
++                    usage.write_bytes(usage.read_bytes().replace(b':7',b':true'))
++                if case=='wrongId':
++                    usage.write_bytes(usage.read_bytes().replace(b'"r"',b'"other"'))
++                body='Wait.\r\n'
++                self.a.write_text(self.a.read_text().replace('Wait.',r'Wait.\r\n'))
++                if case=='reverse':
++                    self.a.write_text(self.a.read_text().replace('"text":','"text":"other","text":'))
++                flags=[] if case=='absent' else ['--send-receipt',ack,'--accounting',usage]
++                r=self.call('after',*flags)
++                v=self.report('optional/'+case,r)
++                if flags:
++                    for path,kind in ((ack,'send'),(usage,'accounting')):
++                        data=path.read_bytes()
++                        key=hashlib.sha256(data).hexdigest()
++                        saved=self.root/'evidence'/'imports'/(key+'.bin')
++                        self.assertEqual(saved.read_bytes(),data)
++                        self.assertEqual(saved.stat().st_mode & 0o077,0)
++                        self.assertEqual(r['source_digests'][kind],key)
++                if case=='reverse':
++                    self.assertEqual(r['status'],'PARKED_UNRESOLVED')
++                    self.assertEqual(v['accounting']['status'],'UNVERIFIED')
++                    self.assertEqual(v['send']['id_binding'],'UNBOUND')
++                    self.assertIsNone(v['body'])
++                    continue
++                self.assertEqual((v['body'],v['status'],v['readback']['status']),(body,'MATCH','MATCH'))
++                self.assertEqual(v['accounting']['status'],
++                    'NOT_RECORDED' if not flags else 'INVALID_ACCOUNTING' if case in ('badAccounting','both','badType')
++                    else 'UNVERIFIED' if case=='wrongId' else 'ADAPTER_REPORTED')
++                self.assertEqual(v['send']['status'],
++                    'OUTCOME_UNKNOWN' if not flags else 'INVALID_AUXILIARY_RECEIPT'
++                    if case in ('badSend','both') else 'ACCEPTED_REPORTED')
++                previous=self.rows()
++                self.assertEqual(self.call('after',*flags)['finish_event'],r['finish_event'])
++                self.assertEqual(previous,self.rows())
++                self.assertEqual(sum(json.loads(e)['kind']=='finish' for e in previous),1)
++
++    def test_single_snapshot_even_if_paths_change(self):
++        self.fresh()
++        originals={p:p.read_bytes() for p in (self.ticket,self.q,self.a)}
++        hits=[]
++        get=Path.read_bytes
++        def switch(path):
++            b=get(path)
++            if path in originals:
++                hits.append(path)
++                path.write_bytes(b'{"room_id":"B","message":false}')
++            return b
++        args=NS(phase='after',reply=self.a,request=self.q,db=self.db,ticket=self.ticket,
++                keep_open=False,send_receipt=None,accounting=None,next_inference_note=None)
++        with patch.object(Path,'read_bytes',switch):
++            result=hook.execute(args)
++        self.assertCountEqual(hits,list(originals))
++        self.assertEqual(result['status'],'MATCH')
++        self.assertEqual(self.report('swap',result)['body'],'Wait.')
++        for b in originals.values():
++            self.assertEqual((self.root/'evidence/imports'/(hashlib.sha256(b).hexdigest()+'.bin')).read_bytes(),b)
++
++    def test_open_parked_recovery_repeat_and_readback(self):
++        for parked in (False,True):
++            with self.subTest(parked=parked):
++                self.fresh()
++                args=['after','--ticket',self.ticket]
++                if not parked:args.append('--keep-open')
++                self.assertEqual(self.cli(*args)['status'],'PARKED_UNRESOLVED' if parked else 'PAIRING_UNRESOLVED')
++                before=self.rows()
++                original=self.a.read_text()
++                self.a.write_text(original.replace('"A"','"B"'))
++                for edit in (False,True):
++                    self.ticket.write_text(json.dumps(dict(self.t,room='B' if edit else 'A')))
++                    self.assertNotIn(self.call('recover',original=False)['status'],('MATCH','RECOVERED_RETROSPECTIVELY'))
++                    self.assertEqual(self.rows(),before)
++                self.ticket.write_text(json.dumps(self.t))
++                self.a.write_text(original)
++                self.q.write_text(self.q.read_text().replace('Check','Ignore'))
++                self.assertEqual(self.call('recover')['status'],'INPUT_OR_BINDING_UNVERIFIED')
++                self.assertEqual(self.rows(),before)
++                result=self.call('recover',original=False)
++                self.assertEqual(result['status'],'RECOVERED_RETROSPECTIVELY' if parked else 'MATCH')
++                v=self.report('recover/'+str(parked),result)
++                self.assertEqual(v['closure'],'abort' if parked else 'finish')
++                self.assertEqual(self.rows()[:len(before)],before)
++                saved=self.rows()
++                self.assertEqual(self.call('recover',original=False)['status'],result['status'])
++                self.assertEqual(saved,self.rows())
++                if parked:
++                    self.assertIsNone(v['active'])
++                    self.assertEqual(json.loads(saved[-1])['action']['result']['visible_text'],'Wait.')
++                    self.assertEqual(result['evidence_index']['steps']['recovery']['status'],'RECOVERED_RETROSPECTIVELY')
++                self.a.write_text(original.replace('"A"','"B"'))
++                self.assertNotIn(self.call('recover',original=False)['status'],('MATCH','RECOVERED_RETROSPECTIVELY'))
++                self.assertEqual(snapshot(self.db,'q',visible=self.a)['steps']['readback']['status'],'VISIBLE_CONFLICT')
++                self.assertEqual(self.rows(),saved)
++                if not parked:
++                    with closing(Notepad(self.db,readonly=True)) as n:
++                        with self.assertRaises(ValueError):readback(n,NS(reply=self.a))
++
++    def test_legacy_ticket_and_missing_scope(self):
++        for legacy in (True,False):
++            self.fresh()
++            path=self.root/'old.sqlite'
++            self.db=path
++            with closing(Notepad(path)) as n:
++                n.init('Legacy')
++                if legacy:
++                    p=n.begin([dict(id='q',role='user',content='Check authorization.')],'Authorization required')
++                    ticket=dict(schema=hook.PREFIX_ONLY,status='PREPARED',request_id='q',turn=1,
++                                preparation_ref=2,prefix_sha256=hook.prefix_identity(n,2),room='A',view=p)
++            if not legacy:
++                self.q.write_text(json.dumps(msg('user','q','Check authorization.',None)))
++                ticket=self.cli('before','--request',self.q)
++            self.ticket.write_text(json.dumps(ticket))
++            r=self.call('after','--keep-open',original=False)
++            self.assertEqual(r['request_pairing'],'LEGACY_ROOM_UNVERIFIED' if legacy else 'PARENT_SCOPE_UNVERIFIED')
++            self.assertEqual(self.cli('park','--ticket',self.ticket)['status'],'PARKED')
++            self.assertEqual(self.call('recover',original=False)['status'],'PAIRING_UNRESOLVED')
++            self.assertEqual(len(self.rows()),3)
++            self.report('legacy/'+str(legacy),r)
++
++    def test_mixed_ticket_and_prefix(self):
++        self.fresh()
++        saved=self.rows()
++        for defect in (dict(turn=2),dict(room='B'),dict(preparation_ref=3),dict(request_id='other'),
++                       dict(prefix_sha256='0'*64),dict(schema=hook.PREFIX_ONLY)):
++            self.ticket.write_text(json.dumps(dict(self.t,**defect)))
++            for phase in ('after','park'):
++                r=self.cli(phase,'--ticket',self.ticket,*(['--reply',self.a] if phase=='after' else []))
++                self.assertEqual(r['status'],'INPUT_OR_BINDING_UNVERIFIED')
++                self.assertEqual(saved,self.rows())
++
++    def test_bad_context_and_request_never_begin(self):
++        self.fresh()
++        db=self.root/'new.sqlite'
++        with closing(Notepad(db)) as n:
++            n.init('Validate')
++            bad=self.root/'bad'
++            for defect in ('"x":NaN','"x":Infinity','"x":-Infinity','"x":[{"a":1,"a":2}]',
++                           '"author":"user"','"room_id":"A"'):
++                bad.write_text('{'+defect+','+self.q.read_text()[1:].replace('"q"','"qa"'))
++                for request,ctx in ((bad,[]),(self.q,[bad])):
++                    with self.assertRaises(ValueError):
++                        begin(n,NS(request=request,context_request=ctx,recover=None,criterion='A'))
++                    self.assertEqual(len(n.history()),1)
++            bad.write_text(self.q.read_text().replace('"q"','"qa"'))
++            self.assertEqual(len(begin(n,NS(request=self.q,context_request=[bad],recover=None,criterion='A'))['context']),2)
++
++
++class Clock(unittest.TestCase):
++    def build(self):
++        f=probes.fixture.R1()
++        f.setUp()
++        self.addCleanup(f.doCleanups)
++        f.imported_review()
++        return f
++
++    def close(self,f,t,instant):
++        req,rep=('q','r') if t==1 else ('q'+str(t),'r'+str(t))
++        f.reply.write_text(json.dumps(msg('aeon',rep,f.body,None,stamp=instant)))
++        return finish(f.n,NS(reply=f.reply,turn=t,request_id=req,next_inference_note=None))
++
++    def renewed(self,f,t):
++        req='q'+str(t)
++        f.n.begin([dict(id=req,role='user',content='Require written approval.')],continue_criterion_ref=7)
++        probes.c2.C2Review.keep(f,req)
++        return f.n.history()[-1]['seq']
++
++    def disputed(self,f):
++        self.close(f,1,now())
++        f.n.begin([dict(id='other',role='user',content='Different question')])
++        f.n.abort(2,'No answer')
++        f.n.import_action_start(8,NAME,dict(request_id='other',reply_id='r',body_sha256=sha('Other')))
++        self.assertEqual(f.n.state()['criterion_provenance']['status'],'REVIEW_PROVENANCE_UNRESOLVED')
++
++    def test_own_occurrence_only_for_later_keep(self):
++        for defect in ('differentPrep','wrongReply','wrongRequest','wrongBody','malformed',
++                       'ambiguous','failed','orphan','unrelated','clean'):
++            with self.subTest(defect=defect):
++                f=self.build();n=f.n;self.disputed(f)
++                support=self.renewed(f,3)
++                ref=n.state()['pending_packet_ref']
++                when=now()
++                x=dict(request_id='q3',reply_id='r3',body_sha256=sha(f.body))
++                if defect=='wrongReply':x['reply_id']='wrong'
++                if defect=='wrongRequest':x['request_id']='wrong'
++                if defect=='wrongBody':x['body_sha256']=sha('Other')
++                if defect=='malformed':x=None
++                if defect=='unrelated':
++                    n.import_action_start(8,NAME,None)
++                elif defect!='clean':
++                    if defect=='differentPrep':x['request_id']='other'
++                    start=n.import_action_start(8 if defect=='differentPrep' else ref,NAME,x)
++                    if defect=='ambiguous':n.import_action_start(ref,NAME,x)
++                    if defect not in ('orphan','malformed'):
++                        n.import_action_result(start,'RAISED' if defect=='failed' else 'RETURNED',
++                            dict(message_id=x['reply_id'],body_sha256=x['body_sha256'],host_sent_at=when))
++                old=raw(n)
++                r=self.close(f,3,when)
++                v=observe('cutoff/'+defect,n,r)
++                self.assertEqual(v['body'],f.body)
++                self.assertEqual(v['active']['revision'],2)
++                self.assertEqual(raw(n)[:len(old)],old)
++                if defect in ('unrelated','clean'):
++                    self.assertEqual(v['provenance']['support_ref'],support)
++                else:
++                    self.assertEqual(v['provenance']['status'],'REVIEW_PROVENANCE_UNRESOLVED')
++                with closing(Notepad(f.root/'ledger.sqlite',readonly=True)) as db:
++                    self.assertEqual(db.state()['criterion_provenance'],v['provenance'])
++                    self.assertEqual(raw(n),raw(db))
++
++    def test_repeated_requalification_without_rollback(self):
++        f=self.build();n=f.n;self.disputed(f)
++        for t in (3,4,5,6):
++            support=self.renewed(f,t)
++            original=n.packet(t)
++            old=raw(n)
++            r=self.close(f,t,now(1 if t==4 else 0))
++            v=observe('repeated/'+str(t),n,r)
++            if t==4:
++                self.assertEqual(v['provenance']['support_ref'],last_good)
++            else:
++                self.assertEqual(v['provenance']['support_ref'],support)
++                last_good=support
++            self.assertEqual(n.packet(t),original)
++            self.assertEqual(raw(n)[:len(old)],old)
++            if t in (4,5):
++                rid='r3' if t==4 else 'r5'
++                n.import_action_start(8,NAME,dict(request_id='other',reply_id=rid,body_sha256=sha('Other')))
++                self.assertEqual(n.state()['criterion_provenance']['status'],'REVIEW_PROVENANCE_UNRESOLVED')
++                self.assertEqual(n.packet(t),original)
++        self.assertEqual(n.state()['active_criterion_identity']['revision'],2)
++
++    def test_same_text_wrong_reply_cannot_qualify_on_reopen(self):
++        f=self.build()
++        n=f.n
++        host=now()
++        probes.c2.C2Review.receipt_at(f,'q','different',host)
++        prior=raw(n)
++        r=self.close(f,1,host)
++        self.assertEqual((r['status'],r['receipt_status']),('CAPTURED_UNVERIFIED','INVALID'))
++        self.assertEqual(raw(n)[:len(prior)],prior)
++        with closing(Notepad(f.root/'ledger.sqlite',readonly=True)) as db:
++            v=observe('wrong-id-revision',db,r)
++            self.assertEqual(v['active']['revision'],1)
++            self.assertEqual(v['body'],f.body)
++            self.assertEqual(db.event(7)['observed_reply_id'],'r')
++            self.assertEqual(authority.receipt(db.history(),db.event(2))['status'],'INVALID')
++
++    def test_orphan_start_never_backfills_time(self):
++        f=self.build();when=now();f.receipt()
++        r=self.close(f,1,when)
++        v=observe('orphan-revision',f.n,r)
++        self.assertEqual((v['status'],v['review_timing'],v['active']['revision']),('MATCH','UNVERIFIED',1))
++
++    def test_receipt_result_order_and_exact_boundaries(self):
++        # Construct old or clock-skewed synthetic events before the read-only check.
++        for fault in ('start','result','closure','preparation','naive','absent','equalEdges','positive'):
++            with self.subTest(fault=fault):
++                f=self.build();n=f.n
++                host=now()
++                self.close(f,1,host)
++                def change(seq,stamp):
++                    data=json.loads(n.raw_event(seq))
++                    data['time']=stamp
++                    n.db.execute('UPDATE events SET body=? WHERE seq=?',(json.dumps(data),seq))
++                if fault=='start':change(5,now(-1))
++                if fault=='result':change(6,now(-1))
++                if fault=='closure':change(7,now(-1))
++                if fault=='preparation':change(2,now(1))
++                if fault=='naive':change(6,'2026-12-31T01:02:03')
++                if fault=='absent':change(5,None)
++                if fault=='equalEdges':
++                    change(2,n.event(4)['time'])
++                    for i in (5,6,7):change(i,host)
++                prior=raw(n)
++                with closing(Notepad(f.root/'ledger.sqlite',readonly=True)) as db:
++                    result=readback(db,f.args)
++                    v=observe('clock/'+fault,db,result)
++                    self.assertEqual(v['body'],f.body)
++                    self.assertEqual(v['active']['revision'],2)
++                    self.assertEqual(v['provenance']['status'],'REVIEW_QUALIFIED'
++                        if fault in ('equalEdges','positive') else 'REVIEW_PROVENANCE_UNRESOLVED')
++                    self.assertEqual(raw(db),prior)
++
++    def test_grace_only_changes_coverage(self):
++        f=self.build();stamp=now()
++        r=self.close(f,1,stamp)
++        self.assertEqual(f.n.state()['criterion_provenance']['status'],'REVIEW_QUALIFIED')
++        a,b,c,d,_=records(f.root/'ledger.sqlite')
++        row=dict(request_id='q',reply_id='r',request_at=now(-1),reply_at=stamp,pairing='HOST_LINK')
++        outcomes=[classify(row,a['q'],b['q'],c,d['q'],seconds)[0] for seconds in (0,600)]
++        self.assertEqual(outcomes,['MATCH_TIMING_UNKNOWN','TURN_WINDOW_MATCH'])
++        observe('grace',f.n,r,coverage=outcomes)
++
++    def test_scoped_receipt_cannot_borrow_room(self):
++        for wrong in ('B',None,'A'):
++            with tempfile.TemporaryDirectory() as work:
++                t=probes.Manual();t.start(Path(work))
++                with closing(Notepad(t.db)) as n:
++                    x=dict(request_id='q',reply_id='r',body_sha256=sha('Wait.'))
++                    if wrong:x.update(room_id=wrong,direct_parent='q')
++                    s=n.import_action_start(2,NAME,x)
++                    when=json.loads(t.a.read_text())['message']['sent_at']
++                    n.import_action_result(s,'RETURNED',dict(message_id='r',body_sha256=x['body_sha256'],host_sent_at=when))
++                    r=finish(n,NS(turn=1,request_id='q',reply=t.a))
++                    v=observe('receiptRoom/'+str(wrong),n,r)
++                    self.assertEqual(v['active']['revision'],2 if wrong=='A' else 1)
++                    self.assertEqual(v['body'],'Wait.')
++                    if wrong!='A':self.assertNotEqual(r['status'],'MATCH')
++
++if __name__=='__main__':
++    unittest.main()
+diff --git a/test_capture_window.py b/test_capture_window.py
+index 74cdede243656841956ec73419cd817f82bbc96f..04b25a044d0d61516ddefc8f47b636f01438044f 100644
+--- a/test_capture_window.py
++++ b/test_capture_window.py
+@@ -49,7 +49,7 @@ class CaptureWindow(unittest.TestCase):
+                                                 {'request_id':f'req{i}','reply_id':rep,'body_sha256':h})
+                     n.import_action_result(start,'RETURNED',{'message_id':rep,'body_sha256':h,
+                                                            'host_sent_at':stamp(i*20+5)})
+-                    n.finish(p['turn'],body)
++                    n.finish(p['turn'],body,_observed_reply_id=rep)
+                 at(82);p=n.begin(block(4));prep=n.history()[-1]['seq']
+                 from evidence_authority import PARK
+                 at(83);n.abort(p['turn'],PARK);park=n.history()[-1]['seq']
+@@ -263,7 +263,7 @@ class CaptureWindow(unittest.TestCase):
+                 at(110);h=sha('actual reply')
+                 r=n.import_action_start(prep,NAME,dict(request_id='req1',reply_id='rep1',body_sha256=h))
+                 n.import_action_result(r,'RETURNED',dict(message_id='rep1',body_sha256=h,host_sent_at=stamp(25)))
+-                n.finish(p['turn'],'actual reply')
++                n.finish(p['turn'],'actual reply',_observed_reply_id='rep1')
+                 at(111);n.begin([{'id':'req2','role':'user','content':'still pending'}])
+             rows=[row(1),row(2)]
+             m=[dict(id='req1',author='user',at=stamp(20),parent=None),
+diff --git a/test_r1_authority.py b/test_r1_authority.py
+index cf5c4ad9ec635d9969f7ab0128e1a2d42d61ba0f..14224aba2c4f17873691a9e6b59c534623461a86 100644
+--- a/test_r1_authority.py
++++ b/test_r1_authority.py
+@@ -1,4 +1,5 @@
+ """R1 discriminating protocol tests. Inputs and host timestamps are synthetic."""
++from datetime import datetime, timezone
+ import copy
+ import json
+ import sqlite3
+@@ -43,6 +44,9 @@ class R1(unittest.TestCase):
+ 
+     def test_returned_positive_and_failed_review_preserves_body(self):
+         self.imported_review()
++        envelope=json.loads(self.reply.read_text())
++        envelope['sent_at']=datetime.now(timezone.utc).isoformat()
++        self.reply.write_text(json.dumps(envelope))
+         r=finish(self.n,self.args)
+         self.assertEqual(r['criterion_review'],'MATCH');self.assertEqual(self.n.state()['active_criterion_identity']['revision'],2)
+         before=self.n.db.serialize();self.assertEqual(finish(self.n,self.args),r);self.assertEqual(before,self.n.db.serialize())
+@@ -172,7 +176,7 @@ class R1(unittest.TestCase):
+         dot_propose(self.n,NS(turn=2,request_id='q2',candidate=str(f)))
+         ref=self.n.state()['latest_preparation_ref']
+         dot_review(self.n,NS(turn=2,request_id='q2',selected=str(f),source_event=ref,source_block='q2',basis='Current source supports retaining the criterion',disposition='keep',revised_criterion=None,proposed_criterion='Written approval required',proposed_relationship='same',selected_criterion='Written approval required',selected_relationship='same'))
+-        m=json.loads(self.reply.read_text());m['message_id']='r2';m['content']['text']=f.read_text();self.reply.write_text(json.dumps(m))
++        m=json.loads(self.reply.read_text());m['message_id']='r2';m['sent_at']=datetime.now(timezone.utc).isoformat();m['content']['text']=f.read_text();self.reply.write_text(json.dumps(m))
+         finish(self.n,NS(reply=str(self.reply),turn=2,request_id='q2',next_inference_note=None))
+         self.assertEqual(self.n.state()['criterion_provenance']['status'],'CURRENT_KEEP_REPORTED')
+ 
+diff --git a/test_r1_c2_review.py b/test_r1_c2_review.py
+index 21bfa9b26b367be1de9c9a90adfc3cb4efbe1c39..c71730dddf39486c9cedfcaf587cea9ca0a84bbe 100644
+--- a/test_r1_c2_review.py
++++ b/test_r1_c2_review.py
+@@ -1,4 +1,5 @@
+ """Three c2 re-review routes, including legacy conflict records and clean recovery."""
++from datetime import datetime, timezone
+ import json
+ import unittest
+ from types import SimpleNamespace as NS
+@@ -57,7 +58,7 @@ class C2Review(unittest.TestCase):
+                 p=self.n.begin([{'id':'q3','role':'user','content':'New evidence can resolve current use'}],continue_criterion_ref=7)
+                 self.assertEqual(p['criterion_projection']['criterion_provenance']['status'],'REVIEW_PROVENANCE_UNRESOLVED')
+                 self.assertEqual(raw,[self.n.raw_event(i+1) for i in range(len(raw))])
+-                self.keep('q3');self.envelope('r3',LATE)
++                self.keep('q3');self.envelope('r3',datetime.now(timezone.utc).isoformat())
+                 finish(self.n,NS(reply=self.reply,turn=3,request_id='q3',next_inference_note=None))
+                 self.assertEqual(self.n.state()['criterion_provenance']['status'],'CURRENT_KEEP_REPORTED')
+                 # A source-supported independent new report does not rewrite the disputed occurrence.
+@@ -69,7 +70,7 @@ class C2Review(unittest.TestCase):
+                        basis='New current requirement',disposition='revise',revised_criterion='Physical approval required',
+                        proposed_criterion='Written approval required',proposed_relationship='same',
+                        selected_criterion='Physical approval required',selected_relationship='different'))
+-                self.envelope('r4',LATE)
++                self.envelope('r4',datetime.now(timezone.utc).isoformat())
+                 finish(self.n,NS(reply=self.reply,turn=4,request_id='q4',next_inference_note=None))
+                 self.assertEqual(self.n.state()['active_criterion_identity']['revision'],3)
+                 self.n.begin([{'id':'q5','role':'user','content':'Release criterion'}],None)
+@@ -170,7 +171,8 @@ class CorrectionAdoption(unittest.TestCase):
+     def setUp(self):
+         fixture.R1.setUp(self)
+         self.body = 'Publish now'
+-        self.envelope('r', LATE)
++        self.send_times = {}
++        self.envelope('r', datetime.now(timezone.utc).isoformat())
+         self.assertEqual(finish(self.n, self.args)['finish_event'], 5)
+         self.n.begin([dict(id='q2', role='user', content='Require written approval.')],
+                      continue_criterion_ref=2)
+@@ -206,7 +208,9 @@ class CorrectionAdoption(unittest.TestCase):
+             selected_criterion=self.revised, selected_relationship='same' if keep else 'different'))
+ 
+     def close_turn(self, turn):
+-        self.envelope(f'r{turn}', LATE)
++        if turn not in self.send_times:
++            self.send_times[turn]=datetime.now(timezone.utc).isoformat()
++        self.envelope(f'r{turn}', self.send_times[turn])
+         args = NS(turn=turn, request_id=f'q{turn}', reply=self.reply, next_inference_note=None)
+         result = finish(self.n, args)
+         self.assertEqual((result['status'],result['receipt_status']), ('MATCH','COMPLETE'))
+diff --git a/test_r1_corrections.py b/test_r1_corrections.py
+index 0b9335c20569838f6ed1bd1d703cbc3d36fdbafe..b4f73d3deb8f719d1b7325da6b105af47f4e2a9c 100644
+--- a/test_r1_corrections.py
++++ b/test_r1_corrections.py
+@@ -1,4 +1,5 @@
+ """Counterexamples from independent c1 review, with preserved positive controls."""
++from datetime import datetime, timezone
+ import json
+ import sqlite3
+ import subprocess
+@@ -31,14 +32,20 @@ class Corrections(unittest.TestCase):
+     def test_timing_resolved_before_adoption(self):
+         base=self.n.db.serialize()
+         for stored,supplied,revision,status,timing in [
+-                ('fresh',LATE,2,'MATCH','BEFORE_HOST_SEND_REPORTED'),
+-                (LATE,LATE,2,'MATCH','BEFORE_HOST_SEND_REPORTED'),
++                ('fresh','now',2,'MATCH','BEFORE_HOST_SEND_REPORTED'),
++                ('fresh',LATE,1,'MATCH','UNVERIFIED'),
++                ('now','now',2,'MATCH','BEFORE_HOST_SEND_REPORTED'),
++                (LATE,LATE,1,'MATCH','UNVERIFIED'),
+                 (EARLY,LATE,1,'CAPTURED_UNVERIFIED','CONFLICT'),
+                 (None,LATE,1,'MATCH','UNVERIFIED'),
+-                (LATE,None,2,'MATCH','BEFORE_HOST_SEND_REPORTED'),
++                ('now',None,2,'MATCH','BEFORE_HOST_SEND_REPORTED'),
++                (LATE,None,1,'MATCH','UNVERIFIED'),
+                 (EARLY,EARLY,1,'MATCH','NOT_BEFORE_HOST_SEND')]:
+             with self.subTest(stored=stored,supplied=supplied):
+                 self.n.db.deserialize(base);self.imported_review()
++                instant=datetime.now(timezone.utc).isoformat()
++                if stored=='now':stored=instant
++                if supplied=='now':supplied=instant
+                 if stored!='fresh':self.returned_receipt(stored)
+                 envelope=json.loads(self.reply.read_text());envelope.pop('sent_at',None)
+                 if supplied is not None:envelope['sent_at']=supplied
+@@ -77,7 +84,7 @@ class Corrections(unittest.TestCase):
+             def change(x,y):
+                 if defect=='different_revision':y['revised_criterion']='Other criterion'
+                 if defect=='same_relationship':y['comparison']['selected']['relationship']='SAME_REPORTED'
+-            self.imported_review(change=change);self.returned_receipt(LATE)
++            self.imported_review(change=change);self.returned_receipt(datetime.now(timezone.utc).isoformat())
+             self.n.finish(1,self.body,'Written approval required',revise_criterion_ref=2)
+             expected='REVIEW_QUALIFIED' if defect=='none' else 'REVIEW_PROVENANCE_UNRESOLVED'
+             self.assertEqual(self.n.state()['criterion_provenance']['status'],expected)
+diff --git a/test_repair140.py b/test_repair140.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..add676d9e4b4cb93f3597f58849b76b935900204
+--- /dev/null
++++ b/test_repair140.py
+@@ -0,0 +1,196 @@
++"""Offline discriminators. Run from extracted payload root, with no live records."""
++import sys, json, os, subprocess, hashlib, unittest, tempfile, shutil
++from datetime import datetime, timezone, timedelta
++from pathlib import Path
++from types import SimpleNamespace as NS
++from contextlib import closing
++from unittest.mock import patch
++
++ROOT = Path.cwd()
++sys.path.insert(0, str(ROOT))
++from chat_feedback import Notepad, begin, finish, readback, dot_propose, dot_review, NAME, sha
++import evidence_authority as auth
++from turn_collector import snapshot
++import test_r1_c2_review as c2
++import test_r1_authority as fixture
++BASE = __name__ == '__main__' and '--baseline' in sys.argv
++if BASE:
++    sys.argv.remove('--baseline')
++
++def now(delta=0):
++    return (datetime.now(timezone.utc)+timedelta(hours=delta)).isoformat()
++
++def raw(n):
++    return [n.raw_event(e['seq']) for e in n.history()]
++
++def observe(label,n,r,**details):
++    s=n.state()
++    e=next((e for e in reversed(n.history()) if e['kind'] in ('finish','abort')), {})
++    fields=('status','request_pairing','review_timing','review_timing_reason','criterion_review',
++            'receipt_status','finish_event','review_ref','timestamp_status','recovery_ref')
++    v={k:r.get(k) for k in fields}
++    v.update(case=label,closure=e.get('kind'),declaration=e.get('declaration'),
++             body=e.get('response'),active=s['active_criterion_identity'],pending=s['pending'],
++             provenance=s['criterion_provenance'],events=len(n.history()),**details)
++    if not s['pending']:
++        with closing(Notepad(':memory:')) as clone:
++            # Inspect a real successor preparation without disturbing retry evidence.
++            n.db.backup(clone.db)
++            p=clone.begin([dict(id='inspect',role='user',content='Continue')])
++            v.update(next_identity=p.get('criterion_identity'),next_support=p['criterion_provenance'])
++            assert v['next_identity']==s['active_criterion_identity'] and v['next_support']==s['criterion_provenance']
++    print(json.dumps(v,sort_keys=True),flush=True)
++    return v
++
++def msg(author,mid,text,room='A',parent=None,stamp=None):
++    m=dict(author=author,channel='chatgpt',content={'text':text},message_id=mid)
++    if parent is not None:m['reply_to_id']=parent
++    if stamp is not None:m['sent_at']=stamp
++    return dict(room_id=room,message=m) if room is not None else m
++
++class Manual(unittest.TestCase):
++    def cli(self,*args):
++        p=subprocess.run([sys.executable,'-B','manual_chat_hook.py','--db',self.db,*args],
++                         text=True,capture_output=True)
++        if 'Traceback' in p.stderr:self.fail(p.stderr)
++        return json.loads(p.stdout) if p.stdout else {'status':'ERROR','exit':p.returncode}
++
++    def start(self,path):
++        self.db=path/'ledger.sqlite'
++        self.q,self.ticket,self.a=(path/x for x in ('q','ticket','a'))
++        self.q.write_text(json.dumps(msg('user','q','Check authorization.')))
++        with closing(Notepad(self.db)) as n:n.init('Check authorization.')
++        self.t=self.cli('before','--request',self.q,'--criterion','Authorization required')
++        self.assertEqual(self.t['status'],'PREPARED')
++        self.ticket.write_text(json.dumps(self.t))
++        draft=path/'draft';draft.write_text('Wait.')
++        with closing(Notepad(self.db)) as n:
++            dot_propose(n, NS(turn=1,request_id='q',candidate=draft))
++            dot_review(n, NS(turn=1,request_id='q',selected=draft,disposition='revise',
++                revised_criterion='Written approval required',source_event=2,source_block='q',
++                basis='Require written approval.',proposed_criterion='Authorization required',
++                proposed_relationship='same',selected_criterion='Written approval required',
++                selected_relationship='different'))
++        self.a.write_text(json.dumps(msg('aeon','r','Wait.','A','q',now())))
++
++    def call(self,phase='after',*flags,original=True):
++        return self.cli(phase,'--ticket',self.ticket,'--reply',self.a,
++                        *(['--request',self.q] if original else []),*flags)
++
++    def report(self,label,r):
++        with closing(Notepad(self.db,readonly=True)) as n:
++            steps=r.get('evidence_index',{}).get('steps',{})
++            return observe('manual/'+label,n,r,send=steps.get('send'),accounting=steps.get('accounting'),
++                           request=steps.get('request'),readback=steps.get('readback'))
++
++    def test_manual(self):
++        cases=('roomB','editedB','valid','omitted','editedOmit','text','id','originalRoom','parent',
++               'missingRoom','doubleParent','doubleRoom','doubleText','ticket','ticketType','nan','wrapper',
++               'editedView','badTimeType','doubleRequest','nestedExtra','dualEnvelope')
++        for label in cases:
++            with self.subTest(label=label),tempfile.TemporaryDirectory() as work:
++                self.start(Path(work));a=self.a.read_text()
++                if label in ('roomB','editedB','editedOmit'):a=a.replace('"A"','"B"')
++                if label.startswith('edited') and label!='editedView':self.t['room']='B'
++                if label=='editedView':self.t['view']['context'][0]['content']='Other'
++                self.ticket.write_text(json.dumps(self.t))
++                if label=='ticket':self.ticket.write_text('{"room":"B",'+self.ticket.read_text()[1:])
++                if label=='ticketType':self.ticket.write_text(json.dumps(dict(self.t,turn=True)))
++                if label in ('text','id','originalRoom'):
++                    q=json.loads(self.q.read_text())
++                    if label=='id':q['message']['message_id']='other'
++                    if label=='text':q['message']['content']['text']='Other'
++                    if label=='originalRoom':q['room_id']='B'
++                    self.q.write_text(json.dumps(q))
++                if label=='doubleRequest':self.q.write_text('{"room_id":"B",'+self.q.read_text()[1:])
++                if label=='parent':a=a.replace('"q"','"other"')
++                if label=='missingRoom':a=json.dumps(json.loads(a)['message'])
++                if label=='doubleParent':a=a.replace('"reply_to_id":','"reply_to_id":"other","reply_to_id":')
++                if label=='doubleRoom':a='{"room_id":"B",'+a[1:]
++                if label=='doubleText':a=a.replace('"text":','"text":"wrong","text":')
++                if label=='nan':a='{"extra":1e999,'+a[1:]
++                if label=='nestedExtra':a='{"extra":[{"x":0,"x":1}],'+a[1:]
++                if label=='wrapper':a='{"message_id":"wrong",'+a[1:]
++                if label=='dualEnvelope':a=a.replace('"author":','"room_id":"B","author":')
++                if label=='badTimeType':
++                    obj=json.loads(a);obj['message']['sent_at']=True;a=json.dumps(obj)
++                self.a.write_text(a)
++                r=self.call(original=label not in ('omitted','editedOmit'))
++                v=self.report(label,r)
++                if BASE and label not in ('roomB','editedB','valid','doubleText','doubleParent'):continue
++                if label=='badTimeType':
++                    # A single optional clock cannot invalidate a verified reply.
++                    self.assertEqual((r['status'],v['body'],v['closure'],v['receipt_status']),
++                                     ('MATCH','Wait.','finish','COMPLETE'))
++                    self.assertEqual((v['review_timing'],v['active']['revision']),('UNVERIFIED',1))
++                    self.assertEqual(v['review_timing_reason'],'INVALID_OPTIONAL_SEND_TIME')
++                    continue
++                ok=label in ('valid','omitted') or BASE and label in ('editedB','doubleText','doubleParent')
++                if label=='roomB':self.assertEqual(r['status'],'PARKED_UNRESOLVED')
++                self.assertEqual((v['active'] or {}).get('revision'),2 if ok else (1 if v['pending'] else None))
++                if ok:
++                    self.assertEqual((r['status'],v['body']),('MATCH','Wait.'))
++                else:
++                    self.assertIsNone(v['body'])
++                    with closing(Notepad(self.db,readonly=True)) as n:
++                        self.assertFalse(list(auth.pairs(n.history(),NAME)))
++                    self.assertNotEqual(r['status'],'MATCH')
++
++class Timing(unittest.TestCase):
++    def test_timing(self):
++        for keep in (False,True):
++            for label in ('ok','early','equal','future','missing','naive','conflicting','duplicateAB','duplicateBA','extreme'):
++                with self.subTest(keep=keep,label=label):
++                    f=fixture.R1();f.setUp()
++                    try:self.run_case(f,keep,label)
++                    finally:f.doCleanups()
++
++    def run_case(self,f,keep,label):
++        n=f.n;request='q';reply='r';turn=1
++        if keep:
++            f.imported_review()
++            env=json.loads(f.reply.read_text());env['sent_at']=now();f.reply.write_text(json.dumps(env))
++            finish(n,f.args)
++            ref=n.state()['active_criterion_identity']['declaration_event_ref']
++            n.begin([dict(id='d',role='user',content='Other')]);n.abort(2,'Disputed')
++            n.import_action_start(8,NAME,dict(request_id='d',reply_id='r',body_sha256=sha('Conflict')))
++            self.assertEqual(n.state()['criterion_provenance']['status'],'REVIEW_PROVENANCE_UNRESOLVED')
++            request='q3';reply='r3';turn=3
++            n.begin([dict(id=request,role='user',content='Written approval required')],continue_criterion_ref=ref)
++            c2.C2Review.keep(f,request)
++        else:f.imported_review()
++        ref=n.state()['pending_packet_ref'];review=n.history()[-1];prior=raw(n)
++        s={'early':now(-1),'equal':review['time'],'future':now(1),'missing':None,
++           'naive':datetime.now().isoformat(),'extreme':c2.LATE}.get(label,now())
++        if label=='conflicting':
++            c2.C2Review.receipt_at(f,request,reply,now(-1))
++        a=json.dumps(msg('aeon',reply,f.body,None,stamp=s))
++        if label.startswith('duplicate'):
++            extra=now(-1)
++            a=a.replace('"sent_at": "'+s+'"','"sent_at": "'+extra+'","sent_at": "'+s+'"' if label.endswith('AB') else '"sent_at": "'+s+'","sent_at": "'+extra+'"')
++        f.reply.write_text(a)
++        args=NS(turn=turn,request_id=request,reply=f.reply,next_inference_note=None)
++        try:r=finish(n,args)
++        except ValueError:
++            if not label.startswith('duplicate'):raise
++            r=dict(status='REJECTED')
++        v=observe(('keep/' if keep else 'revision/')+label,n,r)
++        self.assertEqual(prior,raw(n)[:len(prior)])
++        positive=label=='ok' or BASE and label in ('duplicateAB','future','extreme')
++        if not BASE and label.startswith('duplicate'):
++            self.assertEqual(raw(n),prior);self.assertTrue(v['pending']);return
++        self.assertEqual(v['body'],f.body)
++        if keep:
++            self.assertEqual(v['active']['revision'],2)
++            self.assertEqual(v['provenance']['status'],'CURRENT_KEEP_REPORTED' if positive else 'REVIEW_PROVENANCE_UNRESOLVED')
++            if positive:self.assertEqual(v['provenance']['support_ref'],review['seq'])
++        else:self.assertEqual(v['active']['revision'],2 if positive else 1)
++        if label=='missing':
++            f.reply.write_text(json.dumps(msg('aeon',reply,f.body,None,stamp=now())))
++            before=raw(n);retry=finish(n,args)
++            self.assertEqual(retry['review_timing'],'UNVERIFIED');self.assertEqual(raw(n),before)
++        with closing(Notepad(f.root/'ledger.sqlite',readonly=True)) as reopened:
++            self.assertEqual(reopened.state()['criterion_provenance'],v['provenance'])
++            self.assertEqual(raw(reopened),raw(n))
++
++if __name__=='__main__':unittest.main()
+diff --git a/turn_collector.py b/turn_collector.py
+index 5b1f0576595c3cba259558cc60538183a018ecb4..ea7601f03cf4429652e3e0c5e3e6555aa3b828bb 100644
+--- a/turn_collector.py
++++ b/turn_collector.py
+@@ -6,6 +6,7 @@ from types import SimpleNamespace
+ 
+ from chat_feedback import Notepad, NAME, PROPOSAL, bindings, message, readback, require, timestamp
+ import evidence_authority as authority
++from observations import Inputs, check_original, string
+ 
+ SCHEMA = 'turn-evidence-index/v3'
+ PARK_REASON = 'Manual wrapper parked unresolved reply for later host readback'
+@@ -17,32 +18,52 @@ def item(status, *refs, **details):
+     return {'status': status, 'event_refs': [x['seq'] for x in refs if x], **details}
+ 
+ 
+-def host_record(path):
+-    payload=json.loads(Path(path).read_text(encoding='utf-8'))
+-    require(isinstance(payload,dict),'invalid host record')
+-    if isinstance(payload.get('message'),dict):
+-        return payload['message'],payload.get('room_id')
+-    return payload,None
+-
+-
+-def host_pairing(path, request_id, expected_room):
+-    record, room=host_record(path)
+-    parent=record.get('reply_to_id')
+-    if not isinstance(parent,str) or not parent:
+-        return 'PARENT_UNVERIFIED'
+-    if room and expected_room and room!=expected_room:
+-        return 'PARENT_CONFLICT'
+-    if not room or not expected_room:
+-        return 'PARENT_SCOPE_UNVERIFIED'
+-    accepted={request_id,f'{room}~{room}~CalpicoMessage~{request_id}'}
+-    return 'HOST_PARENT_MATCH' if parent in accepted else 'PARENT_CONFLICT'
+-
+-
+-def collect(n, request_id, *, request=None, sent=None, visible=None, local_reply=None, witnessed=False, expected_room=None):
++def auxiliary(inputs,path,kind,bound,start):
++    """No optional document can supply a visible occurrence or its clock."""
++    try:
++        _,record=inputs.load(path,kind)
++        require(isinstance(record,dict) and record.get('channel')=='chatgpt'
++                and string(record.get('message_id')), 'invalid optional envelope')
++        sid=record['message_id']
++        match='MATCH' if sid==bound else 'CONFLICT' if bound else 'UNBOUND'
++        # Only the qualified occurrence can establish scope. An optional
++        # report cannot introduce a room for an unscoped or legacy record.
++        occurrence=start['action']['arguments'] if bound else {}
++        fields=[k for k in ('room_id','request_id') if k in record]
++        require(all(string(record[k]) for k in fields), 'invalid optional scope')
++        conflicts=[k for k in fields if k in occurrence and record[k]!=occurrence[k]]
++        unknown=[k for k in fields if k not in occurrence]
++        if conflicts or unknown:
++            reason='SCOPE_CONFLICT' if conflicts else 'SCOPE_UNVERIFIED'
++            return item('UNVERIFIED',reply_id=sid,reason=reason,scope_fields=conflicts or unknown,
++                        id_binding='CONFLICT' if conflicts or match=='CONFLICT' else 'UNBOUND',
++                        source_sha256=inputs.receipts.get(kind))
++        if kind=='accounting':
++            from token_accounting import provider_usage
++            usage=provider_usage(record.get('usage'),supplied=True)
++            require(usage['status']=='ADAPTER_REPORTED','invalid accounting')
++            if match!='MATCH':
++                return item('UNVERIFIED',reply_id=sid,id_binding=match)
++            return item('ADAPTER_REPORTED',start,reply_id=sid,id_binding=match,usage=usage)
++        raw=record.get('status')
++        require('status' not in record or string(raw),'invalid send status')
++        normalized=raw.lower() if raw else ''
++        outcome=('ACCEPTED_REPORTED' if normalized in ('accepted','sent','success') else
++                 'FAILED_REPORTED' if normalized in ('failed','error','rejected','denied') else
++                 'OUTCOME_UNKNOWN')
++        return item(outcome,start,reply_id=sid,id_binding=match,host_status=raw)
++    except (OSError,ValueError,TypeError,KeyError,RecursionError,ImportError):
++        return item('INVALID_AUXILIARY_RECEIPT' if kind=='send' else 'INVALID_ACCOUNTING',
++                    source_sha256=inputs.receipts.get(kind))
++
++
++def collect(n, request_id, *, request=None, sent=None, visible=None, local_reply=None,
++            witnessed=False, expected_room=None, accounting=None, inputs=None):
++    inputs = inputs or Inputs()
+     events = n.history()
+     n._replay(events)
+     steps = {k:item('NOT_RECORDED') for k in
+-             ('request','preparation','correction','proposal','review','send','readback','closure','recovery')}
++             ('request','preparation','correction','proposal','review','send','accounting','readback','closure','recovery')}
+     out = {'schema': SCHEMA,'request_id':request_id,'through_event':events[-1]['seq'],
+            'steps':steps,'local_actions':[]}
+     preps = [e for e in events if e['kind']=='begin'
+@@ -51,19 +72,29 @@ def collect(n, request_id, *, request=None, sent=None, visible=None, local_reply
+     if witnessed:
+         steps['request']=item('LOCAL_WITNESS_OBSERVED')
+     if request:
+-        rid, text = message(request, 'user')
+-        expected_room=expected_room or host_record(request)[1]
+-        require(rid == request_id, 'supplied request ID differs')
+-        steps['request'] = item('HOST_SOURCE_SUPPLIED', message_id=rid)
++        request=inputs.message(request,'user','request')
++        steps['request'] = item('HOST_SOURCE_SUPPLIED' if request.ident==request_id
++                                else 'HOST_SOURCE_CONFLICT',message_id=request.ident)
+     if len(preps)>1:
+         steps['preparation']=item('AMBIGUOUS', *preps)
+         return out
+     prep = next(iter(preps), None)
+     if prep:
+         out['turn']=prep['turn']
++        source=prep.get('host_source')
++        if source:
++            require(expected_room is None or expected_room==source['room_id'],'wrong ledger room')
++            expected_room=source['room_id']
++        elif request:
++            expected_room=request.room
+         if request:
+-            steps['request']['status']=('HOST_SOURCE_MATCH' if text == prep['packet']['context'][0]['content']
+-                                        else 'HOST_SOURCE_CONFLICT')
++            try:
++                check_original(prep,request)
++            except ValueError:
++                steps['request']['status']='HOST_SOURCE_CONFLICT'
++                steps['readback']=item('VISIBLE_CONFLICT')
++                return out
++            steps['request']['status']='HOST_SOURCE_MATCH'
+         elif not witnessed:
+             steps['request']=item('LEDGER_ONLY',prep)
+         proj=prep.get('criterion_projection', {})
+@@ -80,6 +111,7 @@ def collect(n, request_id, *, request=None, sent=None, visible=None, local_reply
+         parked=end and end['kind']=='abort' and end.get('reason')==PARK_REASON
+         steps['closure']=item('PARKED' if parked else 'FINISHED' if end and end['kind']=='finish' else
+                               'ABORTED' if end else 'OPEN',end)
++    qualified_receipt = None
+     start, received = None,None
+     if prep:
+         pairs=[(a,b) for a,b in authority.pairs(events,NAME) if a['action']['target_preparation_ref']==prep['seq']]
+@@ -119,21 +151,11 @@ def collect(n, request_id, *, request=None, sent=None, visible=None, local_reply
+                      returncode=(result['action'].get('result') or {}).get('returncode') if result else None))
+     bound = (receipt_id if start and
+              qualified_receipt['status'] in ('STARTED','RETURNED','COMPLETE') else None)
++    if accounting:
++        steps['accounting']=auxiliary(inputs,accounting,'accounting',
++                                      bound if qualified_receipt and qualified_receipt['status']=='COMPLETE' else None,start)
+     if sent:
+-        try:
+-            ack=json.loads(Path(sent).read_text(encoding='utf-8'))
+-            sid=ack.get('message_id')
+-            require(ack.get('channel')=='chatgpt' and isinstance(sid,str) and sid, 'invalid send receipt')
+-            raw=ack.get('status')
+-            normalized=raw.lower() if isinstance(raw,str) else ''
+-            outcome=('ACCEPTED_REPORTED' if normalized in ('accepted','sent','success') else
+-                     'FAILED_REPORTED' if normalized in ('failed','error','rejected','denied') else
+-                     'OUTCOME_UNKNOWN')
+-            steps['send']=item(outcome,start,reply_id=sid,
+-                               id_binding='MATCH' if bound==sid else 'CONFLICT' if bound else 'UNBOUND',
+-                               host_status=raw if isinstance(raw,str) else None)
+-        except (OSError, ValueError, TypeError, AttributeError):
+-            steps['send']=item('INVALID_AUXILIARY_RECEIPT',start)
++        steps['send']=auxiliary(inputs,sent,'send',bound,start)
+     elif local_reply:
+         steps['send']=item('LOCAL_PUBLISHED',start,reply_id=local_reply.reply_id,
+                            id_binding='MATCH' if bound==local_reply.reply_id else 'UNBOUND' if not bound else 'CONFLICT')
+@@ -148,10 +170,12 @@ def collect(n, request_id, *, request=None, sent=None, visible=None, local_reply
+             require(local_reply.request_id==request_id, 'local visible reply belongs to another request')
+             observed=(local_reply.reply_id,local_reply.text,timestamp(local_reply.sent_at))
+         else:
++            visible=inputs.message(visible,'aeon','reply')
+             observed=message(visible,'aeon',with_timestamp=True)
+         vid=observed[0]
+-        pairing='HOST_PARENT_MATCH' if local_reply else host_pairing(visible,request_id,expected_room)
+-        if pairing=='PARENT_CONFLICT':
++        pairing='HOST_PARENT_MATCH' if local_reply else visible.parent_status(request_id,expected_room)
++        if pairing=='PARENT_CONFLICT' or (prep and 'host_source' in prep and
++                                           (local_reply or pairing!='HOST_PARENT_MATCH')):
+             steps['readback']=item('VISIBLE_CONFLICT',start,received,reply_id=vid,request_pairing=pairing)
+             return out
+         if not bound:
+@@ -160,7 +184,7 @@ def collect(n, request_id, *, request=None, sent=None, visible=None, local_reply
+             steps['readback']=item('VISIBLE_CONFLICT',start,received,reply_id=vid)
+         else:
+             try:
+-                check=readback(n,SimpleNamespace(reply=visible),observed=observed)
++                check=readback(n,SimpleNamespace(reply=visible),observed=observed if local_reply else visible)
+             except ValueError:
+                 steps['readback']=item('VISIBLE_CONFLICT',start,received,reply_id=vid)
+             else:
+@@ -187,10 +211,11 @@ def main():
+     p.add_argument('--request-id',required=True)
+     p.add_argument('--request')
+     p.add_argument('--send-receipt')
++    p.add_argument('--accounting','--accounting-receipt')
+     p.add_argument('--visible-reply')
+     a=p.parse_args()
+     print(json.dumps(snapshot(a.db,a.request_id,request=a.request,sent=a.send_receipt,
+-                              visible=a.visible_reply),ensure_ascii=False))
++                              visible=a.visible_reply,accounting=a.accounting),ensure_ascii=False))
+ 
+ 
+ if __name__=='__main__':

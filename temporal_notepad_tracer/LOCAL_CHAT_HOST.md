@@ -1,6 +1,6 @@
 # Run Tracer hooks in a local chat host
 
-Repair candidate `c3-repairs-138-r3`, based on consolidation-20261229-c3.
+Repair candidate `c3-repairs-140-c4`, based on accepted c3-repairs-138-r3. Use disposable copies only.
 The R1 candidate note records the predecessor's review history.
 
 Linux, Python 3.11+, no service credentials. The host commits published replies to one SQLite store, keeps the witness in another and uses the Tracer ledger for criterion-linked history. Only run backend commands you trust: they receive request text and any verified correction. Nothing is installed into Dot or sent to a model by default.

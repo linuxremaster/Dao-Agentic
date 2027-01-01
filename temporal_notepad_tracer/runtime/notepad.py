@@ -723,6 +723,7 @@ def compact_evidence_history(events):
 
 class Notepad:
     def __init__(self, path, readonly=False):
+        self.source_path = path
         if not readonly and os.fspath(path) != ':memory:':
             # Set permissions at creation, not afterward. Never chmod an existing DB.
             try:
@@ -943,6 +944,9 @@ class Notepad:
                     if version == VERSION:
                         expected['previous_inference'] = previous_inference(closure)
                     check(encode(packet) == encode(expected), 'packet/event mismatch')
+                if 'host_source' in e:
+                    from evidence_authority import validate_source
+                    validate_source(packet,e['host_source'])
                 if 'criterion_selection' in e:
                     selection = e['criterion_selection']
                     check(isinstance(selection, dict) and set(selection)=={'mode'}, 'invalid selection fields')
@@ -993,6 +997,9 @@ class Notepad:
                 pending, closure = False, e
                 if kind == 'finish':
                     check(isinstance(e['response'], str), 'invalid response')
+                    if 'observed_reply_id' in e:
+                        check(isinstance(e['observed_reply_id'],str) and e['observed_reply_id'].strip(),
+                              'invalid observed reply identity')
                     completed, closed = prepared, e
                     prior = historical(e) if version == '0.1' or e.get('declaration', {}).get('status') != 'NO_NEW_DECLARATION' else prepared_prior
                 else:
@@ -1093,7 +1100,7 @@ class Notepad:
                                 'comparison': c['arguments']['relationship'] if matched else 'NOT_RECORDED'})
         return {'through_event': events[-1]['seq'], 'rows': rows, 'local_actions': actions}
 
-    def begin(self, blocks, current=KEEP, feedback=True, *, purpose=None, purpose_source=None, observations=None, recover=None, cycles=None, academic_urls=None, revise_criterion_ref=None, continue_criterion_ref=None, projection_sources=None, correction_card=None, bridge_request_id=None, selection_mode=None):
+    def begin(self, blocks, current=KEEP, feedback=True, *, purpose=None, purpose_source=None, observations=None, recover=None, cycles=None, academic_urls=None, revise_criterion_ref=None, continue_criterion_ref=None, projection_sources=None, correction_card=None, bridge_request_id=None, selection_mode=None, host_source=None):
         manifest(blocks)
         check(not any(b['id'].startswith('academic:') for b in blocks), 'academic source IDs reserved for host retrieval')
         urls = [] if academic_urls is None else academic_urls
@@ -1156,6 +1163,10 @@ class Notepad:
                     'comparisons': comparisons, 'packet': packet, 'purpose': purpose,
                     'observations': links, 'feedback_selections': selections, 'cycle_selections': cycle_selections,
                     'academic_receipts': receipts, 'criterion_selection': {'mode':mode}, **({'criterion_identity': ident} if ident else {})}
+            if host_source is not None:
+                from evidence_authority import validate_source
+                validate_source(packet, host_source)
+                data['host_source'] = host_source
             data['criterion_projection'] = criterion_projection(
                 events, {**data, 'seq': len(events) + 1, 'kind': 'begin', 'format_version': VERSION},
                 prior, [] if projection_sources is None else projection_sources, correction_card)
@@ -1165,7 +1176,7 @@ class Notepad:
 
     def finish(self, turn, response, current=KEEP, *, decisions=None, operational_claims=None,
                next_inference_note=None, revise_criterion_ref=None, target_ref=None,
-               _resolve_declaration=None):
+               _resolve_declaration=None, _observed_reply_id=None):
         positive_int(turn, 'invalid turn')
         check(isinstance(response, str), 'visible response text required')
         with self.atomic():
@@ -1176,19 +1187,21 @@ class Notepad:
             if target_ref is not None:
                 check(positive_int(target_ref, 'invalid target reference') == prepared['seq'],
                       'target reference differs from pending preparation')
+            closure_time = datetime.now(timezone.utc).isoformat()
             if _resolve_declaration is not None:
                 # The bridge owns qualification. Give it the locked snapshot used
                 # for this append, after verifying the exact pending preparation.
                 check(target_ref is not None and current is KEEP and decisions is None
                       and revise_criterion_ref is None, 'conflicting closure inputs')
-                current, decisions, revise_criterion_ref = _resolve_declaration(events, prepared)
+                current, decisions, revise_criterion_ref = _resolve_declaration(events, prepared, closure_time)
             binding = decision_binding(events, prepared, [] if decisions is None else decisions)
             claims = [] if operational_claims is None else operational_claims
             boundary = operational_boundary(events, prepared, claims)
             note = inference_note(next_inference_note)
             d = declaration(current)
             ident = new_identity(events, criterion_anchor(prepared, prepared['packet'].get('prior_criterion')), d, revise_criterion_ref)
-            self.append('finish', {'turn': turn, 'declaration': d, 'response': response, 'evidence_binding': binding,
+            self.append('finish', {**({'observed_reply_id':_observed_reply_id} if _observed_reply_id is not None else {}),
+                                   'time': closure_time, 'turn': turn, 'declaration': d, 'response': response, 'evidence_binding': binding,
                                    'operational_claims': claims, 'operational_boundary': boundary,
                                    'next_inference_note': note, **({'criterion_identity': ident} if ident else {}),
                                    **({'criterion_projection_ref': prepared['seq']}

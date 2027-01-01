@@ -6,6 +6,7 @@ from types import SimpleNamespace
 
 from chat_feedback import Notepad, NAME, PROPOSAL, bindings, message, readback, require, timestamp
 import evidence_authority as authority
+from observations import Inputs, check_original, string
 
 SCHEMA = 'turn-evidence-index/v3'
 PARK_REASON = 'Manual wrapper parked unresolved reply for later host readback'
@@ -17,32 +18,52 @@ def item(status, *refs, **details):
     return {'status': status, 'event_refs': [x['seq'] for x in refs if x], **details}
 
 
-def host_record(path):
-    payload=json.loads(Path(path).read_text(encoding='utf-8'))
-    require(isinstance(payload,dict),'invalid host record')
-    if isinstance(payload.get('message'),dict):
-        return payload['message'],payload.get('room_id')
-    return payload,None
+def auxiliary(inputs,path,kind,bound,start):
+    """No optional document can supply a visible occurrence or its clock."""
+    try:
+        _,record=inputs.load(path,kind)
+        require(isinstance(record,dict) and record.get('channel')=='chatgpt'
+                and string(record.get('message_id')), 'invalid optional envelope')
+        sid=record['message_id']
+        match='MATCH' if sid==bound else 'CONFLICT' if bound else 'UNBOUND'
+        # Only the qualified occurrence can establish scope. An optional
+        # report cannot introduce a room for an unscoped or legacy record.
+        occurrence=start['action']['arguments'] if bound else {}
+        fields=[k for k in ('room_id','request_id') if k in record]
+        require(all(string(record[k]) for k in fields), 'invalid optional scope')
+        conflicts=[k for k in fields if k in occurrence and record[k]!=occurrence[k]]
+        unknown=[k for k in fields if k not in occurrence]
+        if conflicts or unknown:
+            reason='SCOPE_CONFLICT' if conflicts else 'SCOPE_UNVERIFIED'
+            return item('UNVERIFIED',reply_id=sid,reason=reason,scope_fields=conflicts or unknown,
+                        id_binding='CONFLICT' if conflicts or match=='CONFLICT' else 'UNBOUND',
+                        source_sha256=inputs.receipts.get(kind))
+        if kind=='accounting':
+            from token_accounting import provider_usage
+            usage=provider_usage(record.get('usage'),supplied=True)
+            require(usage['status']=='ADAPTER_REPORTED','invalid accounting')
+            if match!='MATCH':
+                return item('UNVERIFIED',reply_id=sid,id_binding=match)
+            return item('ADAPTER_REPORTED',start,reply_id=sid,id_binding=match,usage=usage)
+        raw=record.get('status')
+        require('status' not in record or string(raw),'invalid send status')
+        normalized=raw.lower() if raw else ''
+        outcome=('ACCEPTED_REPORTED' if normalized in ('accepted','sent','success') else
+                 'FAILED_REPORTED' if normalized in ('failed','error','rejected','denied') else
+                 'OUTCOME_UNKNOWN')
+        return item(outcome,start,reply_id=sid,id_binding=match,host_status=raw)
+    except (OSError,ValueError,TypeError,KeyError,RecursionError,ImportError):
+        return item('INVALID_AUXILIARY_RECEIPT' if kind=='send' else 'INVALID_ACCOUNTING',
+                    source_sha256=inputs.receipts.get(kind))
 
 
-def host_pairing(path, request_id, expected_room):
-    record, room=host_record(path)
-    parent=record.get('reply_to_id')
-    if not isinstance(parent,str) or not parent:
-        return 'PARENT_UNVERIFIED'
-    if room and expected_room and room!=expected_room:
-        return 'PARENT_CONFLICT'
-    if not room or not expected_room:
-        return 'PARENT_SCOPE_UNVERIFIED'
-    accepted={request_id,f'{room}~{room}~CalpicoMessage~{request_id}'}
-    return 'HOST_PARENT_MATCH' if parent in accepted else 'PARENT_CONFLICT'
-
-
-def collect(n, request_id, *, request=None, sent=None, visible=None, local_reply=None, witnessed=False, expected_room=None):
+def collect(n, request_id, *, request=None, sent=None, visible=None, local_reply=None,
+            witnessed=False, expected_room=None, accounting=None, inputs=None):
+    inputs = inputs or Inputs()
     events = n.history()
     n._replay(events)
     steps = {k:item('NOT_RECORDED') for k in
-             ('request','preparation','correction','proposal','review','send','readback','closure','recovery')}
+             ('request','preparation','correction','proposal','review','send','accounting','readback','closure','recovery')}
     out = {'schema': SCHEMA,'request_id':request_id,'through_event':events[-1]['seq'],
            'steps':steps,'local_actions':[]}
     preps = [e for e in events if e['kind']=='begin'
@@ -51,19 +72,29 @@ def collect(n, request_id, *, request=None, sent=None, visible=None, local_reply
     if witnessed:
         steps['request']=item('LOCAL_WITNESS_OBSERVED')
     if request:
-        rid, text = message(request, 'user')
-        expected_room=expected_room or host_record(request)[1]
-        require(rid == request_id, 'supplied request ID differs')
-        steps['request'] = item('HOST_SOURCE_SUPPLIED', message_id=rid)
+        request=inputs.message(request,'user','request')
+        steps['request'] = item('HOST_SOURCE_SUPPLIED' if request.ident==request_id
+                                else 'HOST_SOURCE_CONFLICT',message_id=request.ident)
     if len(preps)>1:
         steps['preparation']=item('AMBIGUOUS', *preps)
         return out
     prep = next(iter(preps), None)
     if prep:
         out['turn']=prep['turn']
+        source=prep.get('host_source')
+        if source:
+            require(expected_room is None or expected_room==source['room_id'],'wrong ledger room')
+            expected_room=source['room_id']
+        elif request:
+            expected_room=request.room
         if request:
-            steps['request']['status']=('HOST_SOURCE_MATCH' if text == prep['packet']['context'][0]['content']
-                                        else 'HOST_SOURCE_CONFLICT')
+            try:
+                check_original(prep,request)
+            except ValueError:
+                steps['request']['status']='HOST_SOURCE_CONFLICT'
+                steps['readback']=item('VISIBLE_CONFLICT')
+                return out
+            steps['request']['status']='HOST_SOURCE_MATCH'
         elif not witnessed:
             steps['request']=item('LEDGER_ONLY',prep)
         proj=prep.get('criterion_projection', {})
@@ -80,6 +111,7 @@ def collect(n, request_id, *, request=None, sent=None, visible=None, local_reply
         parked=end and end['kind']=='abort' and end.get('reason')==PARK_REASON
         steps['closure']=item('PARKED' if parked else 'FINISHED' if end and end['kind']=='finish' else
                               'ABORTED' if end else 'OPEN',end)
+    qualified_receipt = None
     start, received = None,None
     if prep:
         pairs=[(a,b) for a,b in authority.pairs(events,NAME) if a['action']['target_preparation_ref']==prep['seq']]
@@ -119,21 +151,11 @@ def collect(n, request_id, *, request=None, sent=None, visible=None, local_reply
                      returncode=(result['action'].get('result') or {}).get('returncode') if result else None))
     bound = (receipt_id if start and
              qualified_receipt['status'] in ('STARTED','RETURNED','COMPLETE') else None)
+    if accounting:
+        steps['accounting']=auxiliary(inputs,accounting,'accounting',
+                                      bound if qualified_receipt and qualified_receipt['status']=='COMPLETE' else None,start)
     if sent:
-        try:
-            ack=json.loads(Path(sent).read_text(encoding='utf-8'))
-            sid=ack.get('message_id')
-            require(ack.get('channel')=='chatgpt' and isinstance(sid,str) and sid, 'invalid send receipt')
-            raw=ack.get('status')
-            normalized=raw.lower() if isinstance(raw,str) else ''
-            outcome=('ACCEPTED_REPORTED' if normalized in ('accepted','sent','success') else
-                     'FAILED_REPORTED' if normalized in ('failed','error','rejected','denied') else
-                     'OUTCOME_UNKNOWN')
-            steps['send']=item(outcome,start,reply_id=sid,
-                               id_binding='MATCH' if bound==sid else 'CONFLICT' if bound else 'UNBOUND',
-                               host_status=raw if isinstance(raw,str) else None)
-        except (OSError, ValueError, TypeError, AttributeError):
-            steps['send']=item('INVALID_AUXILIARY_RECEIPT',start)
+        steps['send']=auxiliary(inputs,sent,'send',bound,start)
     elif local_reply:
         steps['send']=item('LOCAL_PUBLISHED',start,reply_id=local_reply.reply_id,
                            id_binding='MATCH' if bound==local_reply.reply_id else 'UNBOUND' if not bound else 'CONFLICT')
@@ -148,10 +170,12 @@ def collect(n, request_id, *, request=None, sent=None, visible=None, local_reply
             require(local_reply.request_id==request_id, 'local visible reply belongs to another request')
             observed=(local_reply.reply_id,local_reply.text,timestamp(local_reply.sent_at))
         else:
+            visible=inputs.message(visible,'aeon','reply')
             observed=message(visible,'aeon',with_timestamp=True)
         vid=observed[0]
-        pairing='HOST_PARENT_MATCH' if local_reply else host_pairing(visible,request_id,expected_room)
-        if pairing=='PARENT_CONFLICT':
+        pairing='HOST_PARENT_MATCH' if local_reply else visible.parent_status(request_id,expected_room)
+        if pairing=='PARENT_CONFLICT' or (prep and 'host_source' in prep and
+                                           (local_reply or pairing!='HOST_PARENT_MATCH')):
             steps['readback']=item('VISIBLE_CONFLICT',start,received,reply_id=vid,request_pairing=pairing)
             return out
         if not bound:
@@ -160,7 +184,7 @@ def collect(n, request_id, *, request=None, sent=None, visible=None, local_reply
             steps['readback']=item('VISIBLE_CONFLICT',start,received,reply_id=vid)
         else:
             try:
-                check=readback(n,SimpleNamespace(reply=visible),observed=observed)
+                check=readback(n,SimpleNamespace(reply=visible),observed=observed if local_reply else visible)
             except ValueError:
                 steps['readback']=item('VISIBLE_CONFLICT',start,received,reply_id=vid)
             else:
@@ -187,10 +211,11 @@ def main():
     p.add_argument('--request-id',required=True)
     p.add_argument('--request')
     p.add_argument('--send-receipt')
+    p.add_argument('--accounting','--accounting-receipt')
     p.add_argument('--visible-reply')
     a=p.parse_args()
     print(json.dumps(snapshot(a.db,a.request_id,request=a.request,sent=a.send_receipt,
-                              visible=a.visible_reply),ensure_ascii=False))
+                              visible=a.visible_reply,accounting=a.accounting),ensure_ascii=False))
 
 
 if __name__=='__main__':

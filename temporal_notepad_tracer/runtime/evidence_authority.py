@@ -13,6 +13,10 @@ PARK = 'Manual wrapper parked unresolved reply for later host readback'
 HOLD = 'Pre-send acknowledgment requires review'
 RECOVERY = 'chatgpt_retrospective_reply_v1'
 RESUME = 'local_host_gate_resume_v1'
+INVALID_TIME = 'INVALID_OPTIONAL_SEND_TIME'
+UNBOUND_PORTABLE = 'PORTABLE_CLOSURE_IDENTITY_UNVERIFIED'
+HISTORICAL_REVISION = 'HISTORICAL_REVISION'
+MISSING_IDENTITY = 'HISTORICAL_CLOSURE_IDENTITY_UNVERIFIED'
 TIME_CONFLICT = 'Conflicting observation timestamps; no criterion adoption'
 
 
@@ -61,12 +65,39 @@ def request(prep):
     return b['id']
 
 
+def validate_source(packet, source):
+    block = packet['context'][0]
+    require(isinstance(source,dict) and
+            set(source)=={'room_id','request_id','body_sha256','source_sha256','raw_sha256'}
+            and (source['room_id'] is None or text(source['room_id']))
+            and block['role']=='user' and source['request_id']==block['id']
+            and text(source['request_id']) and source['body_sha256']==sha(block['content']),
+            'invalid original request binding')
+    for key in ('source_sha256','raw_sha256'):
+        h=source[key]
+        require(text(h) and len(h)==64 and all(c in '0123456789abcdef' for c in h),
+                'invalid source digest')
+
+
+def require_room(prep, arguments):
+    if 'host_source' not in prep:
+        return
+    room = prep['host_source']['room_id']
+    require(text(room) and arguments.get('room_id')==room and
+            arguments.get('direct_parent') in (request(prep), f'{room}~{room}~CalpicoMessage~{request(prep)}'),
+            'unverified original room or parent')
+
+
 def receipt_start(events, prep, start):
     a = start['action']; x = a['arguments']
     require(a['origin'] == 'PARTICIPANT_IMPORTED' and
             same(a['target_preparation_ref'], prep['seq']) and same(a['turn'], prep['turn']),
             'receipt target or origin mismatch')
-    require(isinstance(x, dict) and set(x) == {'request_id','reply_id','body_sha256'}, 'invalid receipt arguments')
+    fields = {'request_id','reply_id','body_sha256'}
+    if 'host_source' in prep:
+        fields.update(('room_id','direct_parent'))
+    require(isinstance(x,dict) and set(x)==fields, 'invalid receipt arguments')
+    require_room(prep,x)
     require(x['request_id'] == request(prep) and text(x['reply_id']), 'receipt request mismatch')
     h = x['body_sha256']
     require(isinstance(h, str) and len(h) == 64 and all(c in '0123456789abcdef' for c in h), 'invalid receipt digest')
@@ -99,6 +130,7 @@ def occurrence_start(events, start):
         h=x.get('body_sha256' if name==RECOVERY else 'released_sha256')
         require(isinstance(h,str) and len(h)==64 and all(c in '0123456789abcdef' for c in h), 'claim digest')
         if name==RECOVERY:
+            require_room(p,x)
             require({'request_id','reply_id','body_sha256','park_ref','room_id','direct_parent'}<=set(x)
                     and text(x['room_id']) and x['direct_parent'] in
                     (request(p),f"{x['room_id']}~{x['room_id']}~CalpicoMessage~{request(p)}"),
@@ -131,8 +163,78 @@ def occurrence_claims(events, reply_id=None):
     return found
 
 
+def _portable_denial_id(events, prep, end):
+    """Recognize only the old adapter's bound denial. Never issue a receipt."""
+    from notepad import decision_binding, decode_json
+    binding = end['evidence_binding']
+    reports = binding['decisions']
+    if (not isinstance(reports, list) or len(reports) != 1
+            or reports[0].get('decision') != UNBOUND_PORTABLE
+            or reports[0].get('status') != 'INSUFFICIENT_EVIDENCE'
+            or end.get('format_version') not in ('0.6.11', '0.6.12', '0.6.13')
+            or not same(end.get('declaration'), {'status':'NO_NEW_DECLARATION', 'value':None})):
+        return None
+    rationale = reports[0]['rationale']
+    if not text(rationale):
+        return None
+    data = decode_json(rationale)
+    if not isinstance(data, dict) or set(data) != {'observed_reply_id'} or not text(data['observed_reply_id']):
+        return None
+    ident = data['observed_reply_id']
+    ident.encode('utf-8')
+    # Re-resolve the first user block at the closure cutoff. Require the
+    # exact reference, source content, provenance and preparation binding.
+    expected = decision_binding(events[:end['seq']-1], prep, [{
+        'decision':UNBOUND_PORTABLE, 'status':'INSUFFICIENT_EVIDENCE',
+        'rationale':rationale,
+        'evidence':[{'event_ref':prep['seq'], 'block_id':request(prep)}]
+    }], end['format_version'])
+    return ident if same(binding, expected) else None
+
+
+def observed_closures(events, reply_id=None):
+    """Return bound finish observations for conflict detection and lookup only.
+
+    A closure can contradict another preparation even if its own receipt
+    names a different reply. It supplies neither a receipt nor a send time.
+    """
+    found = []
+    for seq, end in enumerate(events, 1):
+        if end['kind'] != 'finish':
+            continue
+        diagnostic = 'observed_reply_id' not in end
+        ident = end.get('observed_reply_id')
+        if not diagnostic and (not text(ident) or (reply_id is not None and ident != reply_id)):
+            continue
+        try:
+            ref = end['evidence_binding']['preparation_ref']
+            require(type(ref) is int and 0 < ref < seq and same(end['seq'], seq),
+                    'invalid closure reference')
+            prep = events[ref-1]
+            require(prep['kind'] == 'begin' and same(prep['seq'], ref)
+                    and type(prep['turn']) is int and prep['turn'] > 0
+                    and same(end['turn'], prep['turn']) and isinstance(end['response'], str)
+                    and same(end.get('criterion_projection_ref'),
+                             ref if 'criterion_projection' in prep else None),
+                    'unbound closure')
+            if 'host_source' in prep:
+                validate_source(prep['packet'], prep['host_source'])
+                require(text(prep['host_source']['room_id']), 'unbound closure scope')
+            if diagnostic:
+                ident = _portable_denial_id(events, prep, end)
+                if ident is None or (reply_id is not None and ident != reply_id):
+                    continue
+            found.append({'preparation_ref':ref, 'request_id':request(prep),
+                          'reply_id':ident, 'finish_ref':seq,
+                          **({'diagnostic':UNBOUND_PORTABLE} if diagnostic else {})})
+        except (ValueError, KeyError, TypeError, AttributeError, IndexError, RecursionError):
+            continue
+    return found
+
+
 def competing(events, prep, reply_id):
-    return [c for c in occurrence_claims(events,reply_id)
+    claims = occurrence_claims(events, reply_id) + observed_closures(events, reply_id)
+    return [c for c in claims
             if not same(c['preparation_ref'],prep['seq']) or c['request_id']!=request(prep)]
 
 
@@ -140,11 +242,14 @@ def timing(receipt, supplied=None):
     """Use persisted receipt time consistently. Never promote absent evidence."""
     r=receipt.get('result');y=r['action']['result'] if r else None
     stored=stamp(y.get('host_sent_at')) if isinstance(y,dict) else None
-    supplied=stamp(supplied) if isinstance(supplied,str) else supplied
+    present=supplied is not None
+    supplied=supplied if isinstance(supplied,datetime) and supplied.utcoffset() is not None else stamp(supplied)
+    invalid=receipt.get('invalid_time',False) or (present and supplied is None)
+    usable=receipt['status'] in ('RETURNED','COMPLETE',HISTORICAL_REVISION)
     recorded=receipt.get('time_conflicts',[])
-    conflict=bool(recorded) or stored is not None and supplied is not None and stored!=supplied
-    return {'host_time':None if conflict else stored,'status':'CONFLICT' if conflict else
-            'RECORDED' if stored else 'UNVERIFIED',
+    conflict=bool(recorded) or usable and stored is not None and supplied is not None and stored!=supplied
+    return {'host_time':None if conflict or invalid or not usable else stored,'status':'CONFLICT' if conflict else
+            'RECORDED' if usable and stored and not invalid else 'UNVERIFIED','invalid_time':invalid,
             'stored':stored.isoformat() if stored else None,
             'supplied':supplied.isoformat() if supplied else None,'recorded_conflicts':recorded}
 
@@ -211,6 +316,8 @@ def receipt(events, prep, reply_id=None, body=None):
         require(len(ends) <= 1, 'ambiguous closure')
         end = ends[0] if ends else None;out['closure'] = end
         require(end is None or s['seq'] < end['seq'], 'receipt is retrospective')
+        if end and end['kind']=='finish' and 'observed_reply_id' in end:
+            require(end['observed_reply_id']==x['reply_id'], 'closure reply identity conflict')
         if r is None:
             out['status'] = 'STARTED'
             return out
@@ -225,8 +332,31 @@ def receipt(events, prep, reply_id=None, body=None):
         require('host_sent_at' not in y or stamp(y['host_sent_at']) is not None, 'invalid host timestamp')
         require(s['seq'] < r['seq'] and (end is None or r['seq'] < end['seq']), 'receipt result ordering')
         if end is not None and end['kind'] == 'finish':
+            decisions=end.get('evidence_binding',{}).get('decisions',[])
+            if 'observed_reply_id' not in end:
+                # Preserve explicit historical C1 denials. A receipt cannot
+                # supply the identity its closure said it could not establish.
+                for d in decisions:
+                    if d['status']!='INSUFFICIENT_EVIDENCE':
+                        continue
+                    require(d['decision']!=UNBOUND_PORTABLE, UNBOUND_PORTABLE)
+                    if d['decision']=='Review timing insufficient for revision or renewed support':
+                        require(d['rationale'] not in ('reply identity conflict','NO_BOUND_CLOSED_OCCURRENCE'),
+                                UNBOUND_PORTABLE)
+            out['invalid_time']=any(d['decision']==INVALID_TIME and
+                    d['status']=='INSUFFICIENT_EVIDENCE' and
+                    same(d['evidence'],[{'event_ref':r['seq'],'block_id':None}]) for d in decisions)
             require(sha(end['response']) == x['body_sha256'], 'closure body conflict')
             out['time_conflicts']=recorded_time_conflicts(prep,end,r)
+            if 'observed_reply_id' not in end:
+                # Old portable writers could not install a revision. A
+                # committed revision is separately assessable under the
+                # original review predicate, never a positive ID readback.
+                require(end.get('criterion_identity',{}).get('relation') == 'revise'
+                        and end.get('declaration',{}).get('status') == 'DECLARED',
+                        MISSING_IDENTITY)
+                out.update(status=HISTORICAL_REVISION, reason=MISSING_IDENTITY)
+                return out
             out['status'] = 'COMPLETE'
         else:
             out['status'] = 'RETURNED'
@@ -292,7 +422,51 @@ def selection(prep):
     return prep.get('criterion_selection', {'mode':'LEGACY_UNKNOWN'})
 
 
-def review(events, prep, body=None, observed_time=None, reply_id=None):
+def receipt_order(prep, start, result, closure, host):
+    # Shared by capture and review. Grace is exclusively a coverage measure.
+    dates = [stamp(e.get('time')) for e in (prep,start,result,closure)]
+    if not all(dates) or host is None:
+        return 'MISSING_OR_INCOMPARABLE_RECEIPT_TIME'
+    if not (prep['seq'] < start['seq'] < result['seq'] < closure['seq']):
+        return 'RECEIPT_EVENT_ORDER'
+    if not dates[0] <= host <= dates[1]:
+        return 'SEND_OUTSIDE_PREPARATION_OBSERVATION'
+    if not dates[1] <= dates[2] <= dates[3]:
+        return 'RECEIPT_OR_CLOSURE_CLOCK_ORDER'
+    return None
+
+
+def review_clock(events, prep, result, body, observed_time, reply_id, closing_time):
+    # Only the unique occurrence accepted by receipt() can contribute a clock.
+    # Never supply a missing persisted time from a later readback.
+    rec = receipt(events,prep,reply_id,body)
+    clock = timing(rec,observed_time)
+    if clock['status']=='CONFLICT':
+        return 'CONFLICT','CONFLICTING_HOST_TIMES'
+    end = rec['closure']
+    if end is None and closing_time is not None and rec['status']=='RETURNED':
+        end = {'seq':len(events)+1,'time':closing_time,'kind':'finish'}
+    if (rec['status'] not in ('COMPLETE','RETURNED',HISTORICAL_REVISION) or not end or end['kind']!='finish'
+            or reply_id is None or body is None):
+        return 'UNVERIFIED',rec['reason'] or 'NO_BOUND_CLOSED_OCCURRENCE'
+    if clock['invalid_time']:
+        return 'UNVERIFIED',INVALID_TIME
+    host = clock['host_time']
+    t = stamp(result.get('time'))
+    prior = stamp(prep.get('time'))
+    if not (host and t and prior):
+        return 'UNVERIFIED','MISSING_OR_INCOMPARABLE_TIME'
+    if not t < host:
+        return 'NOT_BEFORE_HOST_SEND','REVIEW_NOT_BEFORE_SEND'
+    if not (prior <= t and prep['seq'] < result['seq'] < rec['start']['seq']):
+        return 'UNVERIFIED','PREPARATION_REVIEW_ORDER'
+    reason = receipt_order(prep,rec['start'],rec['result'],end,host)
+    if reason:
+        return 'UNVERIFIED',reason
+    return 'BEFORE_HOST_SEND_REPORTED',None
+
+
+def review(events, prep, body=None, observed_time=None, reply_id=None, *, closing_time=None):
     """Original review is qualified at the first applicable observation/closure."""
     unknown = {'criterion':None,'relationship':'UNASSESSED'}
     out = {'status':'NOT_RECORDED','reason':None,'start':None,'result':None,
@@ -365,10 +539,7 @@ def review(events, prep, body=None, observed_time=None, reply_id=None):
         if selection(prep)['mode'] in ('RETAINED','CAPTURE_ONLY','LEGACY_UNKNOWN'):
             require(same(y.get('adoption'), {'criterion_identity':identity,'source':y['source'],'basis':y['basis']}),
                     'retained criterion requires explicit current review adoption')
-        t = stamp(r.get('time'));host = stamp(observed_time) if isinstance(observed_time,str) else observed_time
-        timing = ('BEFORE_HOST_SEND_REPORTED' if t < host else 'NOT_BEFORE_HOST_SEND') if t and host else 'UNVERIFIED'
-        if receipt(events,prep,reply_id,body).get('time_conflicts'):
-            timing='CONFLICT'
+        timing,out['timing_reason']=review_clock(events,prep,r,body,observed_time,reply_id,closing_time)
         out.update(status='QUALIFIED' if body is None or body == y['selected_reply'] else 'MISMATCH',
                    causal_status='BEFORE_RECORDED_OBSERVATION',timing=timing,disposition=y['disposition'],
                    proposed=c['proposed'],selected=c['selected'])
@@ -440,12 +611,16 @@ def criterion_provenance(events, anchor):
     if not any(s['action']['target_preparation_ref']==prep['seq'] for s,r in pairs(events[:e['seq']],REVIEW)):
         return {'status':'DECLARATION_RECORDED','event_ref':e['seq'],'semantic_support':'NOT_EVALUATED'}
     rec=receipt(events,prep,body=e['response'])
-    host=timing(rec)['host_time'] if rec['status']=='COMPLETE' else None
-    reply_id=rec['start']['action']['arguments']['reply_id'] if rec['start'] and rec['status']=='COMPLETE' else None
+    # Only the installed revision can use its historical receipt chain.
+    # A later keep still needs a complete, independently identified occurrence.
+    assessable=rec['status'] in ('COMPLETE',HISTORICAL_REVISION)
+    host=timing(rec)['host_time'] if assessable else None
+    reply_id=rec['start']['action']['arguments']['reply_id'] if assessable else None
     v=review(events[:e['seq']],prep,e['response'],host,reply_id)
     failure=correction_dependency_failure(events,prep,v)
-    supported=rec['status']=='COMPLETE' and revision_eligible(v,e['declaration']['value']) and failure is None
+    supported=assessable and revision_eligible(v,e['declaration']['value']) and failure is None
     # A later qualified, exact-text keep is a new current report, not a rewrite.
+    last_keep_issue=None
     for f in events[e['seq']:]:
         if f['kind']!='finish':continue
         p=next(p for p in events if p['kind']=='begin' and same(p['turn'],f['turn']))
@@ -455,10 +630,14 @@ def criterion_provenance(events, anchor):
         h=timing(r)['host_time'] if r['status']=='COMPLETE' else None
         rid=r['start']['action']['arguments']['reply_id'] if r['start'] and r['status']=='COMPLETE' else None
         q=review(events[:f['seq']],p,f['response'],h,rid)
+        if q['disposition']=='keep' and q.get('timing_reason'):
+            last_keep_issue={'finish_ref':f['seq'],'reason':q['timing_reason']}
         if (r['status']=='COMPLETE' and q['status']=='QUALIFIED' and q['disposition']=='keep'
                 and q['selected']['relationship']=='SAME_REPORTED' and q['selected']['criterion']==anchor['value']
                 and q['timing']=='BEFORE_HOST_SEND_REPORTED' and correction_dependency_failure(events,p,q) is None):
             return {'status':'CURRENT_KEEP_REPORTED','event_ref':e['seq'],'support_ref':q['result']['seq'],'semantic_support':'NOT_EVALUATED'}
     return {'status':'REVIEW_QUALIFIED' if supported else 'REVIEW_PROVENANCE_UNRESOLVED',
-            'event_ref':e['seq'],'review_status':v['status'],'reason':v['reason'] or failure,
+            'event_ref':e['seq'],'review_status':v['status'],'reason':v['reason'] or failure or (None if assessable else rec['reason']) or v.get('timing_reason'),
+            **({'review_timing':v['timing']} if v.get('timing_reason') else {}),
+            **({'last_keep_timing_issue':last_keep_issue} if last_keep_issue else {}),
             'semantic_support':'NOT_EVALUATED','requires_current_disposition_when_load_bearing':not supported}
