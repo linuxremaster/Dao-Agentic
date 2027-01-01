@@ -49,7 +49,7 @@ class CaptureWindow(unittest.TestCase):
                                                 {'request_id':f'req{i}','reply_id':rep,'body_sha256':h})
                     n.import_action_result(start,'RETURNED',{'message_id':rep,'body_sha256':h,
                                                            'host_sent_at':stamp(i*20+5)})
-                    n.finish(p['turn'],body)
+                    n.finish(p['turn'],body,_observed_reply_id=rep)
                 at(82);p=n.begin(block(4));prep=n.history()[-1]['seq']
                 from evidence_authority import PARK
                 at(83);n.abort(p['turn'],PARK);park=n.history()[-1]['seq']
@@ -263,7 +263,7 @@ class CaptureWindow(unittest.TestCase):
                 at(110);h=sha('actual reply')
                 r=n.import_action_start(prep,NAME,dict(request_id='req1',reply_id='rep1',body_sha256=h))
                 n.import_action_result(r,'RETURNED',dict(message_id='rep1',body_sha256=h,host_sent_at=stamp(25)))
-                n.finish(p['turn'],'actual reply')
+                n.finish(p['turn'],'actual reply',_observed_reply_id='rep1')
                 at(111);n.begin([{'id':'req2','role':'user','content':'still pending'}])
             rows=[row(1),row(2)]
             m=[dict(id='req1',author='user',at=stamp(20),parent=None),

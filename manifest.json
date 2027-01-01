@@ -53,37 +53,37 @@
       "role": "primary project for operational work, development and chat",
       "status": "CURRENT PROJECT / ACTIVE DEVELOPMENT AND ORDINARY USE",
       "version": "0.6.13",
-      "package_revision": "c3-repairs-138-r3",
+      "package_revision": "c3-repairs-140-c4",
       "capture_revision": 3,
       "executable": "temporal_notepad_tracer/runtime/notepad.py",
-      "executable_sha256": "36783271d813edc29bf947a957667115a8e97cc597db1ce225fdf789000d8846",
+      "executable_sha256": "cf0460ac49527ecde3847f87943437e4e5a8c27cd94fb81be1cd60a954869a5e",
       "kernel": "temporal_notepad_tracer/runtime/DAO_ENVIRONMENT_PLUS_NOTEPAD.md",
       "kernel_sha256": "b0cf08e3c114baaf0d45c1365b6d82ab33abc872a65cac8b39b496343598d9d4",
       "offline_installation": {
-        "version": "c3-repairs-138-r3",
+        "version": "c3-repairs-140-c4",
         "installer": "temporal_notepad_tracer/install.py",
         "instructions": "temporal_notepad_tracer/START_HERE.md",
         "launcher_mode": "100755",
-        "payload_git_tree": "6edcf77e978922803f0275acab90a528936f6c69",
-        "bundle_inventory_sha256": "4c4928e263ba015671523f39abb475c7e5d04c9f4afa82c5728f6683272fb341",
-        "runtime_inventory_sha256": "72e479320ae8ffafe389b5fbef47864ccebe56a2d335b5fd5506ec7e44aecba8",
-        "standalone_archive": "Temporal-Notepad-Tracer-c3-repairs-138-r3.zip",
-        "standalone_archive_sha256": "323f126d1e6012a5ce14020dab976168eeab83676d1958c296c9181d382aa438"
+        "payload_git_tree": "86310db30426a674d7ca88436060ce5ca2e13919",
+        "bundle_inventory_sha256": "247c4d28c3b9e6efd14ea89100c7d9b7d61046c967cfd299959967a1a8d0f677",
+        "runtime_inventory_sha256": "f46a894232b5137ece2623dddc39a8567b74d4ea040eecc7e2c66f5d855ba2be",
+        "standalone_archive": "Temporal-Notepad-Tracer-c3-repairs-140-c4.zip",
+        "standalone_archive_sha256": "99c0cf41cc5629f23a4fce69a95e0f66d0c6cb8d64408fc2453044e1b8a91bec"
       },
       "dependencies": "temporal_notepad_tracer/DEPENDENCIES.md",
-      "verification": "temporal_notepad_tracer/verification/C3_REPAIRS_R3.md",
+      "verification": "temporal_notepad_tracer/verification/C3_REPAIRS_C4.md",
       "source": "temporal_notepad_tracer",
-      "baseline": "consolidation-20261229-c3",
-      "scope": "Accepted C3 repairs R3. Receipt qualification, exact preparation binding, historical draft recovery and evidence checks at revision adoption. Existing workspaces remain in place.",
-      "baseline_payload_git_tree": "ccfcecc6bfbfc0639f36f8f3469b183b9ce1417a",
-      "publication_date": "2026-12-30",
+      "baseline": "c3-repairs-138-r3",
+      "scope": "C3 repairs C4. Bind observed replies across preparations, preserve capture under uncertain timing, and retain package identity and controls through backup and restore. Existing installations and mandatory review settings remain unchanged.",
+      "baseline_payload_git_tree": "6edcf77e978922803f0275acab90a528936f6c69",
+      "publication_date": "2026-12-31",
       "source_delta": {
-        "path": "temporal_notepad_tracer/verification/CONSOLIDATION_C3_TO_REPAIRS_R3.patch",
-        "sha256": "fa7b79729061a472729c5273ccfd65cea061dabcea0571e986fc128c1cd299be",
-        "predecessor_git_tree": "ccfcecc6bfbfc0639f36f8f3469b183b9ce1417a",
+        "path": "temporal_notepad_tracer/verification/C3_REPAIRS_R3_TO_C4.patch",
+        "sha256": "a8eb1af17ff10493cb50766d74e5302a488065b1ca5a428dc9e52ce7f117e610",
+        "predecessor_git_tree": "6edcf77e978922803f0275acab90a528936f6c69",
         "forward_reverse_verified": true
       },
-      "predecessor_commit": "552b5a260ad2dd96033997c2495ba6f68ff6f504"
+      "predecessor_commit": "4a02db7f441ba019b1d2b53d6a79a32f84cef96e"
     },
     "observed_history_reconciliation": {
       "revision": "observed-history-reconciliation-20261223-r1",
@@ -101,7 +101,7 @@
     "baseline_tree": "9e43a5f0e224c8ea6ae5785019132fe0e9c48d5d"
   },
   "distribution": {
-    "shared": "C3 repairs R3 operational source, owner artifacts, portable ZIP, verification and reversible source patch. Preserve Consolidation C3, R1 C3 and R2/R5a C2 archives and the pinned r11, r10 and r9 downloads.",
+    "shared": "C3 repairs C4 operational source, owner artifacts, portable ZIP, verification and reversible source patch. Preserve R3, Consolidation C3, R1 C3 and R2/R5a C2 archives and the pinned r11, r10 and r9 downloads.",
     "private_only": "optional retrieval_live extension and its corpus/provenance, private experiments, and private predecessor archive contents; never copied into public; detailed private review and coordination records",
     "repository_variant": "public",
     "root_entries": [
@@ -115,6 +115,7 @@
       "Temporal-Notepad-Tracer-R1-C3-20261227.zip",
       "Temporal-Notepad-Tracer-R2-R5a-C2-20261228.zip",
       "Temporal-Notepad-Tracer-c3-repairs-138-r3.zip",
+      "Temporal-Notepad-Tracer-c3-repairs-140-c4.zip",
       "Temporal-Notepad-Tracer-consolidation-20261229-c3.zip",
       "archive",
       "index.md",
@@ -272,6 +273,44 @@
         "forward_reverse_verified": true
       },
       "source_commit": "552b5a260ad2dd96033997c2495ba6f68ff6f504"
+    },
+    "c3_repairs_r3": {
+      "name": "temporal_notepad_tracer/README.md",
+      "role": "primary project for operational work, development and chat",
+      "status": "PRESERVED RELEASE / EXACT RECOVERY",
+      "version": "0.6.13",
+      "package_revision": "c3-repairs-138-r3",
+      "capture_revision": 3,
+      "executable": "temporal_notepad_tracer/runtime/notepad.py",
+      "executable_sha256": "36783271d813edc29bf947a957667115a8e97cc597db1ce225fdf789000d8846",
+      "kernel": "temporal_notepad_tracer/runtime/DAO_ENVIRONMENT_PLUS_NOTEPAD.md",
+      "kernel_sha256": "b0cf08e3c114baaf0d45c1365b6d82ab33abc872a65cac8b39b496343598d9d4",
+      "offline_installation": {
+        "version": "c3-repairs-138-r3",
+        "installer": "temporal_notepad_tracer/install.py",
+        "instructions": "temporal_notepad_tracer/START_HERE.md",
+        "launcher_mode": "100755",
+        "payload_git_tree": "6edcf77e978922803f0275acab90a528936f6c69",
+        "bundle_inventory_sha256": "4c4928e263ba015671523f39abb475c7e5d04c9f4afa82c5728f6683272fb341",
+        "runtime_inventory_sha256": "72e479320ae8ffafe389b5fbef47864ccebe56a2d335b5fd5506ec7e44aecba8",
+        "standalone_archive": "Temporal-Notepad-Tracer-c3-repairs-138-r3.zip",
+        "standalone_archive_sha256": "323f126d1e6012a5ce14020dab976168eeab83676d1958c296c9181d382aa438"
+      },
+      "dependencies": "temporal_notepad_tracer/DEPENDENCIES.md",
+      "verification": "temporal_notepad_tracer/verification/C3_REPAIRS_R3.md",
+      "source": "temporal_notepad_tracer",
+      "baseline": "consolidation-20261229-c3",
+      "scope": "Accepted C3 repairs R3. Receipt qualification, exact preparation binding, historical draft recovery and evidence checks at revision adoption. Existing workspaces remain in place.",
+      "baseline_payload_git_tree": "ccfcecc6bfbfc0639f36f8f3469b183b9ce1417a",
+      "publication_date": "2026-12-30",
+      "source_delta": {
+        "path": "temporal_notepad_tracer/verification/CONSOLIDATION_C3_TO_REPAIRS_R3.patch",
+        "sha256": "fa7b79729061a472729c5273ccfd65cea061dabcea0571e986fc128c1cd299be",
+        "predecessor_git_tree": "ccfcecc6bfbfc0639f36f8f3469b183b9ce1417a",
+        "forward_reverse_verified": true
+      },
+      "predecessor_commit": "552b5a260ad2dd96033997c2495ba6f68ff6f504",
+      "source_commit": "4a02db7f441ba019b1d2b53d6a79a32f84cef96e"
     }
   }
 }

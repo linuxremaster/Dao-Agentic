@@ -18,12 +18,13 @@ import zipfile
 from datetime import datetime, timezone
 
 ROOT = Path(__file__).resolve().parent
-REVISION = 'c3-repairs-138-r3'
+REVISION = 'c3-repairs-140-c4'
 R11_BUNDLE = 'f5466331134f38ddf42a5d07847f23531efeef206654d7b201b9970fa19e8d8a'
 R11_RUNTIME = '1397afc78e2d5b80376f935669cf14b332d7bafa8730b1a32a246879ad17842a'
-PIN = '72e479320ae8ffafe389b5fbef47864ccebe56a2d335b5fd5506ec7e44aecba8'
+PIN = 'f46a894232b5137ece2623dddc39a8567b74d4ea040eecc7e2c66f5d855ba2be'
 INVENTORY = 'BUNDLE_SHA256SUMS.txt'
-BASE = ('R1_CANDIDATE.md', 'test_r1_authority.py', 'test_r1_corrections.py', 'test_r1_c2_review.py', 'runtime', 'seed', 'history', 'install.py', 'START_HERE.md', 'LICENSE',
+BASE = ('R1_CANDIDATE.md', 'test_repair140.py', 'test_140_controls.py', 'test_140_c2.py',
+        'test_140_c3.py', 'test_140_c4.py', 'test_r1_authority.py', 'test_r1_corrections.py', 'test_r1_c2_review.py', 'runtime', 'seed', 'history', 'install.py', 'START_HERE.md', 'LICENSE',
         'tracer', 'chat_feedback.py', 'codex_feedback_hook.py', 'CODEX_HOOKS.md',
         'codex-hooks.example.json', 'policy', 'AUDIT.md', 'owned_chat_hooks.py',
         'OWNED_CHAT_HOOKS.md', 'test_owned_chat_hooks.py',

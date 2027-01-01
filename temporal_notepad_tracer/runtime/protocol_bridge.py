@@ -1,5 +1,6 @@
 """Explicit chat feedback using the existing Tracer event stream."""
 import argparse
+import inspect
 from datetime import datetime
 import hashlib
 import json
@@ -13,6 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'runtime'))
 from notepad import ACTIVE_GATE, KEEP, Notepad, projection_source, projection_ref, select_correction, same_record
 import evidence_authority as authority
+from observations import Inputs, Message, check_reply
 
 NAME = 'chatgpt_visible_reply'
 PROPOSAL = 'dot_criterion_proposal_v1'
@@ -50,16 +52,9 @@ def generation_instruction(packet, criterion, continuation):
 
 
 def message(path, author, *, with_timestamp=False):
-    raw = sys.stdin.buffer.read() if path == '-' else Path(path).read_bytes()
-    m = json.loads(raw)
-    if isinstance(m, dict) and isinstance(m.get('message'), dict):
-        m = m['message']
-    require(isinstance(m, dict) and m.get('channel') == 'chatgpt'
-            and m.get('author') == author and isinstance(m.get('message_id'), str)
-            and bool(m['message_id']) and isinstance(m.get('content'), dict)
-            and isinstance(m['content'].get('text'), str), 'expected a ChatGPT message readback')
-    pair = m['message_id'], m['content']['text']
-    return (*pair, timestamp(m.get('sent_at'))) if with_timestamp else pair
+    obs = Inputs().message(path,author)
+    pair = obs.ident, obs.body
+    return (*pair,timestamp(obs.sent_at)) if with_timestamp else pair
 
 
 def timestamp(value):
@@ -91,10 +86,16 @@ def backup(source, dest):
 
 
 def begin(n, args):
-    ident, body = message(args.request, 'user')
+    inputs = Inputs(n.source_path)
+    original = inputs.message(args.request,'user','request')
+    ident, body = original.ident, original.body
+    scoped = original.room or original.envelope or getattr(args,'manual_scope',False)
     blocks = [{'id': ident, 'role': 'user', 'content': body}]
     for path in getattr(args, 'context_request', []):
-        source_id, text = message(path, 'user')
+        context = inputs.message(path,'user','context')
+        require(not original.room or not context.room or context.room==original.room,
+                'context room differs from request')
+        source_id, text = context.ident, context.body
         blocks.append({'id': source_id, 'role': 'user', 'content': text})
     if args.recover is not None:
         event = n.event(args.recover)
@@ -110,11 +111,13 @@ def begin(n, args):
     return n.begin(blocks, KEEP if continued is not None or getattr(args, 'capture_only', False) else args.criterion, feedback=False,
                    continue_criterion_ref=continued, revise_criterion_ref=getattr(args, 'revise_criterion_ref', None),
                    selection_mode='CAPTURE_ONLY' if getattr(args, 'capture_only', False) else None,
+                   host_source=original.binding() if scoped else None,
                    projection_sources=refs, bridge_request_id=ident, correction_card=select_correction(
                        getattr(args, 'correction_catalog', None), getattr(args, 'correction_key', None)))
 
 
 def preparation(n, turn, request_id=None, pending=False):
+    require(type(turn) is int and turn>0, 'invalid turn')
     if pending:
         state = n.state()
         require(state['pending'] and state['turn'] == turn, 'no matching pending turn')
@@ -221,7 +224,7 @@ def review_readback(n, prep, body, observed_time, reply_id=None):
     unknown = {'criterion':None,'relationship':'UNASSESSED'}
     qualified = v['status']=='QUALIFIED'
     return {'criterion_review':'MATCH' if qualified else v['status'],
-            'review_timing':v['timing'], 'review_causal_status':v['causal_status'],
+            'review_timing':v['timing'],'review_timing_reason':v.get('timing_reason'), 'review_causal_status':v['causal_status'],
             'review_ref':v['result']['seq'] if v['result'] else None,
             'applied_criterion':v['selected'] if qualified else unknown,
             'proposed_criterion':v['proposed'], 'review_disposition':v['disposition'],
@@ -230,10 +233,10 @@ def review_readback(n, prep, body, observed_time, reply_id=None):
             'semantic_support':'NOT_EVALUATED'}
 
 
-def criterion_close(n, prep, body, observed_time, reply_id=None, *, events=None):
+def criterion_close(n, prep, body, observed_time, reply_id=None, *, events=None, closing_time=None):
     if events is None:
         events = n.history()
-    v = authority.review(events, prep, body, observed_time, reply_id)
+    v = authority.review(events, prep, body, observed_time, reply_id, closing_time=closing_time)
     if v['status']=='NOT_RECORDED':
         return KEEP, [], 'NOT_RECORDED'
     refs=[{'event_ref':e['seq'],'block_id':None} for e in (v['start'],v['result']) if e]
@@ -244,6 +247,10 @@ def criterion_close(n, prep, body, observed_time, reply_id=None, *, events=None)
     result=v['result']['action']['result']
     if result['source'] not in refs:refs.append(result['source'])
     revise=authority.revision_eligible(v)
+    if v['disposition'] in ('revise','keep') and v.get('timing_reason'):
+        return KEEP,[{'decision':'Review timing insufficient for revision or renewed support',
+                      'rationale':v['timing_reason'],'evidence':refs,
+                      'status':'INSUFFICIENT_EVIDENCE'}],'MATCH'
     if revise:
         failure=authority.correction_dependency_failure(events,prep,v)
         if failure:
@@ -263,7 +270,8 @@ def bindings(events):
 
 
 def finish(n, args):
-    ident, body, host_time = message(args.reply, 'aeon', with_timestamp=True)
+    obs = Inputs(getattr(n,'source_path',getattr(args,'db',None))).message(args.reply,'aeon','reply')
+    ident, body, host_time = message(obs,'aeon',with_timestamp=True)
     try:
         events=n.history();n._replay(events)
     except (ValueError, KeyError, TypeError, AttributeError, IndexError, sqlite3.Error) as exc:
@@ -272,26 +280,41 @@ def finish(n, args):
         return {'status':'INVALID_LEDGER','ledger_integrity':'INVALID','reason':str(exc),
                 'host_evidence':{'reply_id':ident,'text':body,'sha256':sha(body)},
                 'semantic_mutation':'NONE'}
+    require(isinstance(args.request_id,str) and args.request_id.strip(), 'invalid request ID')
     prep=preparation(n,args.turn,args.request_id)
+    check_reply(prep,obs)
     ended=authority.closures(events,prep)
     require(not ended or (len(ended)==1 and ended[0]['kind']=='finish' and ended[0]['response']==body), 'conflicting or aborted closure')
     note=getattr(args,'next_inference_note',None)
     if getattr(args,'_strict_note_conflicts',False):
         require(not ended or note is None or ended[0].get('next_inference_note')==note, 'note conflicts with recorded closure')
+    portable=getattr(args,'_capture_only',False)
+    legacy=portable and not {'_observed_reply_id','_resolve_declaration'} <= set(inspect.signature(n.finish).parameters)
     rec=authority.receipt(events,prep,ident,body)
-    if rec['status']=='ABSENT' and not ended:
-        start=n.import_action_start(prep['seq'],NAME,{'request_id':args.request_id,'reply_id':ident,'body_sha256':sha(body)})
+    fresh = rec['status']=='ABSENT' and not ended
+    if fresh:
+        occurrence={'request_id':args.request_id,'reply_id':ident,'body_sha256':sha(body)}
+        if 'host_source' in prep:
+            occurrence.update(room_id=obs.room,direct_parent=obs.parent)
+        start=n.import_action_start(prep['seq'],NAME,occurrence)
         rec=authority.receipt(n.history(),prep,ident,body)
     if rec['status']=='STARTED' and not ended:
         result={'message_id':ident,'body_sha256':sha(body)}
-        if host_time is not None:result['host_sent_at']=host_time.isoformat()
+        # A recovered orphan start does not attest the send clock supplied on retry.
+        if fresh and not legacy and host_time is not None:
+            result['host_sent_at']=host_time.isoformat()
         n.import_action_result(rec['start']['seq'],'RETURNED',result)
     # Conflicting receipts get no credit, but do not suppress the observed body.
-    def resolve(events, target):
+    def resolve(events, target, closing_time=None):
         rec=authority.receipt(events,target,ident,body)
-        clock=authority.timing(rec,host_time)
-        current,decisions,_=criterion_close(n,target,body,clock['host_time'],ident,events=events)
-        if rec['status']!='RETURNED' or clock['status']=='CONFLICT':
+        clock=authority.timing(rec,obs.sent_at)
+        current,decisions,_=criterion_close(n,target,body,obs.sent_at,ident,events=events,closing_time=closing_time)
+        if clock['invalid_time'] and rec['status']=='RETURNED':
+            decisions.append({'decision':authority.INVALID_TIME,
+                              'rationale':'Visible reply supplied an unusable send clock',
+                              'evidence':[{'event_ref':rec['result']['seq'],'block_id':None}],
+                              'status':'INSUFFICIENT_EVIDENCE'})
+        if portable or rec['status']!='RETURNED' or clock['status']!='RECORDED':
             current=KEEP
         if clock['status']=='CONFLICT':
             decisions.append({'decision':authority.TIME_CONFLICT,
@@ -302,32 +325,44 @@ def finish(n, args):
         return current, decisions, ref
 
     if not ended:
-        if getattr(args,'_capture_only',False):
-            # The portable adapter can use an older core and never adopts.
-            _,decisions,_=resolve(n.history(),prep)
-            n.finish(args.turn,body,decisions=decisions,next_inference_note=note)
+        if legacy:
+            # No locked identity field on this core. Preserve the observation
+            # as a diagnostic only. Never infer a binding from identical text.
+            denial={'decision':authority.UNBOUND_PORTABLE,
+                    'rationale':json.dumps({'observed_reply_id':ident},ensure_ascii=True),
+                    'evidence':[{'event_ref':prep['seq'],'block_id':args.request_id}],
+                    'status':'INSUFFICIENT_EVIDENCE'}
+            n.finish(args.turn,body,decisions=[denial],next_inference_note=note)
         else:
             n.finish(args.turn,body,target_ref=prep['seq'],next_inference_note=note,
-                     _resolve_declaration=resolve)
-    return readback(n,args,observed=(ident,body,host_time),expected=(prep['seq'],args.request_id))
+                     _resolve_declaration=resolve, _observed_reply_id=ident)
+    return readback(n,args,observed=obs,expected=(prep['seq'],args.request_id))
 
 
 def readback(n, args, observed=None, expected=None):
-    ident,body,host_time=observed if observed is not None else message(args.reply,'aeon',with_timestamp=True)
+    source = Inputs().message(args.reply,'aeon') if observed is None else observed
+    obs = source if isinstance(source, Message) else None
+    ident,body,host_time = message(obs,'aeon',with_timestamp=True) if obs else source
     events=n.history()
     try:n._replay(events)
     except (ValueError,KeyError,TypeError,AttributeError,IndexError) as exc:
         return {'reply_id':ident,'status':'INVALID_LEDGER','ledger_integrity':'INVALID','reason':str(exc)}
     candidates=[]
+    observed_ids=authority.observed_closures(events,ident)
+    denials=[c['finish_ref'] for c in observed_ids if c.get('diagnostic')==authority.UNBOUND_PORTABLE]
+    diagnostic={'portable_denial_refs':denials} if denials else {}
     if expected:
         ref,request_id=expected
         prep=events[ref-1]
         require(prep['kind']=='begin' and authority.request(prep)==request_id, 'readback target conflict')
         candidates=[(prep,authority.receipt(events,prep,ident,body))]
     if not expected:
-        refs=sorted({c['preparation_ref'] for c in authority.occurrence_claims(events,ident)
-                     if c['start']['action']['name']==NAME})
-        for ref in refs:
+        # Keep both candidates when an observed closure contradicts
+        # another receipt. Never infer ownership from lookup order or time.
+        refs={c['preparation_ref'] for c in authority.occurrence_claims(events,ident)
+              if c['start']['action']['name']==NAME}
+        refs.update(c['preparation_ref'] for c in observed_ids)
+        for ref in sorted(refs):
             prep=events[ref-1]
             candidates.append((prep,authority.receipt(events,prep,ident,body)))
     if len(candidates)!=1:
@@ -336,19 +371,33 @@ def readback(n, args, observed=None, expected=None):
                    if isinstance(s['action']['arguments'],dict)
                    and s['action']['arguments'].get('reply_id')==ident
                    and s['seq'] not in {c['start']['seq'] for c in authority.occurrence_claims(events,ident)}]
-        return {'reply_id':ident,'status':'NO_BOUND_RECORD' if not candidates else 'AMBIGUOUS',
+        return {**diagnostic,'reply_id':ident,'status':'NO_BOUND_RECORD' if not candidates else 'AMBIGUOUS',
                 'ledger_integrity':'VALID','receipt_status':'INVALID' if not candidates and malformed else 'UNVERIFIED',
-                'malformed_receipt_refs':malformed,'candidate_preparation_refs':[p['seq'] for p,r in candidates]}
+                'malformed_receipt_refs':malformed,'candidate_preparation_refs':[p['seq'] for p,r in candidates],
+                **({'candidate_finish_refs':[r['closure']['seq'] for _,r in candidates
+                                            if r['closure'] and r['closure']['kind']=='finish']} if candidates else {})}
     prep,rec=candidates[0]
-    common={'reply_id':ident,'request_id':authority.request(prep),'preparation_ref':prep['seq'],
+    if obs is not None:
+        check_reply(prep,obs)
+    else:
+        require('host_source' not in prep,'scoped readback requires original envelope')
+    common={**diagnostic,'reply_id':ident,'request_id':authority.request(prep),'preparation_ref':prep['seq'],
             'finish_event':rec['closure']['seq'] if rec['closure'] and rec['closure']['kind']=='finish' else None,
             'ledger_integrity':'VALID'}
     if rec['status']!='COMPLETE':
+        # A historical clock dispute is still inspectable without assigning
+        # the old closure to the ID asserted by its receipt.
+        if rec['time_conflicts']:
+            common.update(review_timing='CONFLICT', timestamp_status='CONFLICT',
+                          timestamp_evidence={'recorded_conflicts':rec['time_conflicts']})
         return {**common,'status':'CAPTURED_UNVERIFIED' if common['finish_event'] else 'INCOMPLETE',
                 'receipt_status':rec['status'],'receipt_failure':rec['reason']}
-    clock=authority.timing(rec,host_time)
-    review=review_readback(n,prep,body,clock['host_time'],ident)
-    if clock['status']=='CONFLICT':review.update(criterion_review='CONFLICT',review_timing='CONFLICT')
+    supplied=obs.sent_at if obs else host_time
+    clock=authority.timing(rec,supplied)
+    review=review_readback(n,prep,body,supplied,ident)
+    if clock['invalid_time']:
+        review.update(review_timing='UNVERIFIED',review_timing_reason=authority.INVALID_TIME)
+    if clock['status']=='CONFLICT':review.update(criterion_review='CONFLICT',review_timing='CONFLICT',review_timing_reason='CONFLICTING_HOST_TIMES')
     return {**common,'status':'CAPTURED_UNVERIFIED' if clock['status']=='CONFLICT' else 'MATCH',
             'receipt_status':'COMPLETE','body_match':'MATCH','timestamp_status':clock['status'],
             'timestamp_evidence':{k:clock[k] for k in ('stored','supplied','recorded_conflicts')},**review}

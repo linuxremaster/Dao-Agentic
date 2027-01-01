@@ -125,3 +125,22 @@ A missing or unreadable ledger returns unknowns, not zero captured.
 For a different ledger, set `TRACER_DB=/path/to/ledger.sqlite` before invoking
 `./tracer`. The JSON report contains IDs and labels, not transcript text;
 keep account-specific reports private.
+
+## Optional reports
+
+Supply `--send-receipt` with an object like
+`{"channel":"chatgpt","message_id":"r","status":"sent"}`.
+The optional `--accounting` (alias `--accounting-receipt`) accepts
+`{"channel":"chatgpt","message_id":"r","usage":{"total_tokens":7}}`.
+Usage must pass the existing provider usage validator and match the complete
+receipt to earn ADAPTER_REPORTED. Send status and ID binding remain separate.
+INVALID_AUXILIARY_RECEIPT and INVALID_ACCOUNTING withhold the respective
+report. Neither report can supply visible text, pairing or a send clock.
+The collector checks supplied files without changing them or the ledger.
+
+If a send or usage report supplies `room_id` or `request_id`, each field
+must agree with the bound receipt. An explicit contradiction yields
+UNVERIFIED with CONFLICT. An unestablished room yields UNVERIFIED with
+UNBOUND. Invalid field types fail validation. Check each report separately.
+A rejected report cannot remove a verified reply or the other report's
+independent credit. Minimal reports still work without these optional fields.

@@ -21,13 +21,7 @@ def require(condition, reason):
 
 
 def message(path, author):
-    raw = sys.stdin.buffer.read() if path == '-' else Path(path).read_bytes()
-    m = json.loads(raw)
-    require(isinstance(m, dict) and m.get('channel') == 'chatgpt'
-            and m.get('author') == author and isinstance(m.get('message_id'), str)
-            and bool(m['message_id']) and isinstance(m.get('content'), dict)
-            and isinstance(m['content'].get('text'), str), 'expected a ChatGPT message readback')
-    return m['message_id'], m['content']['text']
+    return _primary().message(path,author)
 
 
 def sha(text):
@@ -51,7 +45,8 @@ def backup(source, dest):
 
 
 def begin(n, args):
-    ident, body = message(args.request, 'user')
+    obs = _primary().Inputs(getattr(n,'source_path',getattr(args,'db',None))).message(args.request,'user')
+    ident, body = obs.ident,obs.body
     blocks = [{'id': ident, 'role': 'user', 'content': body}]
     events = n.history()
     require(not any(e['kind'] == 'begin' and e['packet']['context']
@@ -73,6 +68,11 @@ def begin(n, args):
     import inspect
     selection=({'selection_mode':'CAPTURE_ONLY'} if getattr(args,'capture_only',False)
                and 'selection_mode' in inspect.signature(n.begin).parameters else {})
+    if obs.room or obs.envelope:
+        require('host_source' in inspect.signature(n.begin).parameters,'selected runtime cannot bind a room')
+        selection['host_source']=obs.binding()
+    if 'bridge_request_id' in inspect.signature(n.begin).parameters:
+        selection['bridge_request_id']=ident
     return n.begin(blocks, KEEP if continued is not None or getattr(args, 'capture_only', False) else args.criterion, feedback=False,
                    cycles=args.recover_sequence, continue_criterion_ref=continued,
                    revise_criterion_ref=getattr(args, 'revise_criterion_ref', None), projection_sources=refs,

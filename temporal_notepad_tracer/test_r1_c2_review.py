@@ -1,4 +1,5 @@
 """Three c2 re-review routes, including legacy conflict records and clean recovery."""
+from datetime import datetime, timezone
 import json
 import unittest
 from types import SimpleNamespace as NS
@@ -57,7 +58,7 @@ class C2Review(unittest.TestCase):
                 p=self.n.begin([{'id':'q3','role':'user','content':'New evidence can resolve current use'}],continue_criterion_ref=7)
                 self.assertEqual(p['criterion_projection']['criterion_provenance']['status'],'REVIEW_PROVENANCE_UNRESOLVED')
                 self.assertEqual(raw,[self.n.raw_event(i+1) for i in range(len(raw))])
-                self.keep('q3');self.envelope('r3',LATE)
+                self.keep('q3');self.envelope('r3',datetime.now(timezone.utc).isoformat())
                 finish(self.n,NS(reply=self.reply,turn=3,request_id='q3',next_inference_note=None))
                 self.assertEqual(self.n.state()['criterion_provenance']['status'],'CURRENT_KEEP_REPORTED')
                 # A source-supported independent new report does not rewrite the disputed occurrence.
@@ -69,7 +70,7 @@ class C2Review(unittest.TestCase):
                        basis='New current requirement',disposition='revise',revised_criterion='Physical approval required',
                        proposed_criterion='Written approval required',proposed_relationship='same',
                        selected_criterion='Physical approval required',selected_relationship='different'))
-                self.envelope('r4',LATE)
+                self.envelope('r4',datetime.now(timezone.utc).isoformat())
                 finish(self.n,NS(reply=self.reply,turn=4,request_id='q4',next_inference_note=None))
                 self.assertEqual(self.n.state()['active_criterion_identity']['revision'],3)
                 self.n.begin([{'id':'q5','role':'user','content':'Release criterion'}],None)
@@ -170,7 +171,8 @@ class CorrectionAdoption(unittest.TestCase):
     def setUp(self):
         fixture.R1.setUp(self)
         self.body = 'Publish now'
-        self.envelope('r', LATE)
+        self.send_times = {}
+        self.envelope('r', datetime.now(timezone.utc).isoformat())
         self.assertEqual(finish(self.n, self.args)['finish_event'], 5)
         self.n.begin([dict(id='q2', role='user', content='Require written approval.')],
                      continue_criterion_ref=2)
@@ -206,7 +208,9 @@ class CorrectionAdoption(unittest.TestCase):
             selected_criterion=self.revised, selected_relationship='same' if keep else 'different'))
 
     def close_turn(self, turn):
-        self.envelope(f'r{turn}', LATE)
+        if turn not in self.send_times:
+            self.send_times[turn]=datetime.now(timezone.utc).isoformat()
+        self.envelope(f'r{turn}', self.send_times[turn])
         args = NS(turn=turn, request_id=f'q{turn}', reply=self.reply, next_inference_note=None)
         result = finish(self.n, args)
         self.assertEqual((result['status'],result['receipt_status']), ('MATCH','COMPLETE'))

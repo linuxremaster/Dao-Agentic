@@ -1,4 +1,5 @@
 """Counterexamples from independent c1 review, with preserved positive controls."""
+from datetime import datetime, timezone
 import json
 import sqlite3
 import subprocess
@@ -31,14 +32,20 @@ class Corrections(unittest.TestCase):
     def test_timing_resolved_before_adoption(self):
         base=self.n.db.serialize()
         for stored,supplied,revision,status,timing in [
-                ('fresh',LATE,2,'MATCH','BEFORE_HOST_SEND_REPORTED'),
-                (LATE,LATE,2,'MATCH','BEFORE_HOST_SEND_REPORTED'),
+                ('fresh','now',2,'MATCH','BEFORE_HOST_SEND_REPORTED'),
+                ('fresh',LATE,1,'MATCH','UNVERIFIED'),
+                ('now','now',2,'MATCH','BEFORE_HOST_SEND_REPORTED'),
+                (LATE,LATE,1,'MATCH','UNVERIFIED'),
                 (EARLY,LATE,1,'CAPTURED_UNVERIFIED','CONFLICT'),
                 (None,LATE,1,'MATCH','UNVERIFIED'),
-                (LATE,None,2,'MATCH','BEFORE_HOST_SEND_REPORTED'),
+                ('now',None,2,'MATCH','BEFORE_HOST_SEND_REPORTED'),
+                (LATE,None,1,'MATCH','UNVERIFIED'),
                 (EARLY,EARLY,1,'MATCH','NOT_BEFORE_HOST_SEND')]:
             with self.subTest(stored=stored,supplied=supplied):
                 self.n.db.deserialize(base);self.imported_review()
+                instant=datetime.now(timezone.utc).isoformat()
+                if stored=='now':stored=instant
+                if supplied=='now':supplied=instant
                 if stored!='fresh':self.returned_receipt(stored)
                 envelope=json.loads(self.reply.read_text());envelope.pop('sent_at',None)
                 if supplied is not None:envelope['sent_at']=supplied
@@ -77,7 +84,7 @@ class Corrections(unittest.TestCase):
             def change(x,y):
                 if defect=='different_revision':y['revised_criterion']='Other criterion'
                 if defect=='same_relationship':y['comparison']['selected']['relationship']='SAME_REPORTED'
-            self.imported_review(change=change);self.returned_receipt(LATE)
+            self.imported_review(change=change);self.returned_receipt(datetime.now(timezone.utc).isoformat())
             self.n.finish(1,self.body,'Written approval required',revise_criterion_ref=2)
             expected='REVIEW_QUALIFIED' if defect=='none' else 'REVIEW_PROVENANCE_UNRESOLVED'
             self.assertEqual(self.n.state()['criterion_provenance']['status'],expected)

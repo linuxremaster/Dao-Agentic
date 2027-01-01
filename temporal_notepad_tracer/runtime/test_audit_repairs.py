@@ -1,4 +1,5 @@
 import json, os, sqlite3, subprocess, sys, tempfile, unittest
+from datetime import datetime, timezone
 from pathlib import Path
 from notepad import Notepad
 
@@ -76,7 +77,7 @@ class AuditRepair(unittest.TestCase):
         self.n.begin([{'id':'same','role':'user','content':'New nonhost context'}],'Different task')
         self.assertTrue(self.n.state()['pending'])
 
-    def case(self, reviewed=True, sent_at='2099-01-01T00:00:00+00:00', matches=True):
+    def case(self, reviewed=True, sent_at='contemporary', matches=True):
         d=self.path; db=self.db
         env={**os.environ,'TRACER_DB':str(db),'PYTHONDONTWRITEBYTECODE':'1'}
         tracer=['bash',str(ROOT/'tracer')]
@@ -99,6 +100,8 @@ class AuditRepair(unittest.TestCase):
                 '--source-event',2,'--source-block','q','--proposed-criterion','Does it select evidence?',
                 '--proposed-relationship','different','--selected-criterion','Does it perform the projection?',
                 '--selected-relationship','different',*opts)
+        if sent_at=='contemporary':
+            sent_at=datetime.now(timezone.utc).isoformat()
         reply=msg('reply.json','aeon','r',selected.read_text() if matches else 'Different emitted answer',sent_at=sent_at)
         f=run(tracer,'chat-finish','--request-id','q','--turn',1,'--reply',reply)
         self.assertEqual(run(tracer,'chat-readback','--reply',reply),f)

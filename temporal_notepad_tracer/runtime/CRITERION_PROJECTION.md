@@ -28,3 +28,37 @@ must still qualify. An independently selected source can support a revision
 or keep even when an unused correction on the same preparation is disputed.
 
 A prior note is recoverable, not automatically exposed. Supplied inputs are not relevance decisions. Preserve original source bytes and never infer source absence from a partial view. Capture does not need a criterion; it does not establish one.
+
+## Receipt timing for a revision or later keep
+
+Use the unique receipt for this preparation, turn, request, reply ID and
+body. Scoped preparations also require the original room and direct parent.
+The serialized bridge records its observed reply ID at closure. Inspect
+the original event for historical fields. Do not infer a missing room.
+
+Require comparable timezone-aware instants and causal event order.
+Preparation <= completed review < reported host send <= first bound receipt
+start <= returned result <= closure. Capture-window grace applies only to
+coverage. It cannot qualify review. Read `review_timing` and
+`review_timing_reason` separately from visible capture. A late retry cannot
+supply an absent original clock. Missing, inconsistent or disputed support
+leaves a proposed revision uninstalled. A recorded revision remains installed
+if its current support becomes REVIEW_PROVENANCE_UNRESOLVED. Check the
+support_ref of a CURRENT_KEEP_REPORTED disposition against that keep's own
+occurrence. Its timing cannot be borrowed from a different reply.
+
+## A later observation can dispute an earlier reply
+
+The ledger uses the existing reply ID namespace across preparations.
+Both receipt starts and structurally bound observed finishes can contradict
+a claim. Only the receipt path can confer credit. Check both preparation
+references on an ambiguous readback. A conflict can remove current support
+in either order. It preserves the installed revision, prior events and the
+earlier view at its own cutoff. A new independent keep needs its own ID.
+
+A historical finish without an observed ID cannot establish a unique
+readback, a correction receipt, coverage or a new keep. For an already
+installed revision, HISTORICAL_REVISION distinguishes the old receipt
+chain from verified capture. Current support for that revision still
+requires the corresponding review, exact declaration, valid sources,
+chronology and no competing claim. No observed ID is added to history.

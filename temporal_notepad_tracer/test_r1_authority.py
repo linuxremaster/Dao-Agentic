@@ -1,4 +1,5 @@
 """R1 discriminating protocol tests. Inputs and host timestamps are synthetic."""
+from datetime import datetime, timezone
 import copy
 import json
 import sqlite3
@@ -43,6 +44,9 @@ class R1(unittest.TestCase):
 
     def test_returned_positive_and_failed_review_preserves_body(self):
         self.imported_review()
+        envelope=json.loads(self.reply.read_text())
+        envelope['sent_at']=datetime.now(timezone.utc).isoformat()
+        self.reply.write_text(json.dumps(envelope))
         r=finish(self.n,self.args)
         self.assertEqual(r['criterion_review'],'MATCH');self.assertEqual(self.n.state()['active_criterion_identity']['revision'],2)
         before=self.n.db.serialize();self.assertEqual(finish(self.n,self.args),r);self.assertEqual(before,self.n.db.serialize())
@@ -172,7 +176,7 @@ class R1(unittest.TestCase):
         dot_propose(self.n,NS(turn=2,request_id='q2',candidate=str(f)))
         ref=self.n.state()['latest_preparation_ref']
         dot_review(self.n,NS(turn=2,request_id='q2',selected=str(f),source_event=ref,source_block='q2',basis='Current source supports retaining the criterion',disposition='keep',revised_criterion=None,proposed_criterion='Written approval required',proposed_relationship='same',selected_criterion='Written approval required',selected_relationship='same'))
-        m=json.loads(self.reply.read_text());m['message_id']='r2';m['content']['text']=f.read_text();self.reply.write_text(json.dumps(m))
+        m=json.loads(self.reply.read_text());m['message_id']='r2';m['sent_at']=datetime.now(timezone.utc).isoformat();m['content']['text']=f.read_text();self.reply.write_text(json.dumps(m))
         finish(self.n,NS(reply=str(self.reply),turn=2,request_id='q2',next_inference_note=None))
         self.assertEqual(self.n.state()['criterion_provenance']['status'],'CURRENT_KEEP_REPORTED')
 

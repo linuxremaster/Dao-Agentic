@@ -8,6 +8,7 @@ from pathlib import Path
 import sqlite3
 
 from chat_feedback import Notepad, bindings, require, sha, timestamp
+from notepad import decode_json
 import evidence_authority as authority
 from turn_collector import LOCAL_GATE_RESUME, RECOVERY_ACTION
 
@@ -66,7 +67,8 @@ def records(ledger):
     retrospective=defaultdict(list)
     reply_owners=defaultdict(set)
     claims=authority.occurrence_claims(events)
-    for c in claims:
+    # Closure observations can defeat ownership but cannot add a match.
+    for c in claims + authority.observed_closures(events):
         reply_owners[c['reply_id']].add(c['request_id'])
     for c in claims:
         e,res=c['start'],c['result']
@@ -137,7 +139,7 @@ def classify(row, matches, recoveries, owners, prepared, grace, *, host_body=Non
     if host_body is not None and host_body!=sha(finish['response']):
         return 'PUBLISHED_BODY_MISMATCH',None
     anchor=finish['seq']
-    if out.get('observation_time_status')=='CONFLICT':
+    if out.get('observation_time_status') in ('CONFLICT','UNVERIFIED'):
         return 'MATCH_TIMING_UNKNOWN',anchor
     req_time=timestamp(row['request_at'])
     reply_time=timestamp(row['reply_at'])
@@ -146,8 +148,8 @@ def classify(row, matches, recoveries, owners, prepared, grace, *, host_body=Non
     host=timestamp(out.get('host_sent_at'))
     if host is not None and host!=reply_time:
         return 'UNKNOWN',None
-    if (host is not None and prior is not None and all(stamps)
-            and req_time<=prior<=reply_time<=stamps[0]<=stamps[1]<=stamps[2]
+    if (authority.receipt_order(prep,start,res,finish,host) is None
+            and req_time<=prior
             and (stamps[2]-reply_time).total_seconds()<=grace):
         return 'TURN_WINDOW_MATCH',anchor
     return 'MATCH_TIMING_UNKNOWN',anchor
@@ -342,6 +344,9 @@ def audit(ledger,doc,grace,*,host_span=None,owned_window=None):
                                 prepared.get(req,[]),grace,host_body=detail[2] if detail else None)
         except (ValueError,KeyError,TypeError,AttributeError):
             result,ref='UNKNOWN',None
+        if host_span is not None and any('host_source' in p and
+                p['host_source']['room_id']!=host_span.get('room_id') for p,_ in prepared.get(req,[])):
+            result,ref='UNKNOWN',None
         if not available and result!='OPTED_OUT':
             result,ref='UNKNOWN',None
         counts[result]+=1
@@ -401,7 +406,7 @@ def main():
         if path is None:
             return None
         require(path.stat().st_size<=limit,'host input exceeds audit limit')
-        return json.loads(path.read_text(encoding='utf-8'))
+        return decode_json(path.read_text(encoding='utf-8'))
     try:
         require(a.window is not None or a.owned_host is not None,'need a window or owned host source')
         require(a.owned_host is not None or (a.first is None and a.last is None),
